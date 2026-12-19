@@ -31,21 +31,6 @@ export const SelctTheme = (): JSX.Element => {
       image: "/images/theme/dark.svg",
     },
     {
-      value: Theme.LAVA,
-      label: "Lava",
-      image: "/images/theme/lava.svg",
-    },
-    {
-      value: Theme.LIME,
-      label: "Lime",
-      image: "/images/theme/lime.svg",
-    },
-    {
-      value: Theme.BARBIE,
-      label: "Barbie",
-      image: "/images/theme/barbie.svg",
-    },
-    {
       value: Preference.SYSTEM,
       label: "System",
       image: "/images/theme/system.svg",

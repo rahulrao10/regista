@@ -4,13 +4,13 @@ Initial ADR series for Regista, 19 December 2026.
 
 | ADR | Decision | Status |
 |---|---|---|
-| [0001](0001-starter-reuse-and-ui-identity.md) | Reuse authorized starter modules and establish distinct identity | Proposed; starter reuse intent confirmed, permission gate open |
-| [0002](0002-ui-first-typed-adapters.md) | UI-first vertical slices behind typed fixture/API adapters | Proposed; UI-first direction confirmed |
-| [0003](0003-mern-modular-architecture.md) | MERN modular API and separate planner worker | Proposed; MERN direction confirmed |
-| [0004](0004-canonical-work-model.md) | Single canonical issue model and tenant-scoped domain rules | Proposed |
-| [0005](0005-approval-first-orchestration.md) | Versioned, approval-first planning and validated publication | Proposed |
-| [0006](0006-capacity-aware-allocation.md) | Explicit skill and capacity constraints with deterministic allocation | Proposed |
-| [0007](0007-durable-jobs-and-events.md) | Durable Mongo jobs, idempotent publication and event outbox | Proposed |
+| [0001](0001-starter-reuse-and-ui-identity.md) | Reuse authorized starter modules and establish distinct identity | Accepted (2026-12-20) |
+| [0002](0002-ui-first-typed-adapters.md) | UI-first vertical slices behind typed fixture/API adapters | Accepted (2026-12-20) |
+| [0003](0003-mern-modular-architecture.md) | MERN modular API and separate planner worker | Accepted (2026-12-20) |
+| [0004](0004-canonical-work-model.md) | Single canonical issue model and tenant-scoped domain rules | Accepted (2026-12-20) |
+| [0005](0005-approval-first-orchestration.md) | Versioned, approval-first planning and validated publication | Proposed (G3) |
+| [0006](0006-capacity-aware-allocation.md) | Explicit skill and capacity constraints with deterministic allocation | Proposed (G3) |
+| [0007](0007-durable-jobs-and-events.md) | Durable Mongo jobs, idempotent publication and event outbox | Accepted (2026-12-20) |
 
 ## ADR lifecycle
 

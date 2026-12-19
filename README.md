@@ -1,17 +1,26 @@
 # Regista
 
-This is the imported Remix UI and local SQLite demo from [daniserrano7/jira-clone](https://github.com/daniserrano7/jira-clone), at commit `51b98bf2c3dd91ad84698741cba03fcbdfc6c9f9`. The import uses the author's permission reported by the Regista project owner. It retains the existing components, routes, theme controls, and board interactions. It uses system fonts, initial avatars, and new artwork placeholders.
+AI-assisted project planning and assignment workspace combining manual canonical work tracking with an approval-first planning orchestrator.
+
+Currently at **Gate G1 (UI-First Interactive Workspace)** backed by a deterministic canonical fixture store (`shared/` + `src/adapters/fixture/`). Legacy starter Prisma/SQLite files remain in `src/infrastructure/db/` as baseline reference only until **Gate G2 (Express + MongoDB cutover)**.
 
 ## Run locally
 
-From the Regista repository root, run:
+From the Regista repository root:
 
 ```sh
 npm ci
-cp .env.example .env  # first run only
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. If port 3000 is occupied, run `PORT=3001 npm run dev` and open port 3001. The command initializes the demo SQLite database, builds the app, and serves it locally. Rerun it after source changes. Use `npm run check` to check TypeScript.
+Open `http://127.0.0.1:3000`. You will land on `/sign-in`, where you can sign in with a seeded workspace email (e.g. `maya@studio.example`) or use the development-only fixture role picker (Workspace Admin/Lead, Frontend Member, Backend Member, QA Member with unknown capacity, or Read-only Viewer).
 
-The SQLite file is local to `src/infrastructure/db/`. Sign-in is a demo identity picker. The [MERN port plan](docs/specs/07_MERN_PORT_PLAN.md) covers the later backend migration.
+## Validation commands
+
+- `npm run check` — TypeScript type-check across `src/`, `shared/`, and `tests/`
+- `npm run lint` — ESLint (including UI architectural boundary enforcement)
+- `npm run test:unit` — Vitest domain rules & `WorkspaceApi` adapter contract tests
+- `npm run build` — Build Tailwind CSS + Remix bundle
+- `npm test` — Playwright end-to-end tests
+
+See [docs/README.md](docs/README.md) for the full specifications, ADRs, and delivery gates.

@@ -62,4 +62,4 @@ Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; 
 | D6 | Scrum/sprints vs Kanban? | Kanban first; sprint management later. |
 | D7 | What is required to close an issue? | Lead can close after Done, with reopen reason. |
 | D8 | Real-time delivery requirement? | SSE after durable commits; polling fallback. |
-| D9 | Product name and palette? | Regista working name; design tokens in Layer 3 are proposals. |
+| D9 | Product name and palette? | **Closed (2026-12-20):** Regista identity locked; warm neutral + dark ink rail + teal/copper tokens, Light/Dark/System themes, and self-hosted `Inter` + `JetBrains Mono` in Layer 3. |

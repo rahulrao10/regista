@@ -42,7 +42,7 @@ shared/
   domain/                   # pure transition, hierarchy, validation helpers
 tests/                      # integration and e2e
 ```
-Paths proposed except public README src structure. Keep monolithic modular Express API + separate worker process initially. Use Mongoose or native Mongo driver (decision before G2; Mongoose preferred for typed schema validation with runtime DTO validation). Use replica set for multi-document transactions in dev/test/prod. No Redis required initially: Mongo-backed durable run collection with atomic leases and polling; separate durable queue later if load demands.
+Paths proposed except public README src structure. Keep monolithic modular Express API + separate worker process initially. Use the official MongoDB Node.js driver (`mongodb`) paired with shared `zod` runtime DTO validation (confirmed in [07_MERN_PORT_PLAN.md](07_MERN_PORT_PLAN.md)). Use replica set for multi-document transactions in dev/test/prod. No Redis required initially: Mongo-backed durable run collection with atomic leases and polling; separate durable queue later if load demands.
 
 ## 2. Core Mongo entities and indexes
 

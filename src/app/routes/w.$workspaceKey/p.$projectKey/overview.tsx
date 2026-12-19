@@ -1,0 +1,534 @@
+import React, { useState } from "react";
+import type { LoaderFunction, V2_MetaFunction } from "@remix-run/node";
+import { json } from "@remix-run/node";
+import { Link, useLoaderData, useOutletContext, useParams } from "@remix-run/react";
+import invariant from "tiny-invariant";
+import { FiAlertTriangle, FiArrowRight, FiCpu } from "react-icons/fi";
+import {
+  requireAuthenticatedApi,
+  throwLoaderApiError,
+} from "@app/lib/regista-session.server";
+import {
+  ISSUE_PRIORITY_LABELS,
+  ISSUE_STATUS_LABELS,
+  ISSUE_TYPE_LABELS,
+} from "@shared/contracts";
+import type {
+  EffectiveRole,
+  IssueStatus,
+  OverviewMetrics,
+  Project,
+} from "@shared/contracts";
+import { canPerform } from "@shared/domain";
+import {
+  EmptyState,
+  MemberAvatar,
+  PlanStatusBadge,
+} from "@app/ui/regista/primitives";
+
+export const meta: V2_MetaFunction = () => [{ title: "Regista — Project Overview" }];
+
+export const loader: LoaderFunction = async ({ request, params }) => {
+  invariant(params.workspaceKey, "workspaceKey is required");
+  invariant(params.projectKey, "projectKey is required");
+  const { api } = await requireAuthenticatedApi(request);
+  try {
+    const metrics = await api.getOverview(params.workspaceKey, params.projectKey);
+    return json<OverviewMetrics>(metrics);
+  } catch (err) {
+    throwLoaderApiError(err);
+  }
+};
+
+const STATUS_BAR_COLORS: Record<IssueStatus, string> = {
+  TODO: "bg-status-todo",
+  IN_PROGRESS: "bg-status-progress",
+  IN_REVIEW: "bg-status-review",
+  DONE: "bg-status-done",
+  CLOSED: "bg-status-closed",
+};
+
+export default function OverviewRoute() {
+  const { workspaceKey, projectKey } = useParams();
+  const metrics = useLoaderData<OverviewMetrics>();
+  const { project, role, openCreateIssue } = useOutletContext<{
+    project: Project;
+    role: EffectiveRole;
+    openCreateIssue: () => void;
+  }>();
+
+  const [workloadMode, setWorkloadMode] = useState<"points" | "count">("points");
+  const canLeadPlan = canPerform(role, "PLANNER_RUN_AND_PUBLISH");
+  const canSeeCapacity = canPerform(role, "CAPACITY_VIEW_DETAILED");
+  const base = `/w/${workspaceKey}/p/${projectKey}`;
+
+  if (metrics.totalInScope === 0) {
+    return (
+      <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+        <EmptyState
+          title={`No work in ${project.name} yet`}
+          description="Create your first manual issue or author project requirements to generate a reviewable plan."
+          action={
+            <>
+              {canPerform(role, "ISSUE_CREATE") && project.active ? (
+                <button
+                  type="button"
+                  onClick={openCreateIssue}
+                  className="rounded bg-brand px-4 py-2 text-body font-semibold text-brand-on hover:bg-brand-hover"
+                >
+                  Create first issue
+                </button>
+              ) : null}
+              {canLeadPlan && project.active ? (
+                <Link
+                  to={`${base}/requirements`}
+                  className="rounded border border-line-strong bg-surface px-4 py-2 text-body font-semibold text-ink hover:bg-surface-subtle"
+                >
+                  Add requirements
+                </Link>
+              ) : null}
+            </>
+          }
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      {/* 4 Rolling 7d Metric Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard
+          label="Completed (last 7d)"
+          value={metrics.counters.completedLast7d}
+          subtitle={`Ref date ${metrics.windowReferenceDate}`}
+          to={`${base}/list?status=DONE`}
+          accent="text-success"
+        />
+        <KpiCard
+          label="Updated (last 7d)"
+          value={metrics.counters.updatedLast7d}
+          subtitle="Unique edited items"
+          to={`${base}/list?sort=updatedAt&sortDir=desc`}
+        />
+        <KpiCard
+          label="Created (last 7d)"
+          value={metrics.counters.createdLast7d}
+          subtitle="All in-scope types"
+          to={`${base}/list?sort=createdAt&sortDir=desc`}
+        />
+        <KpiCard
+          label="Due next 7d"
+          value={metrics.counters.dueNext7d}
+          subtitle={
+            metrics.counters.overdueCount > 0
+              ? `${metrics.counters.overdueCount} overdue separately`
+              : "Zero overdue"
+          }
+          to={
+            metrics.counters.overdueCount > 0
+              ? `${base}/list?overdue=true`
+              : `${base}/list?sort=dueDate`
+          }
+          accent={metrics.counters.overdueCount > 0 ? "text-danger" : undefined}
+        />
+      </div>
+
+      {/* Row 2: Delivery Status (7 cols) + Planning Attention (5 cols) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7">
+          <div className="flex items-center justify-between">
+            <h2 className="text-section font-semibold text-ink">Delivery status</h2>
+            <span className="font-mono text-meta text-muted tabular-nums">
+              {metrics.totalInScope} total items (incl. Epics)
+            </span>
+          </div>
+
+          <div
+            className="mt-4 flex h-4 overflow-hidden rounded-full bg-surface-subtle"
+            role="img"
+            aria-label="Status distribution bar"
+          >
+            {metrics.statusDistribution.map((seg) =>
+              seg.count > 0 ? (
+                <Link
+                  key={seg.status}
+                  to={`${base}/list?status=${seg.status}`}
+                  style={{ width: `${seg.percent}%` }}
+                  className={`${STATUS_BAR_COLORS[seg.status]} transition-opacity hover:opacity-80`}
+                  title={`${ISSUE_STATUS_LABELS[seg.status]}: ${seg.count} (${seg.percent}%)`}
+                />
+              ) : null
+            )}
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {metrics.statusDistribution.map((seg) => (
+              <Link
+                key={seg.status}
+                to={`${base}/list?status=${seg.status}`}
+                className="rounded border border-line bg-surface-subtle p-2.5 hover:border-brand"
+              >
+                <div className="flex items-center gap-1.5 text-meta font-medium text-muted">
+                  <span className={`h-2.5 w-2.5 rounded-full ${STATUS_BAR_COLORS[seg.status]}`} />
+                  <span className="truncate">{ISSUE_STATUS_LABELS[seg.status]}</span>
+                </div>
+                <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
+                  <span className="text-section font-semibold text-ink">{seg.count}</span>
+                  <span className="text-meta text-muted">{seg.percent}%</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Planning Attention */}
+        <section className="flex flex-col justify-between rounded-lg border border-line bg-surface p-5 lg:col-span-5">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-section font-semibold text-ink">
+                <FiCpu size={17} className="text-brand" />
+                Planning attention
+              </div>
+              {metrics.planningAttention.latestRunStatus ? (
+                <PlanStatusBadge status={metrics.planningAttention.latestRunStatus} />
+              ) : null}
+            </div>
+
+            {metrics.planningAttention.latestRunTitle ? (
+              <p className="mt-2 text-table text-muted">
+                Latest run:{" "}
+                <span className="font-semibold text-ink">
+                  {metrics.planningAttention.latestRunTitle}
+                </span>
+              </p>
+            ) : (
+              <p className="mt-2 text-table text-muted">
+                No planner run executed yet for this project.
+              </p>
+            )}
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5 text-table tabular-nums">
+              <Link
+                to={`${base}/list?blocked=true`}
+                className="rounded border border-line bg-surface-subtle px-3 py-2 hover:border-danger"
+              >
+                <div className="text-meta text-muted">Blocked leaves</div>
+                <div className="font-mono text-section font-semibold text-danger">
+                  {metrics.planningAttention.blockedLeafCount}
+                </div>
+              </Link>
+              <Link
+                to={`${base}/list?assignee=__UNASSIGNED__`}
+                className="rounded border border-line bg-surface-subtle px-3 py-2 hover:border-caution"
+              >
+                <div className="text-meta text-muted">Unassigned leaves</div>
+                <div className="font-mono text-section font-semibold text-caution">
+                  {metrics.planningAttention.unassignedLeafCount}
+                </div>
+              </Link>
+              <div className="rounded border border-line bg-surface-subtle px-3 py-2">
+                <div className="text-meta text-muted">Unestimated leaves</div>
+                <div className="font-mono text-section font-semibold text-ink">
+                  {metrics.planningAttention.unestimatedLeafCount}
+                </div>
+              </div>
+              <div className="rounded border border-line bg-surface-subtle px-3 py-2">
+                <div className="text-meta text-muted">Blocking gaps</div>
+                <div className="font-mono text-section font-semibold text-ink">
+                  {metrics.planningAttention.pendingBlockersCount}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 border-t border-line pt-3">
+            {canLeadPlan ? (
+              <Link
+                to={
+                  metrics.planningAttention.latestRunId
+                    ? `${base}/planner/${metrics.planningAttention.latestRunId}`
+                    : `${base}/planner`
+                }
+                className="inline-flex items-center gap-1.5 text-table font-semibold text-brand hover:underline"
+              >
+                <span>
+                  {metrics.planningAttention.latestRunId
+                    ? "Open latest planner run"
+                    : "Check project requirements"}
+                </span>
+                <FiArrowRight size={14} />
+              </Link>
+            ) : (
+              <span className="text-meta text-muted">
+                Project Leads review and approve planner drafts before publication.
+              </span>
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Row 3: Priority + Type Distribution (6 cols) + Recent Activity (6 cols) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="space-y-5 rounded-lg border border-line bg-surface p-5 lg:col-span-6">
+          <div>
+            <h2 className="text-section font-semibold text-ink">Priority distribution</h2>
+            <div className="mt-3 space-y-2">
+              {metrics.priorityDistribution.map((row) => (
+                <Link
+                  key={row.priority}
+                  to={`${base}/list?priority=${row.priority}`}
+                  className="group flex items-center gap-3 text-table"
+                >
+                  <span className="w-20 shrink-0 text-meta font-medium text-ink group-hover:text-brand">
+                    {ISSUE_PRIORITY_LABELS[row.priority]}
+                  </span>
+                  <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-subtle">
+                    <div
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${row.percent}%` }}
+                    />
+                  </div>
+                  <span className="w-16 text-right font-mono text-meta text-muted tabular-nums">
+                    {row.count} ({row.percent}%)
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="border-t border-line pt-4">
+            <h2 className="text-section font-semibold text-ink">Work item types</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {metrics.typeDistribution.map((row) => (
+                <Link
+                  key={row.type}
+                  to={`${base}/list?type=${row.type}`}
+                  className="flex items-center justify-between rounded border border-line bg-surface-subtle px-3 py-2 text-meta hover:border-brand"
+                >
+                  <span className="font-medium text-ink">
+                    {ISSUE_TYPE_LABELS[row.type]}
+                  </span>
+                  <span className="font-mono text-muted tabular-nums">
+                    {row.count} ({row.percent}%)
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-6">
+          <h2 className="text-section font-semibold text-ink">Recent activity</h2>
+          <div className="mt-3 max-h-80 divide-y divide-line overflow-y-auto">
+            {metrics.recentActivity.length === 0 ? (
+              <p className="py-6 text-center text-meta text-muted">No activity recorded yet.</p>
+            ) : (
+              metrics.recentActivity.map((ev) => (
+                <div key={ev.id} className="py-2.5 text-table">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0 truncate">
+                      <span className="font-semibold text-ink">{ev.actorName}</span>{" "}
+                      <span className="text-muted">
+                        {ev.action.toLowerCase().replace(/_/g, " ")}
+                      </span>{" "}
+                      {ev.issueKey ? (
+                        <Link
+                          to={`${base}/issues/${ev.issueKey}`}
+                          className="font-mono font-semibold text-brand hover:underline"
+                        >
+                          {ev.issueKey}
+                        </Link>
+                      ) : null}
+                    </div>
+                    <span className="shrink-0 font-mono text-[11px] text-muted tabular-nums">
+                      {ev.createdAt.slice(0, 10)}
+                    </span>
+                  </div>
+                  {ev.diffs[0] ? (
+                    <p className="mt-0.5 truncate text-meta text-muted">
+                      {ev.diffs[0].field}: {ev.diffs[0].before ?? "none"} →{" "}
+                      {ev.diffs[0].after ?? "none"}
+                    </p>
+                  ) : null}
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+
+      {/* Row 4: Team Workload (7 cols) + Epic Progress (5 cols) */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-section font-semibold text-ink">Team workload</h2>
+              <p className="text-meta text-muted">
+                Open executable leaves only (Epics & parent stories with subtasks excluded from double-counting).
+              </p>
+            </div>
+            <div className="inline-flex rounded border border-line bg-surface-subtle p-0.5 text-meta">
+              <button
+                type="button"
+                onClick={() => setWorkloadMode("points")}
+                className={`rounded px-2.5 py-1 font-medium ${
+                  workloadMode === "points"
+                    ? "bg-surface text-brand"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                Points
+              </button>
+              <button
+                type="button"
+                onClick={() => setWorkloadMode("count")}
+                className={`rounded px-2.5 py-1 font-medium ${
+                  workloadMode === "count"
+                    ? "bg-surface text-brand"
+                    : "text-muted hover:text-ink"
+                }`}
+              >
+                Item count
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 divide-y divide-line">
+            {metrics.workload.map((row) => (
+              <div
+                key={row.userId ?? "unassigned"}
+                className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-table"
+              >
+                <Link
+                  to={`${base}/list?assignee=${row.userId ?? "__UNASSIGNED__"}`}
+                  className="flex items-center gap-2.5 hover:text-brand"
+                >
+                  <MemberAvatar
+                    initials={row.initials}
+                    name={row.name}
+                    color={row.avatarColor}
+                    size="xs"
+                  />
+                  <span className="font-medium text-ink">{row.name}</span>
+                </Link>
+
+                <div className="flex flex-wrap items-center gap-3 font-mono text-meta tabular-nums">
+                  {workloadMode === "points" ? (
+                    <span className="font-semibold text-ink">
+                      {row.estimatedPoints} pts
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-ink">
+                      {row.openLeafCount} items
+                    </span>
+                  )}
+
+                  {row.unestimatedCount > 0 ? (
+                    <span className="rounded bg-caution-bg px-1.5 py-0.5 text-[11px] font-medium text-caution">
+                      +{row.unestimatedCount} unest.
+                    </span>
+                  ) : null}
+
+                  {canSeeCapacity && row.userId !== null ? (
+                    row.capacityStatus === "UNKNOWN" ? (
+                      <span className="inline-flex items-center gap-1 rounded bg-caution-bg px-2 py-0.5 text-[11px] text-caution">
+                        <FiAlertTriangle size={11} />
+                        Cap: Unknown
+                      </span>
+                    ) : (
+                      <span
+                        className={`rounded px-2 py-0.5 text-[11px] ${
+                          row.capacityStatus === "OVERLOADED"
+                            ? "bg-danger-bg text-danger"
+                            : "bg-success-bg text-success"
+                        }`}
+                      >
+                        Rem: {row.remainingCapacity} / {row.usableCapacity} pts
+                      </span>
+                    )
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-5">
+          <h2 className="text-section font-semibold text-ink">Epic progress</h2>
+          <p className="text-meta text-muted">
+            Completed executable leaves / active descendants (cancelled shown separately).
+          </p>
+
+          <div className="mt-4 space-y-4">
+            {metrics.epicProgress.length === 0 ? (
+              <p className="py-6 text-center text-meta text-muted">No epics defined yet.</p>
+            ) : (
+              metrics.epicProgress.map((ep) => (
+                <div key={ep.epicId} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-table">
+                    <Link
+                      to={`${base}/issues/${ep.epicKey}`}
+                      className="truncate font-semibold text-ink hover:text-brand"
+                    >
+                      <span className="mr-1.5 font-mono text-meta text-brand">
+                        {ep.epicKey}
+                      </span>
+                      {ep.epicTitle}
+                    </Link>
+                    <span className="shrink-0 font-mono text-meta font-semibold text-ink tabular-nums">
+                      {ep.activeLeaves === 0
+                        ? "No work planned"
+                        : `${ep.completedLeaves}/${ep.activeLeaves} (${ep.percentComplete}%)`}
+                    </span>
+                  </div>
+                  <div className="h-2.5 overflow-hidden rounded-full bg-surface-subtle">
+                    <div
+                      className="h-full rounded-full bg-status-done"
+                      style={{ width: `${ep.percentComplete}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-muted tabular-nums">
+                    <span>
+                      {ep.inProgressLeaves} active · {ep.todoLeaves} to do
+                    </span>
+                    {ep.cancelledLeaves > 0 ? (
+                      <span>{ep.cancelledLeaves} cancelled (excl.)</span>
+                    ) : null}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function KpiCard({
+  label,
+  value,
+  subtitle,
+  to,
+  accent,
+}: {
+  label: string;
+  value: number;
+  subtitle: string;
+  to: string;
+  accent?: string;
+}) {
+  return (
+    <Link
+      to={to}
+      className="rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand"
+    >
+      <div className="text-meta font-medium text-muted">{label}</div>
+      <div className={`mt-1 text-page font-semibold tabular-nums ${accent ?? "text-ink"}`}>
+        {value}
+      </div>
+      <div className="mt-1 text-meta text-muted">{subtitle}</div>
+    </Link>
+  );
+}

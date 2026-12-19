@@ -1,8 +1,8 @@
 # ADR-0001 — Authorized starter reuse and distinct UI identity
 
-- Status: Proposed; starter-reuse direction confirmed in the product brief
-- Date: 2026-12-19
-- Reviewer/approval: Pending; source authorization is a G0 blocker
+- Status: Accepted
+- Date: 2026-12-19 (Accepted 2026-12-20)
+- Reviewer/approval: Project Owner (G0 baseline recorded; UI-101 design tokens locked)
 - Related: [Product](../specs/01_PRODUCT_REQUIREMENTS.md), [UI](../specs/03_UI_UX_SPECIFICATION.md), [Roadmap](../specs/06_IMPLEMENTATION_PLAN.md)
 
 ## Context
