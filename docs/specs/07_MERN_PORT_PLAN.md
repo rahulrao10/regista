@@ -6,7 +6,7 @@
 
 Regista combines a manual project workspace with an approval-first planner. Leads turn versioned requirements into a proposal with priorities, story points, dependencies, and suggested assignees. Approval publishes ordinary issues into the Board, List, My Work, and Overview. Manual workflows work independently of the planner. See the [product requirements](01_PRODUCT_REQUIREMENTS.md).
 
-Build in the top-level `regista/` checkout. Use the Jira clone as a behavioral reference for project switching, board drag and drop, issue detail deep links, comments, and cross-tab refresh. The inspected checkout at `51b98bf` couples these flows to Remix loaders and actions, Prisma over SQLite, and an in-process event emitter. Build original Regista components and assets. Seed MongoDB with fresh Regista data and leave the existing SQLite database in place.
+Build in the top-level `regista/` checkout. The [authorized UI import](../../README.md) provides project switching, board drag and drop, issue detail deep links, comments, and cross-tab refresh. The inspected checkout at `51b98bf` couples these flows to Remix loaders and actions, Prisma over SQLite, and an in-process event emitter. The import uses substitute assets for fonts and artwork. Seed MongoDB with fresh Regista data and leave the existing SQLite database in place.
 
 ## Architecture
 
@@ -19,7 +19,7 @@ See the [technical architecture](05_TECHNICAL_ARCHITECTURE.md) for data models a
 
 ## Delivery sequence
 
-1. **G0 — Record the baseline.** Document the inspected Jira clone revision and map its working behaviors to Regista requirements. Record the confirmed framework, reference-only source policy, and fresh seed strategy alongside the upstream inventory.
+1. **G0 — Record the baseline.** The [Jira clone baseline](../BASELINE.md) records the inspected revision, maps its behaviors to Regista tickets, and describes the reference smoke test. The source import and fresh seed strategy are recorded above.
 2. **G1 — Build the interactive UI.** Start with the workspace shell, typed fixtures, and issue creation and detail. Build Board and hierarchical List on the same fixture store, then add Overview, My Work, Requirements revisions, People and Capacity, settings, and the simulated Planner. Review keyboard access, responsive layouts, and error states in the running UI before backend cutover.
 3. **G2 — Deliver the persisted workspace.** Set up Express and MongoDB. Implement invite-only email and password sign-in, expiring single-use invites, Mongo-backed sessions, and server-enforced roles. Use production email delivery and a local mail catcher. Switch to the live adapter in order: auth and projects, issue workflows, derived views and SSE, then requirements and people. Production uses the live adapter and keeps the Planner disabled until G3.
 4. **G3 — Connect the live Planner.** Add a durable worker, source-backed requirement checks, and deterministic validation and allocation. Require Lead or Admin approval of an exact proposal revision. Recheck requirements and capacity before publishing atomically through the existing issue service.

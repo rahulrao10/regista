@@ -12,6 +12,9 @@ pnpm-debug.log*
 /build/
 /dist/
 /public/build/
+/src/app/styles/app-compiled.css
+/src/infrastructure/db/*.sqlite*
+/storybook-static/
 /.cache/
 .vite/
 *.tsbuildinfo
