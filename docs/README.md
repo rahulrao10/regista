@@ -6,7 +6,7 @@ This documentation is the initial planning baseline (v0.1, December 2026). Regis
 
 ## Run the workspace
 
-Follow the [root setup instructions](../README.md) and run `npm run dev` from the repository root. The imported UI saves demo changes to a local SQLite database. Use `npm run check` for TypeScript.
+Follow the [root setup instructions](../README.md) and run `npm run dev` from the repository root. Gate G1 runs the interactive Regista UI on a deterministic canonical fixture store (`shared/` + `src/adapters/fixture/`). Use `npm run check`, `npm run lint`, and `npm run test:unit` to validate TypeScript, boundaries, and domain/contract tests.
 
 ## Specifications
 

@@ -1,8 +1,8 @@
 # ADR-0007 — Durable planner runs, idempotent publication and event outbox
 
-- Status: Proposed
-- Date: 2026-12-19
-- Reviewer/approval: Pending
+- Status: Accepted
+- Date: 2026-12-19 (Accepted 2026-12-20)
+- Reviewer/approval: Project Owner
 - Related: [Technical architecture](../specs/05_TECHNICAL_ARCHITECTURE.md), [Orchestrator](../specs/04_ORCHESTRATOR_SPECIFICATION.md)
 
 ## Context
