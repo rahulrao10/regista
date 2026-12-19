@@ -1,0 +1,26 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies and package-manager logs
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+
+# Remix, Vite, and TypeScript output
+/build/
+/dist/
+/public/build/
+/.cache/
+.vite/
+*.tsbuildinfo
+
+# Test and coverage output
+/coverage/
+/playwright-report/
+/playwright/.cache/
+/test-results/
+
+# OS metadata
+.DS_Store
