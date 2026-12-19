@@ -2,7 +2,11 @@
 
 Regista is an AI-assisted project execution workspace. A project lead provides requirements, the orchestrator checks scope and constraints, proposes a prioritized and estimated task plan, and recommends assignments to eligible employees. Users retain a conventional manual workspace.
 
-This documentation is the initial planning baseline (v0.1, December 2026). Regista will use a UI-first MERN build for project planning and assignment, with the Jira clone as a behavioral reference. Architecture details remain proposals until reviewed by maintainers.
+This documentation is the initial planning baseline (v0.1, December 2026). Regista will use a UI-first MERN build for project planning and assignment. The authorized Jira clone import is [Regista’s main UI](../README.md). Architecture details remain proposals until reviewed by maintainers.
+
+## Run the workspace
+
+Follow the [root setup instructions](../README.md) and run `npm run dev` from the repository root. The imported UI saves demo changes to a local SQLite database. Use `npm run check` for TypeScript.
 
 ## Specifications
 
@@ -16,6 +20,7 @@ This documentation is the initial planning baseline (v0.1, December 2026). Regis
 | [Technical architecture](specs/05_TECHNICAL_ARCHITECTURE.md) | Migration, services, collections, typed API contracts |
 | [Implementation plan](specs/06_IMPLEMENTATION_PLAN.md) | Sequenced tickets, acceptance tests and quality gates |
 | [MERN port plan](specs/07_MERN_PORT_PLAN.md) | Confirmed port decisions, delivery sequence and validation |
+| [Jira clone baseline](BASELINE.md) | Reference behavior map, dependencies and smoke-test results |
 
 ## Architecture decision records
 

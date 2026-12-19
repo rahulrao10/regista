@@ -1,7 +1,7 @@
 # Regista — product and engineering specification
 **Version:** 0.1 · 19 December 2026 · Draft for approval
 
-Regista is the working name, taken from the supplied workspace examples. This specification describes the planned application. Use the Jira clone as a behavioral reference and build original Regista components and assets. See [architecture decisions](../adrs/README.md).
+Regista is the working name, taken from the supplied workspace examples. This specification describes the planned application. Start with the authorized Jira clone UI import and Regista's substitute fonts and artwork. See [architecture decisions](../adrs/README.md).
 
 ## Reading order and ownership
 
@@ -25,7 +25,7 @@ Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; 
 **Confirmed port decisions**
 
 - Keep React and Remix for the UI. Use Express on Node.js for the API and MongoDB for persistence.
-- Use the local `daniserrano7/jira-clone` checkout as a behavioral reference and build original Regista components and assets.
+- Use the [authorized Jira clone UI import](../../README.md) as the UI baseline.
 - Start MongoDB with fresh Regista seeds. Keep the local SQLite database for reference.
 - Use invite-only email and password sign-in, expiring single-use invites, and Mongo-backed sessions.
 
@@ -41,7 +41,7 @@ Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; 
 
 | Gate | Exit condition |
 |---|---|
-| G0 Reference baseline | Record the local clone revision and inventory reference behaviors for the original Regista implementation. |
+| G0 Reference baseline | Record the local clone revision and verify the authorized UI starter. |
 | G1 UI ready | All foundation P0 routes on fixture API; interactions, shared state, responsive and accessibility checks pass; design review accepted. |
 | G2 Core usable | Node/Express/Mongo persistence, real auth and authorization; manual workflows pass end-to-end. |
 | G3 Orchestrator beta | Requirement traceability, planning, validation, allocation preview, lead approval, atomic commit/retry and audit pass end-to-end. |
