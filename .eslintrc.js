@@ -15,12 +15,18 @@ module.exports = {
   },
   overrides: [
     {
-      files: ["src/app/routes/w.*.tsx", "src/app/routes/w.*/**/*.tsx", "src/app/routes/sign-in.tsx", "src/app/ui/regista/**/*.{ts,tsx}"],
+      files: ["src/app/**/*.{ts,tsx}"],
       rules: {
         "no-restricted-imports": [
           "error",
           {
-            patterns: ["@prisma/*", "@infrastructure/*", "**/infrastructure/db/*"],
+            patterns: [
+              "@prisma/*",
+              "mongodb",
+              "@server/*",
+              "**/server/*",
+              "**/infrastructure/db/*",
+            ],
           },
         ],
       },

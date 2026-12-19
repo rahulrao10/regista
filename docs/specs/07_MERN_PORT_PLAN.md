@@ -1,6 +1,6 @@
 # Regista MERN Port Plan
 
-**Status:** Planned. Implementation is deferred.
+**Status:** Gate G2 implemented (2026-12-20); Prisma runtime removed; Gate G3 live Planner worker next.
 
 ## Product and migration decisions
 
