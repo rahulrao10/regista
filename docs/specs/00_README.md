@@ -1,7 +1,7 @@
 # Regista — product and engineering specification
 **Version:** 0.1 · 19 December 2026 · Draft for approval
 
-Regista is the working name, taken from the supplied workspace examples. This is a proposed specification, not a claim that the software has already been built. These documents live under `docs/specs/` in the Regista repository. The application may incorporate permission-cleared upstream modules only after the reuse gate is satisfied. See [architecture decisions](../adrs/README.md).
+Regista is the working name, taken from the supplied workspace examples. This specification describes the planned application. Use the Jira clone as a behavioral reference and build original Regista components and assets. See [architecture decisions](../adrs/README.md).
 
 ## Reading order and ownership
 
@@ -14,16 +14,23 @@ Regista is the working name, taken from the supplied workspace examples. This is
 | 4 | [04_ORCHESTRATOR_SPECIFICATION.md](04_ORCHESTRATOR_SPECIFICATION.md) | Requirement analysis, planning, validation, allocation and controls | AI/backend |
 | 5 | [05_TECHNICAL_ARCHITECTURE.md](05_TECHNICAL_ARCHITECTURE.md) | MERN migration, APIs, data, reliability and security | Full stack |
 | 6 | [06_IMPLEMENTATION_PLAN.md](06_IMPLEMENTATION_PLAN.md) | UI-first sequence, upstream inventory, tasks and test gates | Engineering, QA |
+| 7 | [07_MERN_PORT_PLAN.md](07_MERN_PORT_PLAN.md) | Confirmed port decisions and acceptance checks | Engineering, QA |
 
 Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; Layer 3 owns presentation. Layer 4 specializes orchestrator behavior; Layer 5 owns service contracts. Layer 6 sequences delivery, not scope. If a document conflicts with another, resolve the inconsistency in a tracked decision before implementing it. Every story should cite a functional requirement ID, UI screen (if any), and an acceptance test.
 
 ## Confirmed brief vs proposed decisions
 
-**Confirmed:** build on the existing checkout of daniserrano7/jira-clone; UI foundation first; MERN stack; conventional project/issue management with priority and story points; orchestrator that examines project requirements, plans work and assigns employees. Screenshots show overview metrics, a hierarchical list, Kanban workflow and a Docs entry, with Forms and Timeline navigation.
+**Confirmed product direction:** Build the UI foundation first. Support conventional project and issue management with priority and story points, plus an orchestrator that examines requirements, plans work, and recommends assignees for approval.
+
+**Confirmed port decisions**
+
+- Keep React and Remix for the UI. Use Express on Node.js for the API and MongoDB for persistence.
+- Use the local `daniserrano7/jira-clone` checkout as a behavioral reference and build original Regista components and assets.
+- Start MongoDB with fresh Regista seeds. Keep the local SQLite database for reference.
+- Use invite-only email and password sign-in, expiring single-use invites, and Mongo-backed sessions.
 
 **Proposed defaults to confirm:**
 - Product identity: Regista, a visually distinct project-management workspace; retain workflow familiarity, not another vendor's branding, artwork, fonts, exact layout or visual treatment.
-- Keep React, TypeScript, Radix and Tailwind and preserve useful compatible modules; use Remix for the initial UI boundary rather than immediately rewrite the frontend. Express and MongoDB become the authoritative backend. Node.js + TypeScript for both API and worker.
 - Single workspace per tenant, multiple projects, project roles Admin/Lead/Member/Viewer; no public tenant data.
 - Initial default Kanban workflow is To Do → In Progress → In Review → Done → Closed. Backlog is an explicit filtered view of actionable To Do work, not a second status store.
 - Planning is approval-first; an authorized lead approves a versioned proposal and the orchestrator applies it. Optional pre-authorized automatic mode is later, not implicit in the beta.
@@ -34,7 +41,7 @@ Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; 
 
 | Gate | Exit condition |
 |---|---|
-| G0 Foundation permission + baseline | Confirm rights to reuse source and assets; inspect actual local commit, run baseline and record inventory. |
+| G0 Reference baseline | Record the local clone revision and inventory reference behaviors for the original Regista implementation. |
 | G1 UI ready | All foundation P0 routes on fixture API; interactions, shared state, responsive and accessibility checks pass; design review accepted. |
 | G2 Core usable | Node/Express/Mongo persistence, real auth and authorization; manual workflows pass end-to-end. |
 | G3 Orchestrator beta | Requirement traceability, planning, validation, allocation preview, lead approval, atomic commit/retry and audit pass end-to-end. |
@@ -45,14 +52,11 @@ Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; 
 - Public upstream README and directory listing: https://github.com/daniserrano7/jira-clone (reviewed 19 Dec 2026).
 - Public upstream package manifest: https://github.com/daniserrano7/jira-clone/blob/master/package.json (reviewed 19 Dec 2026).
 - The upstream README describes a learning project with server-rendered React/Remix, Radix, Tailwind, SQLite/Prisma, a demo user selector and real-time issue changes. Its analytics and backlog are described as unimplemented. The root directory listing reviewed does not show a license file. This is not an authorization finding; inspect LICENSE/NOTICE, dependency and asset rights locally and obtain permission if needed before incorporating the code. If reuse is unavailable, implement this specification with original components and approved dependencies.
-- The actual local clone was not mounted here; the GitHub connector required reconnection. No source code, tests or local commit were verified, and no repository changes were made. All module/path references beyond the public manifest/README are proposed until G0.
+- Static inspection of the local checkout at `51b98bf` confirmed direct Prisma calls in Remix routes, SQLite persistence, and in-process issue events. See the [MERN port plan](07_MERN_PORT_PLAN.md) for how those flows map to Regista.
 
 ## Open decisions (do not block fixture UI unless marked)
 | ID | Question | Default for now |
 |---|---|---|
-| D1 | Source and visual asset reuse authorization? | Blocking G0; confirm before reusing code/assets. |
-| D2 | Keep Remix for production or migrate to React SPA? | Keep until UI accepted; revisit only with measured need. |
-| D3 | Auth provider and onboarding? | Email/invite + secure sessions; provider TBD before G2. |
 | D4 | Assignment policy and planning horizon? | Human approval, capacity in team points per explicit planning window. |
 | D5 | AI provider/model and document storage? | Provider adapter; Mongo text documents; attachment storage deferred. |
 | D6 | Scrum/sprints vs Kanban? | Kanban first; sprint management later. |
