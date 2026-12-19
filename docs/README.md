@@ -2,7 +2,7 @@
 
 Regista is an AI-assisted project execution workspace. A project lead provides requirements, the orchestrator checks scope and constraints, proposes a prioritized and estimated task plan, and recommends assignments to eligible employees. Users retain a conventional manual workspace.
 
-This documentation is the initial planning baseline (v0.1, December 2026), not a statement of current implementation. The explicit product direction is UI-first, MERN, project planning/assignment, and reuse of approved starter components. Architecture details remain proposals until reviewed by maintainers.
+This documentation is the initial planning baseline (v0.1, December 2026). Regista will use a UI-first MERN build for project planning and assignment, with the Jira clone as a behavioral reference. Architecture details remain proposals until reviewed by maintainers.
 
 ## Specifications
 
@@ -15,6 +15,7 @@ This documentation is the initial planning baseline (v0.1, December 2026), not a
 | [Orchestrator specification](specs/04_ORCHESTRATOR_SPECIFICATION.md) | Planning, validation, allocation, review and publication |
 | [Technical architecture](specs/05_TECHNICAL_ARCHITECTURE.md) | Migration, services, collections, typed API contracts |
 | [Implementation plan](specs/06_IMPLEMENTATION_PLAN.md) | Sequenced tickets, acceptance tests and quality gates |
+| [MERN port plan](specs/07_MERN_PORT_PLAN.md) | Confirmed port decisions, delivery sequence and validation |
 
 ## Architecture decision records
 
@@ -22,7 +23,7 @@ Read the [ADR index](adrs/README.md) before changing system architecture. Each A
 
 ## Build order
 
-1. **G0:** Verify source/asset reuse authorization, inspect the checked-out baseline.
+1. **G0:** Record the Jira clone baseline and map reference behaviors to Regista requirements.
 2. **G1:** Complete the original UI shell, shared typed fixture model, core screens and simulated Planner; obtain design signoff.
 3. **G2:** Implement authentication, authorization, Express/Mongo persistence and real-time UI synchronization.
 4. **G3:** Connect the orchestrator and ship approval-first task generation and assignment.
