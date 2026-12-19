@@ -1,5 +1,5 @@
 {
-  "include": ["remix.env.d.ts", "src/**/*.ts", "src/**/*.tsx", "shared/**/*.ts", "tests/**/*.ts"],
+  "include": ["remix.env.d.ts", "src/**/*.ts", "src/**/*.tsx", "shared/**/*.ts", "server/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules"],
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2019"],
@@ -17,11 +17,11 @@
     "baseUrl": ".",
     "paths": {
       "@domain/*": ["./src/domain/*"],
-      "@infrastructure/*": ["./src/infrastructure/*"],
       "@app/*": ["./src/app/*"],
       "@utils/*": ["./src/utils/*"],
       "@shared/*": ["./shared/*"],
-      "@adapters/*": ["./src/adapters/*"]
+      "@adapters/*": ["./src/adapters/*"],
+      "@server/*": ["./server/*"]
     },
 
     // Remix takes care of building everything in `remix build`.

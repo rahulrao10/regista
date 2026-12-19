@@ -89,15 +89,17 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function PlannerHomeRoute() {
   const { workspaceKey, projectKey } = useParams();
   const { runs, documents } = useLoaderData<LoaderData>();
-  const { project, role, members } = useOutletContext<{
+  const { session, project, role, members } = useOutletContext<{
+    session: { mode: "fixture" | "http" };
     project: Project;
     role: EffectiveRole;
     members: ProjectMemberDetail[];
   }>();
   const actionData = useActionData<{ error?: { message: string } }>();
 
+  const isLiveHttp = session.mode === "http";
   const isArchived = !project.active || Boolean(project.archivedAt);
-  const canRun = !isArchived && canPerform(role, "PLANNER_RUN_AND_PUBLISH");
+  const canRun = !isLiveHttp && !isArchived && canPerform(role, "PLANNER_RUN_AND_PUBLISH");
   const base = `/w/${workspaceKey}/p/${projectKey}`;
 
   const activeContributors = members.filter((m) => m.active && m.role !== "VIEWER");
@@ -116,7 +118,7 @@ export default function PlannerHomeRoute() {
               Approval-First Planner
             </h1>
             <span className="rounded bg-caution-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-caution">
-              G1 Simulated Fixture Mode
+              {isLiveHttp ? "Gate G2 Live Mode · AI Worker Launches in G3" : "G1 Simulated Fixture Mode"}
             </span>
           </div>
           <p className="mt-1 max-w-3xl text-body text-muted">

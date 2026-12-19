@@ -9,7 +9,6 @@ Regista is an AI-assisted project planning and assignment workspace built with a
 - `shared/` — Shared runtime-validated DTOs (`zod`), enums, error shapes, `WorkspaceApi` port, and pure domain logic (status transitions, hierarchy/DAG cycle validation, leaf workload math, RBAC matrix).
 - `src/adapters/` — Typed `WorkspaceApi` implementations: deterministic canonical fixture adapter for G1 (`fixture/`) and Express HTTP adapter for G2 (`http/`).
 - `src/app/` — Remix routes, Regista shell, reusable Radix/Tailwind primitives, and feature views.
-- `src/infrastructure/` — Legacy starter Prisma/SQLite code retained for baseline reference only until G2 cutover (`BE-208`).
 - `server/` — G2+ Express `/api/v1` modular API, official MongoDB Node.js driver persistence, sessions/RBAC, outbox, SSE, and G3 planner worker.
 - `tests/` — Vitest unit & adapter contract tests, MongoDB replica-set integration tests, and Playwright E2E tests.
 

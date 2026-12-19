@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { LoaderFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
 import {
@@ -8,6 +8,7 @@ import {
   useLoaderData,
   useOutletContext,
   useParams,
+  useRevalidator,
 } from "@remix-run/react";
 import invariant from "tiny-invariant";
 import cx from "classix";
@@ -98,6 +99,32 @@ export default function ProjectLayoutRoute() {
   const { project, role, members, projectIssues } =
     useLoaderData<ProjectLayoutLoaderData>();
   const [createOpen, setCreateOpen] = useState(false);
+  const revalidator = useRevalidator();
+
+  // Scoped SSE subscription in Gate G2 live mode (BE-205)
+  useEffect(() => {
+    if (session.mode !== "http" || typeof window === "undefined" || !workspaceKey) {
+      return;
+    }
+    const url = `/api/v1/workspaces/${encodeURIComponent(workspaceKey)}/events?project=${encodeURIComponent(project.key)}`;
+    const es = new EventSource(url);
+    const refresh = () => {
+      if (revalidator.state === "idle") revalidator.revalidate();
+    };
+    es.addEventListener("ISSUE_CREATED", refresh);
+    es.addEventListener("ISSUE_UPDATED", refresh);
+    es.addEventListener("ISSUE_MOVED", refresh);
+    es.addEventListener("ISSUE_ARCHIVED", refresh);
+    es.addEventListener("ISSUE_RESTORED", refresh);
+    es.addEventListener("COMMENT_ADDED", refresh);
+    es.addEventListener("RESYNC_REQUIRED", refresh);
+    es.addEventListener("ACCESS_REVOKED", () => {
+      es.close();
+      window.location.href = "/sign-in";
+    });
+    return () => es.close();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session.mode, workspaceKey, project.key]);
 
   const isArchived = !project.active || Boolean(project.archivedAt);
   const canCreate = !isArchived && canPerform(role, "ISSUE_CREATE");

@@ -2,24 +2,32 @@
 
 AI-assisted project planning and assignment workspace combining manual canonical work tracking with an approval-first planning orchestrator.
 
-Currently at **Gate G1 (UI-First Interactive Workspace)** backed by a deterministic canonical fixture store (`shared/` + `src/adapters/fixture/`). Legacy starter Prisma/SQLite files remain in `src/infrastructure/db/` as baseline reference only until **Gate G2 (Express + MongoDB cutover)**.
+Built on a single-origin **MERN + Remix** architecture:
+- **Frontend:** React + Remix UI (`src/app/`) talking exclusively through the typed `WorkspaceApi` port (`src/adapters/`).
+- **Shared Contracts & Pure Domain Rules:** Zod schemas, enums, error envelope, workflow state machine, hierarchy/DAG validation, leaf-only workload math, and RBAC matrix (`shared/`).
+- **Backend API (Gate G2):** Express `/api/v1` modular API, official MongoDB Node.js driver with replica-set multi-document transactions, invite-only scrypt auth & Mongo-backed sessions, durable outbox, and authenticated scoped SSE (`server/`).
 
-## Run locally
+## Run locally (MongoDB — Gate G2)
 
-From the Regista repository root:
+1. Configure `.env` from `.env.example` with a MongoDB replica set URI (`MONGODB_URI`, e.g., MongoDB Atlas or `docker compose up -d` using `docker-compose.yml`).
+2. Seed fresh Regista data:
+   ```sh
+   npm run seed:mongo
+   ```
+3. Build and start the single-origin Express + Remix server:
+   ```sh
+   npm run dev
+   ```
+4. Open `http://127.0.0.1:3000` and sign in (e.g., `maya@studio.example` / `Password123!`).
 
-```sh
-npm ci
-npm run dev
-```
-
-Open `http://127.0.0.1:3000`. You will land on `/sign-in`, where you can sign in with a seeded workspace email (e.g. `maya@studio.example`) or use the development-only fixture role picker (Workspace Admin/Lead, Frontend Member, Backend Member, QA Member with unknown capacity, or Read-only Viewer).
+To run in **G1 in-memory fixture mode** without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`.
 
 ## Validation commands
 
-- `npm run check` — TypeScript type-check across `src/`, `shared/`, and `tests/`
-- `npm run lint` — ESLint (including UI architectural boundary enforcement)
-- `npm run test:unit` — Vitest domain rules & `WorkspaceApi` adapter contract tests
+- `npm run check` — TypeScript type-check across `src/`, `shared/`, `server/`, and `tests/`
+- `npm run lint` — ESLint (enforcing UI-to-API architectural boundaries)
+- `npm run test:unit` — Vitest domain rules & fixture adapter tests
+- `npm run test:integration` — Express + MongoDB replica-set integration tests (uses isolated `regista_integration_test` DB)
 - `npm run build` — Build Tailwind CSS + Remix bundle
 - `npm test` — Playwright end-to-end tests
 
