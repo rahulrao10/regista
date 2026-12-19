@@ -1,17 +1,26 @@
-import type { ActionFunction } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { getUserSession } from "@app/session-storage";
-
-export const loader = () => redirect("/", { status: 404 });
+import {
+  getApiForRequest,
+  getSetCookieFromApi,
+} from "@app/lib/regista-session.server";
 
 export const action: ActionFunction = async ({ request }) => {
+  const { api, mode } = await getApiForRequest(request);
+  if (mode === "http") {
+    await api.signOut().catch(() => undefined);
+    const setCookie = getSetCookieFromApi(api);
+    return redirect("/sign-in", {
+      ...(setCookie ? { headers: { "Set-Cookie": setCookie } } : {}),
+    });
+  }
   const userSession = await getUserSession(request);
-
-  return redirect("/login", {
-    headers: { "Set-Cookie": await userSession.destroyUser() },
+  return redirect("/sign-in", {
+    headers: {
+      "Set-Cookie": await userSession.destroyUser(),
+    },
   });
 };
 
-export default function SetThemeAction() {
-  return <div>Oops... You should not see this.</div>;
-}
+export const loader: LoaderFunction = async () => redirect("/sign-in");

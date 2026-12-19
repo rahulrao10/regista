@@ -1,17 +1,34 @@
 # Regista
 
-This is the imported Remix UI and local SQLite demo from [daniserrano7/jira-clone](https://github.com/daniserrano7/jira-clone), at commit `51b98bf2c3dd91ad84698741cba03fcbdfc6c9f9`. The import uses the author's permission reported by the Regista project owner. It retains the existing components, routes, theme controls, and board interactions. It uses system fonts, initial avatars, and new artwork placeholders.
+AI-assisted project planning and assignment workspace combining manual canonical work tracking with an approval-first planning orchestrator.
 
-## Run locally
+Built on a single-origin **MERN + Remix** architecture:
+- **Frontend:** React + Remix UI (`src/app/`) talking exclusively through the typed `WorkspaceApi` port (`src/adapters/`).
+- **Shared Contracts & Pure Domain Rules:** Zod schemas, enums, error envelope, workflow state machine, hierarchy/DAG validation, leaf-only workload math, and RBAC matrix (`shared/`).
+- **Backend API (Gate G2):** Express `/api/v1` modular API, official MongoDB Node.js driver with replica-set multi-document transactions, invite-only scrypt auth & Mongo-backed sessions, durable outbox, and authenticated scoped SSE (`server/`).
 
-From the Regista repository root, run:
+## Run locally (MongoDB — Gate G2)
 
-```sh
-npm ci
-cp .env.example .env  # first run only
-npm run dev
-```
+1. Configure `.env` from `.env.example` with a MongoDB replica set URI (`MONGODB_URI`, e.g., MongoDB Atlas or `docker compose up -d` using `docker-compose.yml`).
+2. Seed fresh Regista data:
+   ```sh
+   npm run seed:mongo
+   ```
+3. Build and start the single-origin Express + Remix server:
+   ```sh
+   npm run dev
+   ```
+4. Open `http://127.0.0.1:3000` and sign in (e.g., `maya@studio.example` / `Password123!`).
 
-Open `http://127.0.0.1:3000`. If port 3000 is occupied, run `PORT=3001 npm run dev` and open port 3001. The command initializes the demo SQLite database, builds the app, and serves it locally. Rerun it after source changes. Use `npm run check` to check TypeScript.
+To run in **G1 in-memory fixture mode** without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`.
 
-The SQLite file is local to `src/infrastructure/db/`. Sign-in is a demo identity picker. The [MERN port plan](docs/specs/07_MERN_PORT_PLAN.md) covers the later backend migration.
+## Validation commands
+
+- `npm run check` — TypeScript type-check across `src/`, `shared/`, `server/`, and `tests/`
+- `npm run lint` — ESLint (enforcing UI-to-API architectural boundaries)
+- `npm run test:unit` — Vitest domain rules & fixture adapter tests
+- `npm run test:integration` — Express + MongoDB replica-set integration tests (uses isolated `regista_integration_test` DB)
+- `npm run build` — Build Tailwind CSS + Remix bundle
+- `npm test` — Playwright end-to-end tests
+
+See [docs/README.md](docs/README.md) for the full specifications, ADRs, and delivery gates.

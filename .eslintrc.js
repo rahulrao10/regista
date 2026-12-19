@@ -13,4 +13,23 @@ module.exports = {
     "react/react-in-jsx-scope": "off",
     "@typescript-eslint/consistent-type-imports": "off",
   },
+  overrides: [
+    {
+      files: ["src/app/**/*.{ts,tsx}"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              "@prisma/*",
+              "mongodb",
+              "@server/*",
+              "**/server/*",
+              "**/infrastructure/db/*",
+            ],
+          },
+        ],
+      },
+    },
+  ],
 };

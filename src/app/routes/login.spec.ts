@@ -1,18 +1,42 @@
 import { test, expect } from "@playwright/test";
 
-test("has title", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page).toHaveTitle(/Jira clone - Login/);
+test("AT-01: sign-in page renders Regista identity and redirects after role selection", async ({ page }) => {
+  await page.goto("/sign-in");
+  await expect(page).toHaveTitle(/Regista — Sign in/);
+  await expect(page.getByRole("heading", { name: /Sign in to Studio workspace/i })).toBeVisible();
+
+  await page.getByRole("button", { name: /Maya Chen/i }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/projects/);
+  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
 });
 
-test("page renders", async ({ page }) => {
-  await page.goto("/login");
-  await expect(page.getByRole("heading", { name: "Select login user" })).toBeVisible();
-});
+test("AT-02 & AT-04 & AT-05: cross-view consistency across Overview, List, Board, and Planner", async ({ page }) => {
+  await page.goto("/sign-in");
+  await page.getByRole("button", { name: /Maya Chen/i }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/projects/);
 
-test("login and redirect", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Login" }).click();
+  // Open REG project -> Overview
+  await page.getByRole("link", { name: /Regista Core Platform/i }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/overview/);
+  await expect(page.getByText("Delivery status")).toBeVisible();
+  await expect(page.getByText("Team workload")).toBeVisible();
 
-  await expect(page).toHaveURL(/.*projects/);
+  // Navigate to Board (5 columns)
+  await page.getByRole("link", { name: "Board" }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/board/);
+  await expect(page.getByRole("region", { name: "To Do column" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "In Review column" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Closed column" })).toBeVisible();
+
+  // Navigate to Work List & filter
+  await page.getByRole("link", { name: "List" }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/list/);
+  await expect(page.getByText("REG-4")).toBeVisible();
+
+  // Navigate to Planner & inspect reviewable run
+  await page.getByRole("link", { name: "Planner" }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/planner/);
+  await page.getByRole("link", { name: /Release 1 Planner & Provenance/i }).click();
+  await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/planner\/run_review_01/);
+  await expect(page.getByText("Draft work breakdown")).toBeVisible();
 });
