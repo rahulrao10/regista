@@ -13,4 +13,17 @@ module.exports = {
     "react/react-in-jsx-scope": "off",
     "@typescript-eslint/consistent-type-imports": "off",
   },
+  overrides: [
+    {
+      files: ["src/app/routes/w.*.tsx", "src/app/routes/w.*/**/*.tsx", "src/app/routes/sign-in.tsx", "src/app/ui/regista/**/*.{ts,tsx}"],
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: ["@prisma/*", "@infrastructure/*", "**/infrastructure/db/*"],
+          },
+        ],
+      },
+    },
+  ],
 };

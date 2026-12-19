@@ -1,8 +1,8 @@
 # ADR-0002 — UI-first with typed fixture and API adapters
 
-- Status: Proposed; UI-first direction confirmed in the product brief
-- Date: 2026-12-19
-- Reviewer/approval: Pending
+- Status: Accepted
+- Date: 2026-12-19 (Accepted 2026-12-20)
+- Reviewer/approval: Project Owner
 - Related: [UI](../specs/03_UI_UX_SPECIFICATION.md), [Architecture](../specs/05_TECHNICAL_ARCHITECTURE.md), [Roadmap](../specs/06_IMPLEMENTATION_PLAN.md)
 
 ## Context

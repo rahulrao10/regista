@@ -1,8 +1,8 @@
 # ADR-0003 — MERN modular API with separate planner worker
 
-- Status: Proposed; MERN stack confirmed in the product brief
-- Date: 2026-12-19
-- Reviewer/approval: Pending
+- Status: Accepted
+- Date: 2026-12-19 (Accepted 2026-12-20)
+- Reviewer/approval: Project Owner (official MongoDB Node.js driver + Zod confirmed)
 - Related: [Technical architecture](../specs/05_TECHNICAL_ARCHITECTURE.md)
 
 ## Context

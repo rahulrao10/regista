@@ -7,6 +7,63 @@ module.exports = {
   darkMode: "class",
   theme: {
     colors: {
+      // Regista v1.0 Semantic Tokens
+      canvas: "var(--regista-canvas)",
+      surface: {
+        DEFAULT: "var(--regista-surface)",
+        subtle: "var(--regista-surface-subtle)",
+        hover: "var(--regista-surface-hover)",
+      },
+      rail: {
+        DEFAULT: "var(--regista-rail-bg)",
+        fg: "var(--regista-rail-fg)",
+        muted: "var(--regista-rail-muted)",
+        active: "var(--regista-rail-active)",
+        border: "var(--regista-rail-border)",
+      },
+      ink: "var(--regista-text)",
+      muted: "var(--regista-text-muted)",
+      line: {
+        DEFAULT: "var(--regista-border)",
+        strong: "var(--regista-border-strong)",
+      },
+      brand: {
+        DEFAULT: "var(--regista-primary)",
+        hover: "var(--regista-primary-hover)",
+        tint: "var(--regista-primary-tint)",
+        on: "var(--regista-on-primary)",
+      },
+      focus: "var(--regista-focus)",
+      status: {
+        todo: "var(--regista-status-todo)",
+        "todo-bg": "var(--regista-status-todo-bg)",
+        progress: "var(--regista-status-in-progress)",
+        "progress-bg": "var(--regista-status-in-progress-bg)",
+        review: "var(--regista-status-in-review)",
+        "review-bg": "var(--regista-status-in-review-bg)",
+        done: "var(--regista-status-done)",
+        "done-bg": "var(--regista-status-done-bg)",
+        closed: "var(--regista-status-closed)",
+        "closed-bg": "var(--regista-status-closed-bg)",
+      },
+      danger: {
+        DEFAULT: "var(--regista-danger)",
+        bg: "var(--regista-danger-bg)",
+      },
+      caution: {
+        DEFAULT: "var(--regista-caution)",
+        bg: "var(--regista-caution-bg)",
+      },
+      success: {
+        DEFAULT: "var(--regista-success)",
+        bg: "var(--regista-success-bg)",
+      },
+      info: {
+        DEFAULT: "var(--regista-info)",
+        bg: "var(--regista-info-bg)",
+      },
+
+      // Compatibility mappings for reused starter Radix primitives
       font: {
         DEFAULT: "var(--color-font)",
         brand: "var(--color-font-brand)",
@@ -16,18 +73,13 @@ module.exports = {
         danger: "var(--color-font-danger)",
         subtle: "var(--color-font-subtle)",
         subtlest: "var(--color-font-subtlest)",
-        selected: "var(--color-font-selected)",
+        selected: "var(--color-font-brand)",
         inverse: "var(--color-font-inverse)",
         disabled: "var(--color-font-disabled)",
-        accent: {
-          green: "var(--color-font-accent-green)",
-          blue: "var(--color-font-accent-blue)",
-          grey: "var(--color-font-accent-grey)",
-        },
       },
       link: {
         DEFAULT: "var(--color-link)",
-        hovered: "var(--color-link-hover)",
+        hovered: "var(--color-link-pressed)",
         pressed: "var(--color-link-pressed)",
       },
       icon: {
@@ -38,11 +90,6 @@ module.exports = {
         subtle: "var(--color-icon-subtle)",
         inverse: "var(--color-icon-inverse)",
         disabled: "var(--color-icon-disabled)",
-        accent: {
-          green: "var(--color-icon-accent-green)",
-          yellow: "var(--color-icon-accent-yellow)",
-          red: "var(--color-icon-accent-red)",
-        },
       },
       border: {
         DEFAULT: "var(--color-border)",
@@ -56,10 +103,6 @@ module.exports = {
         focused: "var(--color-border-focused)",
         selected: "var(--color-border-selected)",
         input: "var(--color-border-input)",
-        accent: {
-          blue: "var(--color-border-accent-blue)",
-          grey: "var(--color-border-accent-grey)",
-        },
       },
       background: {
         brand: {
@@ -75,66 +118,24 @@ module.exports = {
           },
           boldest: {
             DEFAULT: "var(--color-background-brand-boldest)",
-            hovered: "var(--color-background-brand-boldest-hovered)",
-            pressed: "var(--color-background-brand-boldest-pressed)",
+            hovered: "var(--color-background-brand-boldest)",
+            pressed: "var(--color-background-brand-boldest)",
           },
         },
-        success: {
-          DEFAULT: "var(--color-background-success)",
-          hovered: "var(--color-background-success-hovered)",
-          pressed: "var(--color-background-success-pressed)",
-          bold: {
-            DEFAULT: "var(--color-background-success-bold)",
-            hovered: "var(--color-background-success-bold-hovered)",
-            pressed: "var(--color-background-success-bold-pressed)",
-          },
-        },
-        danger: {
-          DEFAULT: "var(--color-background-danger)",
-          hovered: "var(--color-background-danger-hovered)",
-          pressed: "var(--color-background-danger-pressed)",
-          bold: {
-            DEFAULT: "var(--color-background-danger-bold)",
-            hovered: "var(--color-background-danger-bold-hovered)",
-            pressed: "var(--color-background-danger-bold-pressed)",
-          },
-        },
-        warning: {
-          DEFAULT: "var(--color-background-warning)",
-          hovered: "var(--color-background-warning-hovered)",
-          pressed: "var(--color-background-warning-pressed)",
-          bold: {
-            DEFAULT: "var(--color-background-warning-bold)",
-            hovered: "var(--color-background-warning-bold-hovered)",
-            pressed: "var(--color-background-warning-bold-pressed)",
-          },
-        },
-        info: {
-          DEFAULT: "var(--color-background-info)",
-          hovered: "var(--color-background-info-hovered)",
-          pressed: "var(--color-background-info-pressed)",
-          bold: {
-            DEFAULT: "var(--color-background-info-bold)",
-            hovered: "var(--color-background-info-bold-hovered)",
-            pressed: "var(--color-background-info-bold-pressed)",
-          },
-        },
-        subtle: "var(--color-background-subtle)",
-        subtlest: "var(--color-background-subtlest)",
         neutral: {
           DEFAULT: "var(--color-background-neutral)",
           hovered: "var(--color-background-neutral-hovered)",
           pressed: "var(--color-background-neutral-pressed)",
           bold: {
             DEFAULT: "var(--color-background-neutral-bold)",
-            hovered: "var(--color-background-neutral-bold-hovered)",
-            pressed: "var(--color-background-neutral-bold-pressed)",
+            hovered: "var(--color-background-neutral-bold)",
+            pressed: "var(--color-background-neutral-bold)",
           },
         },
         selected: {
           DEFAULT: "var(--color-background-selected)",
-          hovered: "var(--color-background-selected-hovered)",
-          pressed: "var(--color-background-selected-pressed)",
+          hovered: "var(--color-background-brand-subtlest-hovered)",
+          pressed: "var(--color-background-brand-subtlest-pressed)",
         },
         disabled: "var(--color-background-disabled)",
         drop: "var(--color-background-drop)",
@@ -144,27 +145,6 @@ module.exports = {
           pressed: "var(--color-background-input-pressed)",
         },
         interaction: "var(--color-background-interaction)",
-        accent: {
-          DEFAULT: "var(--color-background-accent)",
-          green: {
-            subtlest: "var(--color-background-accent-green-subtlest)",
-            subtler: "var(--color-background-accent-green-subtler)",
-            subtle: "var(--color-background-accent-green-subtle)",
-            bolder: "var(--color-background-accent-green-bolder)",
-          },
-          blue: {
-            subtlest: "var(--color-background-accent-blue-subtlest)",
-            subtler: "var(--color-background-accent-blue-subtler)",
-            subtle: "var(--color-background-accent-blue-subtle)",
-            bolder: "var(--color-background-accent-blue-bolder)",
-          },
-          grey: {
-            subtlest: "var(--color-background-accent-grey-subtlest)",
-            subtler: "var(--color-background-accent-grey-subtler)",
-            subtle: "var(--color-background-accent-grey-subtle)",
-            bolder: "var(--color-background-accent-grey-bolder)",
-          },
-        },
       },
       elevation: {
         surface: {
@@ -183,101 +163,45 @@ module.exports = {
           },
           sunken: "var(--color-elevation-surface-sunken)",
         },
-        shadow: {
-          overflow: "var(--color-elevation-shadow-overflow)",
-          overlay: "var(--color-elevation-shadow-overlay)",
-        },
       },
-      white: "white",
-      black: "black",
+      white: "#FFFFFF",
+      black: "#000000",
       transparent: "transparent",
     },
     fontFamily: {
-      "primary-light": ["system-ui", "sans-serif"],
-      primary: ["system-ui", "sans-serif"],
-      "primary-bold": ["system-ui", "sans-serif"],
-      "primary-black": ["system-ui", "sans-serif"],
+      sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+      mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+      // Compatibility aliases
+      "primary-light": ["Inter", "system-ui", "sans-serif"],
+      primary: ["Inter", "system-ui", "sans-serif"],
+      "primary-bold": ["Inter", "system-ui", "sans-serif"],
+      "primary-black": ["Inter", "system-ui", "sans-serif"],
     },
     boxShadow: {
-      xs: "rgba(0,0,0, 0.2) 0px 1px 1px, rgba(0,0,0, 0.2) 0px 0px 1px",
-      sm: "rgba(9, 30, 66, 0.25) 0px 1px 1px 0px, rgba(9, 30, 66, 0.31) 0px 0px 1px 0px",
-      md: "0px 10px 38px -10px rgba(22, 23, 24, 0.35), 0px 10px 20px -15px rgba(22, 23, 24, 0.2)",
-      lg: "rgba(14, 18, 22, 0.35) 0px 10px 38px -10px, rgba(14, 18, 22, 0.2) 0px 10px 20px -15px",
-      blue: "5px 5px 20px 1px rgba(0, 82, 204, 0.2)",
-      overlay: "0px 8px 12px rgba(9, 30, 66, 0.15),0px 0px 1px rgba(9, 30, 66, 0.31)",
-      "dialog-overlay": "rgba(0,0,0,0.45)",
+      none: "none",
+      popover: "var(--regista-shadow-popover)",
+      dialog: "var(--regista-shadow-dialog)",
+      overlay: "var(--regista-shadow-popover)",
+      sm: "0 1px 2px rgba(32, 44, 43, 0.06)",
+    },
+    borderRadius: {
+      none: "0px",
+      sm: "4px",
+      DEFAULT: "6px",
+      md: "6px",
+      lg: "10px",
+      xl: "16px",
+      full: "9999px",
     },
     extend: {
       fontSize: {
+        meta: ["0.75rem", { lineHeight: "1.35" }], // 12px
+        table: ["0.8125rem", { lineHeight: "1.4" }], // 13px
+        body: ["0.875rem", { lineHeight: "1.5" }], // 14px
+        section: ["1.0625rem", { lineHeight: "1.35" }], // 17px
+        page: ["1.625rem", { lineHeight: "1.25", letterSpacing: "-0.02em" }], // 26px
         "2xs": ["0.75rem", "1rem"],
         xs: ["0.8125rem", "1rem"],
-      },
-      keyframes: {
-        // Dropdown menu
-        "scale-in": {
-          "0%": { opacity: 0, transform: "scale(0)" },
-          "100%": { opacity: 1, transform: "scale(1)" },
-        },
-        "slide-down": {
-          "0%": { opacity: 0, transform: "translateY(-10px)" },
-          "100%": { opacity: 1, transform: "translateY(0)" },
-        },
-        "slide-up": {
-          "0%": { opacity: 0, transform: "translateY(10px)" },
-          "100%": { opacity: 1, transform: "translateY(0)" },
-        },
-        // Tooltip
-        "slide-up-fade": {
-          "0%": { opacity: 0, transform: "translateY(2px)" },
-          "100%": { opacity: 1, transform: "translateY(0)" },
-        },
-        "slide-right-fade": {
-          "0%": { opacity: 0, transform: "translateX(-2px)" },
-          "100%": { opacity: 1, transform: "translateX(0)" },
-        },
-        "slide-down-fade": {
-          "0%": { opacity: 0, transform: "translateY(-2px)" },
-          "100%": { opacity: 1, transform: "translateY(0)" },
-        },
-        "slide-left-fade": {
-          "0%": { opacity: 0, transform: "translateX(2px)" },
-          "100%": { opacity: 1, transform: "translateX(0)" },
-        },
-        // Toast
-        "toast-hide": {
-          "0%": { opacity: 1 },
-          "100%": { opacity: 0 },
-        },
-        "toast-slide-in-right": {
-          "0%": { transform: `translateX(calc(100% + 1rem))` },
-          "100%": { transform: "translateX(0)" },
-        },
-        "toast-slide-in-bottom": {
-          "0%": { transform: `translateY(calc(100% + 1rem))` },
-          "100%": { transform: "translateY(0)" },
-        },
-        "toast-swipe-out": {
-          "0%": { transform: "translateX(var(--radix-toast-swipe-end-x))" },
-          "100%": {
-            transform: `translateX(calc(100% + 1rem))`,
-          },
-        },
-      },
-      animation: {
-        // Dropdown menu
-        "scale-in": "scale-in 0.2s ease-in-out",
-        "slide-down": "slide-down 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-        "slide-up": "slide-up 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-        // Tooltip
-        "slide-up-fade": "slide-up-fade 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-        "slide-right-fade": "slide-right-fade 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-        "slide-down-fade": "slide-down-fade 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-        "slide-left-fade": "slide-left-fade 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
-        // Toast
-        "toast-hide": "toast-hide 100ms ease-in forwards",
-        "toast-slide-in-right": "toast-slide-in-right 150ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "toast-slide-in-bottom": "toast-slide-in-bottom 150ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "toast-swipe-out": "toast-swipe-out 100ms ease-out forwards",
       },
     },
   },
@@ -291,13 +215,8 @@ module.exports = {
           "align-items": "center",
         },
         ".scrollbar-hide": {
-          /* IE and Edge */
           "-ms-overflow-style": "none",
-
-          /* Firefox */
           "scrollbar-width": "none",
-
-          /* Safari and Chrome */
           "&::-webkit-scrollbar": {
             display: "none",
           },

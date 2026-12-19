@@ -11,11 +11,9 @@ import { useFetcher } from "@remix-run/react";
 export enum Theme {
   LIGHT = "light",
   DARK = "dark",
-  LAVA = "lava",
-  LIME = "lime",
-  BARBIE = "barbie",
 }
 export const themes: Array<Theme> = Object.values(Theme);
+
 export enum Preference {
   SELECTED = "selected",
   SYSTEM = "system",
@@ -33,7 +31,6 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
-// Inspired from Kent C. Dodds repo https://github.com/kentcdodds/kentcdodds.com/blob/main/app/utils/theme-provider.tsx
 const prefersLightMQ = "(prefers-color-scheme: light)";
 export const getSystemTheme = (): Theme =>
   window.matchMedia(prefersLightMQ).matches ? Theme.LIGHT : Theme.DARK;
@@ -44,24 +41,16 @@ export const ThemeProvider = ({
   specifiedPreference,
 }: ThemeProviderProps) => {
   const [theme, setThemeState] = useState<Theme | null>(() => {
-    // On the server, if we don't have a specified theme then we should
-    // return null and the clientThemeCode will set the theme for us
-    // before hydration. Then (during hydration), this code will get the same
-    // value that clientThemeCode got so hydration is happy.
     if (specifiedTheme) {
       if (themes.includes(specifiedTheme)) return specifiedTheme;
-      else return null;
+      return DEFAULT_THEME;
     }
-
-    // there's no way for us to know what the theme should be in this context
-    // the client will have to figure it out before hydration.
-    if (typeof window !== "object") return null;
-
+    if (typeof window !== "object") return DEFAULT_THEME;
     return getSystemTheme();
   });
+
   const [preference, setPreference] = useState<Preference | null>(() => {
     if (isValidPreference(specifiedPreference)) return specifiedPreference;
-
     return DEFAULT_PREFERENCE;
   });
 
@@ -73,23 +62,19 @@ export const ThemeProvider = ({
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(prefersLightMQ);
-
     const handleChange = () => {
       if (preference !== Preference.SYSTEM) return;
-
-      const newTheme = mediaQuery.matches ? Theme.LIGHT : Theme.DARK;
-      setThemeState(newTheme);
+      setThemeState(mediaQuery.matches ? Theme.LIGHT : Theme.DARK);
     };
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preference]);
 
   const setTheme = useCallback(
-    (newTheme: Theme, newPreference: Preference = Preference.SYSTEM) => {
+    (newTheme: Theme, newPreference: Preference = Preference.SELECTED) => {
       persistThemeRef.current.submit(
         { theme: newTheme, preference: newPreference },
-        { action: "action/set-theme", method: "post" }
+        { action: "/action/set-theme", method: "post" }
       );
       setThemeState(newTheme);
       setPreference(newPreference);
@@ -97,13 +82,10 @@ export const ThemeProvider = ({
     []
   );
 
-  const value = {
-    theme,
-    preference,
-    setTheme,
-  };
   return (
-    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+    <ThemeContext.Provider value={{ theme, preference, setTheme }}>
+      {children}
+    </ThemeContext.Provider>
   );
 };
 
@@ -114,19 +96,15 @@ interface ThemeProviderProps {
 }
 
 export const useTheme = () => {
-  const themeContext = useContext(ThemeContext);
-  if (themeContext === null) {
+  const ctx = useContext(ThemeContext);
+  if (ctx === null) {
     throw new Error("useTheme must be used within a ThemeProvider");
   }
-  return themeContext;
+  return ctx;
 };
 
-export const isValidTheme = (theme: unknown): theme is Theme => {
-  return themes.includes(theme as Theme);
-};
+export const isValidTheme = (theme: unknown): theme is Theme =>
+  themes.includes(theme as Theme);
 
-export const isValidPreference = (
-  preference: unknown
-): preference is Preference => {
-  return preferences.includes(preference as Preference);
-};
+export const isValidPreference = (preference: unknown): preference is Preference =>
+  preferences.includes(preference as Preference);

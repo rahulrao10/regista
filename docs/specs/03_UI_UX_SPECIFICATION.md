@@ -43,30 +43,47 @@ Desktop: left persistent workspace rail (224px expanded / 64px collapsed) on a d
 | UI-14 | /w/:workspaceKey/p/:projectKey/timeline | FR-037 | P1 |
 | UI-15 | /w/:workspaceKey/p/:projectKey/intake | FR-038 | P1 |
 
-## 3. Design tokens (proposed palette; validate contrast before freeze)
+## 3. Design tokens (v1.0 locked — validated for WCAG 2.2 AA contrast)
 
-Semantic tokens, not direct color constants inside feature code. Token naming may map to existing Tailwind vars after audit.
+Semantic tokens are mandatory; never use raw hex constants or upstream Jira tokens inside feature code. Novelty starter themes (`barbie`, `lava`, `lime`) are removed in favor of **Light (default)**, **Dark**, and **System**.
 
-| Token | Proposed value/use |
+### Color tokens
+
+| Token | Light (default) | Dark | Usage |
+|---|---|---|---|
+| `--regista-canvas` | `#F7F7F3` | `#111716` | Main workspace background |
+| `--regista-surface` | `#FFFFFF` | `#192220` | Cards, panels, tables, inputs |
+| `--regista-surface-subtle` | `#F0F2EE` | `#212D2A` | Table headers, secondary containers, pills |
+| `--regista-rail-bg` / `--regista-rail-fg` | `#20332F` / `#E9F0ED` | `#14211E` / `#E9F0ED` | Persistent workspace rail & active rail text |
+| `--regista-rail-muted` / `--regista-rail-active` | `#9FB5AE` / `#2C4640` | `#8CA59D` / `#243A35` | Inactive rail items & selected rail pill |
+| `--regista-text` / `--regista-text-muted` | `#202C2B` / `#53635F` | `#E8EFEC` / `#9FB0AA` | Primary ink & secondary metadata |
+| `--regista-border` / `--regista-border-strong` | `#D9E0DB` / `#B6C3BC` | `#2B3A36` / `#3E534D` | Default card/grid hairlines & input borders |
+| `--regista-primary` / `--regista-on-primary` | `#006B5D` / `#FFFFFF` | `#2AA694` / `#081C18` | Primary buttons, active tab accents |
+| `--regista-primary-tint` | `#E4F2EF` | `#163833` | Selected pill fills and subtle active surfaces |
+| `--regista-focus` | `#007E72` | `#44C2B0` | 2px focus-visible outline with 2px offset |
+| `--regista-status-todo` | `#53635F` | `#9FB0AA` | To Do status (neutral slate-sage) |
+| `--regista-status-in-progress` | `#006B5D` | `#34B5A2` | In Progress status (teal) |
+| `--regista-status-in-review` | `#9A5519` | `#E09652` | In Review status (copper) |
+| `--regista-status-done` | `#246B45` | `#4ABA7E` | Done status (forest green) |
+| `--regista-status-closed` | `#4B5B63` | `#8EA0A9` | Closed status (slate) |
+| `--regista-danger` | `#B42318` | `#F06A5E` | Errors, blockers, destructive confirmation |
+| `--regista-caution` | `#925512` | `#E3A249` | Warnings, capacity caution, unestimated alerts |
+| `--regista-success` | `#246B45` | `#4ABA7E` | Confirmations, valid coverage |
+| `--regista-info` | `#295CA4` | `#6DA1E8` | Informational notices, provenance |
+
+### Typography, spacing, radii & elevation
+
+| Category | Locked specification |
 |---|---|
-| canvas | #F7F7F3 |
-| surface | #FFFFFF |
-| rail | #20332F, light foreground |
-| text / muted | #202C2B / #53635F |
-| border | #D9E0DB |
-| primary / on-primary | #006B5D / #FFFFFF |
-| focus | #007E72 with outline separation |
-| danger | #B42318 |
-| caution | #925512 |
-| success | #246B45 |
-| info | #295CA4 |
-| heading | system sans / Inter only if approved; 24–28px semibold |
-| body/table/metadata | 14px / 13–14px / 12px; don't use metadata size for key values |
-| spacing | 4, 8, 12, 16, 20, 24, 32px |
-| radii | 6px input/label, 10px cards, 16px dialogs |
-| elevation | border for most surfaces, shadow for menus/dialogs only |
+| UI sans font | `Inter` (self-hosted via `@fontsource/inter`, fallback `system-ui, -apple-system, sans-serif`) |
+| Monospace font | `JetBrains Mono` (self-hosted via `@fontsource/jetbrains-mono`, fallback `ui-monospace, monospace`) for issue keys (`REG-14`), story-point chips (`5 pts`), and code/markdown literals |
+| Numerals | `font-variant-numeric: tabular-nums` on all counters, story points, dates, percentages, and table metrics |
+| Type scale | Page title `24–28px / 1.25` semibold (`-0.02em`); Section title `16–18px / 1.35` semibold; Body `14px / 1.5` regular/medium; Dense table `13–14px / 1.4`; Metadata/badges `12px / 1.35` medium (never for primary KPI values) |
+| Spacing scale | `4, 8, 12, 16, 20, 24, 32px` |
+| Border radii | `6px` inputs/buttons/badges, `10px` cards/panels, `16px` dialogs/drawers |
+| Elevation | 1px semantic border for standard surfaces; subtle shadow reserved for popovers, menus, and dialogs |
 
-States: neutral, active, hover, focus-visible, pressed, disabled, invalid, loading. Status label/icon always includes text; Priority badges use tier words + distinct icon/weight. Status: To Do neutral, In Progress teal, In Review copper, Done green, Closed slate. Issue types use distinct generic symbols + accessible text. SP is a compact outlined numeral ("5 pts"), em dash if unestimated. Keep severity color semantically separate from priority/status.
+States: neutral, active, hover, focus-visible, pressed, disabled, invalid, loading. Status label/icon always includes text; Priority badges use tier words + distinct icon/weight. Issue types use distinct generic symbols + accessible text. SP is a compact outlined numeral ("5 pts"), em dash (`—`) if unestimated. Keep severity color semantically separate from priority/status.
 
 ## 4. Screen functional layouts and interaction rules
 

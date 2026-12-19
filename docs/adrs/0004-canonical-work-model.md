@@ -1,8 +1,8 @@
 # ADR-0004 — Canonical issue model and scoped integrity
 
-- Status: Proposed
-- Date: 2026-12-19
-- Reviewer/approval: Pending
+- Status: Accepted
+- Date: 2026-12-19 (Accepted 2026-12-20)
+- Reviewer/approval: Project Owner
 - Related: [Functional requirements](../specs/02_FUNCTIONAL_REQUIREMENTS.md), [Technical architecture](../specs/05_TECHNICAL_ARCHITECTURE.md)
 
 ## Context
