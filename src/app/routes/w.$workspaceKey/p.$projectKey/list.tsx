@@ -57,7 +57,7 @@ import {
   TypeIcon,
 } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Work List" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Work List" }];
 
 type LoaderData = {
   page: PaginatedIssues;

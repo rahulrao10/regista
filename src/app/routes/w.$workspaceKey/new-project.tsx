@@ -6,7 +6,7 @@ import { StartChat } from "@app/ui/regista/chat/start-chat";
 import { ManualProjectForm } from "@app/ui/regista/manual-project-form";
 import type { ConversationSummary } from "@shared/contracts";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — New Project" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · New Project" }];
 
 type LoaderData = { live: boolean; recent: ConversationSummary[] };
 

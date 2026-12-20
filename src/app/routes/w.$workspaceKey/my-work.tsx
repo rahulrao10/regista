@@ -24,7 +24,7 @@ import {
   TypeIcon,
 } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — My Work" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · My Work" }];
 
 type LoaderData = {
   session: SessionContext;

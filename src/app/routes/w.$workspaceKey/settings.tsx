@@ -16,7 +16,7 @@ import type { WorkspaceSettingsDetail } from "@shared/contracts";
 import { ErrorBanner, MemberAvatar, RolePill } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [
-  { title: "Regista — Workspace Settings" },
+  { title: "Regista · Workspace Settings" },
 ];
 
 export const loader: LoaderFunction = async ({ request, params }) => {

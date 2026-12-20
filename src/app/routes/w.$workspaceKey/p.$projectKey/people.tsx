@@ -24,7 +24,7 @@ import { canPerform } from "@shared/domain";
 import { ErrorBanner, MemberAvatar, RolePill } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [
-  { title: "Regista — People & Capacity" },
+  { title: "Regista · People & Capacity" },
 ];
 
 export const loader: LoaderFunction = async ({ request, params }) => {

@@ -20,7 +20,7 @@ import { isWorkspaceApiError } from "@shared/contracts";
 import type { User } from "@shared/contracts";
 import { MemberAvatar } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Sign in" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Sign in" }];
 
 type LoaderData = {
   mode: "fixture" | "http";

@@ -16,7 +16,7 @@ import {
 import type { Project, SessionContext } from "@shared/contracts";
 import { EmptyState } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Projects" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Projects" }];
 
 type LoaderData = {
   session: SessionContext;

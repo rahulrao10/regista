@@ -41,13 +41,13 @@ export const links = () => {
     { rel: "stylesheet", href: jetbrains500 },
     { rel: "stylesheet", href: styles },
     { rel: "stylesheet", href: toastifyCss },
-    { rel: "icon", type: "image/svg+xml", href: "/images/regista.svg" },
+    { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48" },
   ];
 };
 
 export const meta: V2_MetaFunction = () => {
   return [
-    { title: "Regista — Project Execution & Planning Workspace" },
+    { title: "Regista · Project Execution & Planning Workspace" },
     {
       name: "description",
       content:
@@ -121,7 +121,7 @@ export function ErrorBoundary({ error }: { error: Error }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Regista — Unexpected Error</title>
+        <title>Regista · Unexpected Error</title>
         <Meta />
         <Links />
       </head>
@@ -144,7 +144,7 @@ export function CatchBoundary() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
-        <title>Regista — Page Not Found</title>
+        <title>Regista · Page Not Found</title>
         <Meta />
         <Links />
       </head>

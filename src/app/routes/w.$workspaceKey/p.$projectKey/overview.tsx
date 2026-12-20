@@ -26,7 +26,7 @@ import {
   PlanStatusBadge,
 } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Project Overview" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Project Overview" }];
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.workspaceKey, "workspaceKey is required");
@@ -100,6 +100,7 @@ export default function OverviewRoute() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           label="Completed (last 7d)"
+          icon="completed"
           value={metrics.counters.completedLast7d}
           subtitle={`Ref date ${metrics.windowReferenceDate}`}
           to={`${base}/list?status=DONE`}
@@ -107,18 +108,21 @@ export default function OverviewRoute() {
         />
         <KpiCard
           label="Updated (last 7d)"
+          icon="updated"
           value={metrics.counters.updatedLast7d}
           subtitle="Unique edited items"
           to={`${base}/list?sort=updatedAt&sortDir=desc`}
         />
         <KpiCard
           label="Created (last 7d)"
+          icon="created"
           value={metrics.counters.createdLast7d}
           subtitle="All in-scope types"
           to={`${base}/list?sort=createdAt&sortDir=desc`}
         />
         <KpiCard
           label="Due next 7d"
+          icon="due-next-7d"
           value={metrics.counters.dueNext7d}
           subtitle={
             metrics.counters.overdueCount > 0
@@ -508,12 +512,14 @@ export default function OverviewRoute() {
 
 function KpiCard({
   label,
+  icon,
   value,
   subtitle,
   to,
   accent,
 }: {
   label: string;
+  icon: "completed" | "updated" | "created" | "due-next-7d";
   value: number;
   subtitle: string;
   to: string;
@@ -522,13 +528,19 @@ function KpiCard({
   return (
     <Link
       to={to}
-      className="rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand"
+      className="flex items-start justify-between gap-2 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand"
     >
-      <div className="text-meta font-medium text-muted">{label}</div>
-      <div className={`mt-1 text-page font-semibold tabular-nums ${accent ?? "text-ink"}`}>
-        {value}
+      <div>
+        <div className="text-meta font-medium text-muted">{label}</div>
+        <div className={`mt-1 text-page font-semibold tabular-nums ${accent ?? "text-ink"}`}>
+          {value}
+        </div>
+        <div className="mt-1 text-meta text-muted">{subtitle}</div>
       </div>
-      <div className="mt-1 text-meta text-muted">{subtitle}</div>
+      <div className="h-12 w-12 shrink-0" aria-hidden="true">
+        <img src={`/images/overview/black/${icon}.svg`} alt="" width={48} height={48} className="dark:hidden" />
+        <img src={`/images/overview/white/${icon}.svg`} alt="" width={48} height={48} className="hidden dark:block" />
+      </div>
     </Link>
   );
 }
