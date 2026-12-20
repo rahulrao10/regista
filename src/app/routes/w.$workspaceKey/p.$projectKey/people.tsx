@@ -149,7 +149,7 @@ export default function PeopleRoute() {
                 </div>
 
                 {canSeeCapacity && m.role !== "VIEWER" ? (
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-meta tabular-nums">
+                  <div className="flex flex-wrap items-center gap-3 font-sans text-meta tabular-nums">
                     <div className="rounded border border-line bg-surface-subtle px-3 py-1.5">
                       <span className="text-muted">Committed: </span>
                       <span className="font-semibold text-ink">
@@ -213,7 +213,7 @@ export default function PeopleRoute() {
                         name="skillTags"
                         defaultValue={m.skillTags.join(", ")}
                         disabled={!canManage}
-                        className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-mono text-table text-ink disabled:bg-surface-subtle"
+                        className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-sans text-table text-ink disabled:bg-surface-subtle"
                       />
                     </div>
                   </div>
@@ -261,7 +261,7 @@ export default function PeopleRoute() {
                           type="date"
                           defaultValue={m.capacityWindow?.windowStart ?? "2027-01-04"}
                           disabled={!canManage}
-                          className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1 font-mono text-meta text-ink"
+                          className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1 font-sans text-meta text-ink tabular-nums"
                         />
                       </div>
                       <div>
@@ -273,7 +273,7 @@ export default function PeopleRoute() {
                           type="date"
                           defaultValue={m.capacityWindow?.windowEnd ?? "2027-01-15"}
                           disabled={!canManage}
-                          className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1 font-mono text-meta text-ink"
+                          className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1 font-sans text-meta text-ink tabular-nums"
                         />
                       </div>
                       <div>
@@ -288,7 +288,7 @@ export default function PeopleRoute() {
                           defaultValue={m.capacityWindow?.usablePoints ?? ""}
                           placeholder="Unknown"
                           disabled={!canManage}
-                          className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1 font-mono text-meta text-ink tabular-nums"
+                          className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1 font-sans text-meta text-ink tabular-nums"
                         />
                       </div>
                     </div>

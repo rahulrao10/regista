@@ -2,175 +2,123 @@ import { useState, useEffect, useRef } from "react";
 import cx from "classix";
 import { Tooltip } from "@app/components/tooltip";
 
-type Palettes = Record<string, string[]>;
+type TokenGroup = Record<string, string[]>;
+
+const V2_TOKEN_GROUPS: TokenGroup = {
+  "Surfaces & Neutrals": [
+    "regista-canvas",
+    "regista-surface",
+    "regista-surface-subtle",
+    "regista-surface-hover",
+    "regista-border",
+    "regista-border-strong",
+    "regista-text",
+    "regista-text-muted",
+  ],
+  "Workspace Rail": [
+    "regista-rail-bg",
+    "regista-rail-fg",
+    "regista-rail-muted",
+    "regista-rail-active",
+    "regista-rail-border",
+    "regista-rail-focus",
+  ],
+  "Brand & Reggie AI": [
+    "regista-primary",
+    "regista-primary-hover",
+    "regista-primary-tint",
+    "regista-on-primary",
+    "regista-reggie",
+    "regista-reggie-hover",
+    "regista-reggie-tint",
+    "regista-on-reggie",
+    "regista-focus",
+  ],
+  "Workflow Statuses": [
+    "regista-status-todo",
+    "regista-status-todo-bg",
+    "regista-status-in-progress",
+    "regista-status-in-progress-bg",
+    "regista-status-in-review",
+    "regista-status-in-review-bg",
+    "regista-status-done",
+    "regista-status-done-bg",
+    "regista-status-closed",
+    "regista-status-closed-bg",
+  ],
+  "Feedback & Logo Accents": [
+    "regista-danger",
+    "regista-danger-bg",
+    "regista-on-danger",
+    "regista-caution",
+    "regista-caution-bg",
+    "regista-success",
+    "regista-success-bg",
+    "regista-info",
+    "regista-info-bg",
+    "regista-accent-teal",
+    "regista-accent-coral",
+    "regista-on-accent",
+  ],
+};
 
 export const ColorPalettes = () => {
-  // Creates palette like: ["Lime100", "Lime200", "Lime300", ...]
-  const creatColorVariables = (base: string, to = 10) => {
-    return Array.from({ length: to }, (_, i) => {
-      return `${base}${(i + 1) * 100}`;
-    });
-  };
-
-  const renderPaletteWrapper = (palettes: Palettes) => (
-    <div className="grid grid-cols-2 gap-4">
-      {Object.entries(palettes).map(([name, colors]) => (
-        <div key={name} className="mb-2">
-          <h4 className="mb-2 font-medium">{name}</h4>
-          <ColorPalette colors={colors} />
-        </div>
-      ))}
-    </div>
-  );
-
-  const colorPalettes: Palettes = {
-    Lime: creatColorVariables("Lime"),
-    Blue: creatColorVariables("Blue"),
-    Green: creatColorVariables("Green"),
-    Teal: creatColorVariables("Teal"),
-    Yellow: creatColorVariables("Yellow"),
-    Orange: creatColorVariables("Orange"),
-    Red: creatColorVariables("Red"),
-    Magenta: creatColorVariables("Magenta"),
-  };
-
-  const lightPalettes: Palettes = {
-    Solid: ["Neutral0", ...creatColorVariables("Neutral"), "Neutral1100"],
-    Alpha: [
-      "Neutral100A",
-      "Neutral200A",
-      "Neutral300A",
-      "Neutral400A",
-      "Neutral500A",
-    ],
-  };
-
-  const darkPalettes: Palettes = {
-    DarkSolid: [
-      "DarkNeutral-100",
-      "DarkNeutral0",
-      "DarkNeutral100",
-      "DarkNeutral200",
-      "DarkNeutral250",
-      "DarkNeutral300",
-      "DarkNeutral350",
-      "DarkNeutral400",
-      "DarkNeutral500",
-      "DarkNeutral600",
-      "DarkNeutral700",
-      "DarkNeutral800",
-      "DarkNeutral900",
-      "DarkNeutral1000",
-      "DarkNeutral1100",
-    ],
-    DarkAlpha: [
-      "DarkNeutral-100A",
-      "DarkNeutral100A",
-      "DarkNeutral200A",
-      "DarkNeutral250A",
-      "DarkNeutral300A",
-      "DarkNeutral350A",
-      "DarkNeutral400A",
-      "DarkNeutral500A",
-    ],
-  };
-
   return (
-    <div className="sb-unstyled flex flex-col gap-8">
-      {renderPaletteWrapper(colorPalettes)}
+    <div className="sb-unstyled flex flex-col gap-6 bg-canvas p-6 font-sans text-ink">
       <div>
-        <h3 className="mb-2 text-xl font-bold text-font">
-          Light mode neutrals
-        </h3>
-        <div
-          style={{ background: "var(--Neutral100)" }}
-          className="rounded p-2 text-[var(--Neutral1000)]"
-        >
-          {renderPaletteWrapper(lightPalettes)}
-        </div>
+        <h2 className="text-section font-bold text-ink">
+          Regista UI v2 Semantic Colour Tokens
+        </h2>
+        <p className="mt-1 text-body text-muted">
+          Switch between Light and Dark in Storybook toolbar to inspect resolved token values.
+        </p>
       </div>
-      <div>
-        <h3 className="mb-2 text-xl font-bold text-font">Dark mode neutrals</h3>
-        <div
-          style={{ background: "var(--DarkNeutral0)" }}
-          className="rounded p-2 text-[var(--DarkNeutral900)]"
-        >
-          {renderPaletteWrapper(darkPalettes)}
-        </div>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {Object.entries(V2_TOKEN_GROUPS).map(([name, tokens]) => (
+          <div key={name} className="rounded-lg border border-line bg-surface p-4">
+            <h3 className="mb-3 text-card font-semibold text-ink">{name}</h3>
+            <ColorPalette tokens={tokens} />
+          </div>
+        ))}
       </div>
     </div>
   );
 };
 
-const ColorPalette = ({ colors }: ColorPaletteProps) => {
+const ColorPalette = ({ tokens }: { tokens: string[] }) => {
   const getColorValue = (variable: string) => {
-    const htmlElement = document.documentElement;
-    const style = getComputedStyle(htmlElement);
-    return style.getPropertyValue(variable);
+    if (typeof document === "undefined") return "";
+    const style = getComputedStyle(document.documentElement);
+    return style.getPropertyValue(variable).trim();
   };
 
-  const hexToRgb = (hex: string) => {
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result
-      ? {
-          r: parseInt(result[1], 16),
-          g: parseInt(result[2], 16),
-          b: parseInt(result[3], 16),
-        }
-      : null;
-  };
-
-  const removeHexTransparency = (hex: string) => {
-    if (hex.length === 7) return hex;
-
-    return `#${hex.slice(-6)}`;
-  };
-
-  const isAlphaVariable = (colorVariable: string) =>
-    colorVariable.slice(-1) === "A";
-
-  const isDarkVariable = (colorVariable: string) =>
-    colorVariable.includes("Dark");
-
-  const isTextContrast = (colorVariable: string) => {
-    if (isAlphaVariable(colorVariable)) {
-      return !isDarkVariable(colorVariable);
-    }
-
-    const hexColor = getColorValue(colorVariable);
-    const rgb = hexToRgb(removeHexTransparency(hexColor));
-
-    if (!rgb) {
-      return false;
-    }
-
-    const { r, g, b } = rgb;
-
-    return r * 0.299 + g * 0.587 + b * 0.114 > 150;
+  const isLightHex = (hex: string) => {
+    const clean = hex.replace("#", "");
+    if (clean.length !== 6) return false;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return r * 0.299 + g * 0.587 + b * 0.114 > 145;
   };
 
   return (
-    <div className="rounded">
-      {colors.map((color, i) => {
-        const colorVariable = `--${color}`;
+    <div className="overflow-hidden rounded border border-line">
+      {tokens.map((token, i) => {
+        const cssVar = `--${token}`;
+        const resolved = getColorValue(cssVar);
+        const fg = isLightHex(resolved) ? "#171726" : "#F2F3F9";
 
         return (
           <div
-            key={i}
+            key={token}
             className={cx(
-              "flex justify-between p-2 text-xs",
-              i === 0 ? "rounded-t" : "",
-              i === colors.length - 1 ? "rounded-b" : ""
+              "flex items-center justify-between px-3 py-2 text-meta font-medium",
+              i > 0 && "border-t border-line/40"
             )}
-            style={{
-              background: `var(${colorVariable})`,
-              color: isTextContrast(colorVariable)
-                ? "var(--Neutral1000)"
-                : "var(--Neutral0)",
-            }}
+            style={{ backgroundColor: `var(${cssVar})`, color: fg }}
           >
-            <span>{color}</span>
-            <CopyButton colorValue={getColorValue(colorVariable)} />
+            <span>--{token}</span>
+            <CopyButton colorValue={resolved || cssVar} />
           </div>
         );
       })}
@@ -178,75 +126,46 @@ const ColorPalette = ({ colors }: ColorPaletteProps) => {
   );
 };
 
-interface ColorPaletteProps {
-  colors: string[];
-}
-
-const CopyButton = ({ colorValue }: CopyButtonProps) => {
+const CopyButton = ({ colorValue }: { colorValue: string }) => {
   const [hover, setHover] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [buttonWidth, setButtonWidth] = useState(0);
-
-  const columnRef = useRef() as React.MutableRefObject<HTMLButtonElement>;
-
-  const copyTextToClipboard = async (text: string) => {
-    if ("clipboard" in navigator) {
-      return await navigator.clipboard.writeText(text);
-    }
-
-    return "";
-  };
+  const btnRef = useRef<HTMLButtonElement>(null);
 
   const handleCopyClick = () => {
-    copyTextToClipboard(colorValue)
-      .then(() => {
-        setIsCopied(true);
-        setTimeout(() => {
-          setIsCopied(false);
-        }, 1500);
-      })
-      .catch((err) => {
-        console.log(err);
-      });
-  };
-
-  const handleMouseEnter = () => {
-    setHover(true);
-  };
-
-  const handleMouseLeave = () => {
-    setHover(false);
+    if ("clipboard" in navigator) {
+      navigator.clipboard
+        .writeText(colorValue)
+        .then(() => {
+          setIsCopied(true);
+          setTimeout(() => setIsCopied(false), 1500);
+        })
+        .catch(() => undefined);
+    }
   };
 
   useEffect(() => {
-    if (columnRef.current) {
-      setButtonWidth(columnRef.current.offsetWidth);
+    if (btnRef.current) {
+      setButtonWidth(btnRef.current.offsetWidth);
     }
   }, []);
 
   return (
     <Tooltip
-      title={
-        isCopied ? "Copied!" : `Copy '${colorValue.toUpperCase()}' to clipboard`
-      }
+      title={isCopied ? "Copied!" : `Copy '${colorValue.toUpperCase()}'`}
       className="z-50"
     >
       <button
-        ref={columnRef}
+        ref={btnRef}
+        type="button"
         onClick={handleCopyClick}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        className="rounded p-1 hover:bg-background-neutral"
-        style={{
-          width: buttonWidth ? `${buttonWidth}px` : "auto",
-        }}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        className="rounded px-1.5 py-0.5 tabular-nums"
+        style={{ width: buttonWidth ? `${buttonWidth}px` : "auto" }}
       >
         {hover ? "Copy" : colorValue}
       </button>
     </Tooltip>
   );
 };
-
-interface CopyButtonProps {
-  colorValue: string;
-}

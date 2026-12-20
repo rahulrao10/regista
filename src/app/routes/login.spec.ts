@@ -16,25 +16,25 @@ test("AT-02 & AT-04 & AT-05: cross-view consistency across Overview, List, Board
   await expect(page).toHaveURL(/\/w\/studio\/projects/);
 
   // Open REG project -> Overview
-  await page.getByRole("link", { name: /Regista Core Platform/i }).click();
+  await page.getByRole("main").getByRole("link", { name: /Regista Core Platform/i }).click();
   await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/overview/);
   await expect(page.getByText("Delivery status")).toBeVisible();
   await expect(page.getByText("Team workload")).toBeVisible();
 
   // Navigate to Board (5 columns)
-  await page.getByRole("link", { name: "Board" }).click();
+  await page.getByRole("link", { name: "Board", exact: true }).click();
   await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/board/);
   await expect(page.getByRole("region", { name: "To Do column" })).toBeVisible();
   await expect(page.getByRole("region", { name: "In Review column" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Closed column" })).toBeVisible();
 
   // Navigate to Work List & filter
-  await page.getByRole("link", { name: "List" }).click();
+  await page.getByRole("link", { name: "List", exact: true }).click();
   await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/list/);
-  await expect(page.getByText("REG-4")).toBeVisible();
+  await expect(page.getByRole("link", { name: "REG-4", exact: true })).toBeVisible();
 
   // Navigate to Planner & inspect reviewable run
-  await page.getByRole("link", { name: "Planner" }).click();
+  await page.getByRole("link", { name: "Planner", exact: true }).click();
   await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/planner/);
   await page.getByRole("link", { name: /Release 1 Planner & Provenance/i }).click();
   await expect(page).toHaveURL(/\/w\/studio\/p\/REG\/planner\/run_review_01/);

@@ -9,6 +9,7 @@ import {
   FiFolder,
   FiLogOut,
   FiMenu,
+  FiMessageSquare,
   FiMoon,
   FiPlus,
   FiRefreshCw,
@@ -27,6 +28,7 @@ import type {
 import { Preference, Theme, useTheme } from "@app/store/theme.store";
 import { MemberAvatar, RolePill, StatusBadge, TypeIcon } from "./primitives";
 import { CreateIssueModal } from "./create-issue-modal";
+import { ReggiePanel } from "./reggie-panel";
 
 export interface AppShellProps {
   session: SessionContext;
@@ -45,6 +47,7 @@ export function AppShell({
 }: AppShellProps) {
   const { workspaceKey, projectKey } = useParams();
   const wsKey = workspaceKey || session.workspace.key;
+  const canCreateProject = session.workspaceRole === "ADMIN" || Object.values(session.projectRoles).includes("LEAD");
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
 
@@ -54,11 +57,13 @@ export function AppShell({
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [reggieOpen, setReggieOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const searchFetcher = useFetcher<SearchResult>();
   const notifFetcher = useFetcher();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const reggieTriggerRef = useRef<HTMLButtonElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.readAt).length;
   const activeProjects = projects.filter((p) => p.active && !p.archivedAt);
@@ -93,9 +98,17 @@ export function AppShell({
   }, [searchOpen, searchQuery, wsKey]);
 
   const railNav = (
-    <div className="flex h-full flex-col justify-between bg-rail text-rail-fg">
+    <div
+      data-regista-rail=""
+      className="flex h-full flex-col justify-between bg-rail text-rail-fg"
+    >
       <div>
-        <div className="flex items-center justify-between border-b border-rail-border px-4 py-4">
+        <div
+          className={cx(
+            "flex items-center justify-between border-b border-rail-border p-4",
+            railCollapsed && "lg:flex-col lg:gap-2 lg:px-2"
+          )}
+        >
           <Link
             to={`/w/${wsKey}/projects`}
             className="flex items-center gap-2.5 overflow-hidden"
@@ -103,8 +116,8 @@ export function AppShell({
           >
             <img
               src="/images/regista.svg"
-              width={26}
-              height={26}
+              width={32}
+              height={32}
               alt="Regista"
               className="shrink-0 rounded"
             />
@@ -152,6 +165,15 @@ export function AppShell({
             collapsed={railCollapsed}
             onClick={() => setMobileRailOpen(false)}
           />
+          {canCreateProject ? (
+            <RailNavLink
+              to={`/w/${wsKey}/new-project`}
+              icon={<FiPlus size={17} aria-hidden="true" />}
+              label="New project"
+              collapsed={railCollapsed}
+              onClick={() => setMobileRailOpen(false)}
+            />
+          ) : null}
           {session.workspaceRole === "ADMIN" ? (
             <RailNavLink
               to={`/w/${wsKey}/settings`}
@@ -184,7 +206,7 @@ export function AppShell({
                         : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg"
                     )}
                   >
-                    <span className="rounded bg-rail-border px-1.5 py-0.5 font-mono text-[11px] text-rail-fg">
+                    <span className="rounded bg-rail-border px-1.5 py-0.5 font-sans text-[11px] font-semibold tabular-nums text-rail-fg">
                       {proj.key}
                     </span>
                     <span className="truncate">{proj.name}</span>
@@ -313,13 +335,28 @@ export function AppShell({
                 <FiSearch size={14} aria-hidden="true" />
                 <span className="truncate">Search issues, keys, or projects...</span>
               </span>
-              <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted md:inline">
+              <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted md:inline">
                 Ctrl K
               </kbd>
             </button>
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              ref={reggieTriggerRef}
+              type="button"
+              onClick={() => setReggieOpen(!reggieOpen)}
+              aria-label="Reggie"
+              aria-expanded={reggieOpen}
+              className={cx(
+                "inline-flex items-center gap-1.5 rounded border border-brand px-3 py-1.5 text-table font-semibold",
+                reggieOpen ? "bg-brand text-brand-on hover:bg-brand-hover" : "bg-brand-tint text-brand hover:bg-brand hover:text-brand-on"
+              )}
+            >
+              <FiMessageSquare size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">Reggie</span>
+            </button>
+
             {/* Primary New Issue button */}
             {activeProjects.length > 0 ? (
               <button
@@ -361,7 +398,7 @@ export function AppShell({
               >
                 <FiBell size={17} />
                 {unreadCount > 0 ? (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 font-mono text-[10px] font-bold text-white tabular-nums">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 font-sans text-[10px] font-bold text-danger-on tabular-nums">
                     {unreadCount}
                   </span>
                 ) : null}
@@ -525,7 +562,18 @@ export function AppShell({
         </header>
 
         {/* Scrollable page canvas */}
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        <div className="flex min-h-0 flex-1">
+          <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+          <ReggiePanel
+            key={JSON.stringify([session.user.id, wsKey])}
+            open={reggieOpen}
+            onClose={() => setReggieOpen(false)}
+            triggerRef={reggieTriggerRef}
+            workspace={wsKey}
+            userId={session.user.id}
+            live={session.mode === "http"}
+          />
+        </div>
       </div>
 
       {/* Command Search Palette */}
@@ -550,7 +598,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => setSearchOpen(false)}
-                className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted hover:text-ink"
+                className="rounded border border-line px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted hover:text-ink"
               >
                 Esc
               </button>
@@ -575,7 +623,7 @@ export function AppShell({
                             className="flex w-full items-center justify-between rounded px-2.5 py-2 text-left hover:bg-surface-subtle"
                           >
                             <span className="flex items-center gap-2">
-                              <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-meta font-semibold text-ink">
+                              <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-sans text-meta font-semibold tabular-nums text-ink">
                                 {p.key}
                               </span>
                               <span className="text-body font-medium text-ink">
@@ -615,7 +663,7 @@ export function AppShell({
                           >
                             <span className="flex min-w-0 items-center gap-2">
                               <TypeIcon type={issue.type} />
-                              <span className="font-mono text-meta text-muted">
+                              <span className="font-sans text-meta font-semibold tabular-nums text-muted">
                                 {issue.key}
                               </span>
                               <span className="truncate text-body text-ink">

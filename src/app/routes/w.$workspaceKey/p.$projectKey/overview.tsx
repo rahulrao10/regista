@@ -139,7 +139,7 @@ export default function OverviewRoute() {
         <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-section font-semibold text-ink">Delivery status</h2>
-            <span className="font-mono text-meta text-muted tabular-nums">
+            <span className="font-sans text-meta text-muted tabular-nums">
               {metrics.totalInScope} total items (incl. Epics)
             </span>
           </div>
@@ -173,7 +173,7 @@ export default function OverviewRoute() {
                   <span className={`h-2.5 w-2.5 rounded-full ${STATUS_BAR_COLORS[seg.status]}`} />
                   <span className="truncate">{ISSUE_STATUS_LABELS[seg.status]}</span>
                 </div>
-                <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
+                <div className="mt-1 flex items-baseline justify-between font-sans tabular-nums">
                   <span className="text-section font-semibold text-ink">{seg.count}</span>
                   <span className="text-meta text-muted">{seg.percent}%</span>
                 </div>
@@ -214,7 +214,7 @@ export default function OverviewRoute() {
                 className="rounded border border-line bg-surface-subtle px-3 py-2 hover:border-danger"
               >
                 <div className="text-meta text-muted">Blocked leaves</div>
-                <div className="font-mono text-section font-semibold text-danger">
+                <div className="font-sans text-section font-semibold text-danger tabular-nums">
                   {metrics.planningAttention.blockedLeafCount}
                 </div>
               </Link>
@@ -223,19 +223,19 @@ export default function OverviewRoute() {
                 className="rounded border border-line bg-surface-subtle px-3 py-2 hover:border-caution"
               >
                 <div className="text-meta text-muted">Unassigned leaves</div>
-                <div className="font-mono text-section font-semibold text-caution">
+                <div className="font-sans text-section font-semibold text-caution tabular-nums">
                   {metrics.planningAttention.unassignedLeafCount}
                 </div>
               </Link>
               <div className="rounded border border-line bg-surface-subtle px-3 py-2">
                 <div className="text-meta text-muted">Unestimated leaves</div>
-                <div className="font-mono text-section font-semibold text-ink">
+                <div className="font-sans text-section font-semibold text-ink tabular-nums">
                   {metrics.planningAttention.unestimatedLeafCount}
                 </div>
               </div>
               <div className="rounded border border-line bg-surface-subtle px-3 py-2">
                 <div className="text-meta text-muted">Blocking gaps</div>
-                <div className="font-mono text-section font-semibold text-ink">
+                <div className="font-sans text-section font-semibold text-ink tabular-nums">
                   {metrics.planningAttention.pendingBlockersCount}
                 </div>
               </div>
@@ -289,7 +289,7 @@ export default function OverviewRoute() {
                       style={{ width: `${row.percent}%` }}
                     />
                   </div>
-                  <span className="w-16 text-right font-mono text-meta text-muted tabular-nums">
+                  <span className="w-16 text-right font-sans text-meta text-muted tabular-nums">
                     {row.count} ({row.percent}%)
                   </span>
                 </Link>
@@ -309,7 +309,7 @@ export default function OverviewRoute() {
                   <span className="font-medium text-ink">
                     {ISSUE_TYPE_LABELS[row.type]}
                   </span>
-                  <span className="font-mono text-muted tabular-nums">
+                  <span className="font-sans text-muted tabular-nums">
                     {row.count} ({row.percent}%)
                   </span>
                 </Link>
@@ -335,13 +335,13 @@ export default function OverviewRoute() {
                       {ev.issueKey ? (
                         <Link
                           to={`${base}/issues/${ev.issueKey}`}
-                          className="font-mono font-semibold text-brand hover:underline"
+                          className="font-sans font-semibold text-brand tabular-nums hover:underline"
                         >
                           {ev.issueKey}
                         </Link>
                       ) : null}
                     </div>
-                    <span className="shrink-0 font-mono text-[11px] text-muted tabular-nums">
+                    <span className="shrink-0 font-sans text-[11px] text-muted tabular-nums">
                       {ev.createdAt.slice(0, 10)}
                     </span>
                   </div>
@@ -413,7 +413,7 @@ export default function OverviewRoute() {
                   <span className="font-medium text-ink">{row.name}</span>
                 </Link>
 
-                <div className="flex flex-wrap items-center gap-3 font-mono text-meta tabular-nums">
+                <div className="flex flex-wrap items-center gap-3 font-sans text-meta tabular-nums">
                   {workloadMode === "points" ? (
                     <span className="font-semibold text-ink">
                       {row.estimatedPoints} pts
@@ -471,12 +471,12 @@ export default function OverviewRoute() {
                       to={`${base}/issues/${ep.epicKey}`}
                       className="truncate font-semibold text-ink hover:text-brand"
                     >
-                      <span className="mr-1.5 font-mono text-meta text-brand">
+                      <span className="mr-1.5 font-sans text-meta text-brand tabular-nums">
                         {ep.epicKey}
                       </span>
                       {ep.epicTitle}
                     </Link>
-                    <span className="shrink-0 font-mono text-meta font-semibold text-ink tabular-nums">
+                    <span className="shrink-0 font-sans text-meta font-semibold text-ink tabular-nums">
                       {ep.activeLeaves === 0
                         ? "No work planned"
                         : `${ep.completedLeaves}/${ep.activeLeaves} (${ep.percentComplete}%)`}

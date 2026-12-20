@@ -190,7 +190,7 @@ function WorkSection({
     <section className="rounded-lg border border-line bg-surface">
       <div className="flex items-center justify-between border-b border-line px-4 py-3">
         <h2 className="text-section font-semibold text-ink">{title}</h2>
-        <span className="rounded bg-surface-subtle px-2 py-0.5 font-mono text-meta text-muted tabular-nums">
+        <span className="rounded bg-surface-subtle px-2 py-0.5 font-sans text-meta text-muted tabular-nums">
           {items.length}
         </span>
       </div>
@@ -225,13 +225,13 @@ function MyWorkRow({
     <div className="px-4 py-3 hover:bg-surface-subtle/60">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted">
+          <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-sans text-[11px] font-semibold text-muted tabular-nums">
             {issue.projectKey}
           </span>
           <TypeIcon type={issue.type} />
           <Link
             to={`/w/${workspaceKey}/p/${issue.projectKey}/issues/${issue.key}`}
-            className="font-mono text-table font-semibold text-brand hover:underline"
+            className="font-sans text-table font-semibold text-brand tabular-nums hover:underline"
           >
             {issue.key}
           </Link>
@@ -250,7 +250,7 @@ function MyWorkRow({
           <PriorityBadge priority={issue.priority} />
           <PointsChip points={issue.storyPoints} />
           {issue.dueDate ? (
-            <span className="font-mono text-meta text-muted tabular-nums">
+            <span className="font-sans text-meta text-muted tabular-nums">
               Due {issue.dueDate}
             </span>
           ) : null}

@@ -4,7 +4,7 @@ import type {
   LoaderFunction,
   V2_MetaFunction,
 } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import {
   Form,
   Link,
@@ -62,6 +62,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.projectKey, "projectKey is required");
   invariant(params.runId, "runId is required");
   const { api } = await requireAuthenticatedApi(request);
+  // Live issues link to the conversation that planned them.
+  if (api.conversations) {
+    return redirect(`/w/${params.workspaceKey}/p/${params.projectKey}/planner?c=${encodeURIComponent(params.runId)}`);
+  }
   try {
     const run = await api.getPlanRun(
       params.workspaceKey,
@@ -255,17 +259,17 @@ export default function PlannerRunDetailRoute() {
             <h1 className="text-page font-semibold text-ink">{run.title}</h1>
             <PlanStatusBadge status={run.status} />
             {latestRev ? (
-              <span className="rounded border border-line bg-surface-subtle px-2 py-0.5 font-mono text-meta font-semibold text-ink">
+              <span className="rounded border border-line bg-surface-subtle px-2 py-0.5 font-sans text-meta font-semibold text-ink tabular-nums">
                 Revision v{latestRev.revision}
               </span>
             ) : null}
           </div>
           <p className="mt-1 text-meta text-muted tabular-nums">
-            Run <span className="font-mono">{run.id}</span> · Window{" "}
-            <span className="font-mono">
+            Run <span className="font-sans font-medium text-ink">{run.id}</span> · Window{" "}
+            <span className="font-sans tabular-nums">
               {run.windowStart} → {run.windowEnd}
             </span>{" "}
-            · Snapshot <span className="font-mono">{run.snapshotId}</span>
+            · Snapshot <span className="font-sans font-medium text-ink">{run.snapshotId}</span>
           </p>
         </div>
 
@@ -349,19 +353,19 @@ export default function PlannerRunDetailRoute() {
           <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-table">
             <div className="rounded border border-line bg-surface-subtle p-3">
               <dt className="text-meta text-muted">Source doc revisions</dt>
-              <dd className="mt-1 font-mono font-semibold text-ink">
+              <dd className="mt-1 font-sans font-semibold text-ink tabular-nums">
                 {run.sourceDocRevisionIds.join(", ") || "Draft brief"}
               </dd>
             </div>
             <div className="rounded border border-line bg-surface-subtle p-3">
               <dt className="text-meta text-muted">Planning window</dt>
-              <dd className="mt-1 font-mono font-semibold text-ink tabular-nums">
+              <dd className="mt-1 font-sans font-semibold text-ink tabular-nums">
                 {run.windowStart} to {run.windowEnd}
               </dd>
             </div>
             <div className="rounded border border-line bg-surface-subtle p-3">
               <dt className="text-meta text-muted">Immutable revisions created</dt>
-              <dd className="mt-1 font-mono font-semibold text-ink tabular-nums">
+              <dd className="mt-1 font-sans font-semibold text-ink tabular-nums">
                 {run.revisions.length}
               </dd>
             </div>
@@ -394,7 +398,7 @@ export default function PlannerRunDetailRoute() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={cx(
-                            "rounded px-2 py-0.5 font-mono text-[11px] font-semibold",
+                            "rounded px-2 py-0.5 font-sans text-[11px] font-semibold",
                             f.severity === "BLOCKER"
                               ? "bg-danger-bg text-danger"
                               : f.severity === "WARNING"
@@ -404,19 +408,19 @@ export default function PlannerRunDetailRoute() {
                         >
                           {f.severity}
                         </span>
-                        <span className="font-mono text-meta font-semibold text-ink">
+                        <span className="font-sans text-meta font-semibold text-ink">
                           {f.category}
                         </span>
                         {f.requirementRefs.map((ref) => (
                           <span
                             key={ref}
-                            className="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-brand"
+                            className="rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] text-brand tabular-nums"
                           >
                             {ref}
                           </span>
                         ))}
                       </div>
-                      <span className="font-mono text-meta text-muted">
+                      <span className="font-sans text-meta text-muted">
                         Status: {f.status}
                       </span>
                     </div>
@@ -545,7 +549,7 @@ export default function PlannerRunDetailRoute() {
                         <td className="px-3 py-3">
                           <div className="flex items-center gap-2">
                             <TypeIcon type={item.type} showLabel />
-                            <span className="font-mono text-[11px] text-muted">
+                            <span className="font-sans text-[11px] text-muted tabular-nums">
                               {item.tempId}
                             </span>
                           </div>
@@ -572,14 +576,14 @@ export default function PlannerRunDetailRoute() {
                             {item.requirementIds.map((req) => (
                               <span
                                 key={req}
-                                className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-[11px] text-brand"
+                                className="rounded bg-surface-subtle px-1.5 py-0.5 font-sans text-[11px] text-brand tabular-nums"
                               >
                                 {req}
                               </span>
                             ))}
                           </div>
                           {item.dependsOnTempIds.length > 0 ? (
-                            <div className="mt-1 font-mono text-[11px] text-muted">
+                            <div className="mt-1 font-sans text-[11px] text-muted tabular-nums">
                               Depends: {item.dependsOnTempIds.join(", ")}
                             </div>
                           ) : null}
@@ -618,7 +622,7 @@ export default function PlannerRunDetailRoute() {
                                     : null,
                                 })
                               }
-                              className="rounded border border-line-strong bg-surface px-2 py-1 font-mono text-meta text-ink disabled:bg-surface-subtle"
+                              className="rounded border border-line-strong bg-surface px-2 py-1 font-sans text-meta text-ink tabular-nums disabled:bg-surface-subtle"
                             >
                               <option value="">—</option>
                               {STORY_POINT_SCALE.map((pt) => (
@@ -708,12 +712,12 @@ export default function PlannerRunDetailRoute() {
                       <div className="text-body font-semibold text-ink">
                         {row.userName}
                       </div>
-                      <div className="font-mono text-[11px] text-muted">
+                      <div className="font-sans text-[11px] text-muted">
                         Skills: {row.skills.join(", ")}
                       </div>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 font-mono text-meta tabular-nums">
+                  <div className="flex flex-wrap items-center gap-3 font-sans text-meta tabular-nums">
                     <span className="rounded border border-line bg-surface-subtle px-2.5 py-1">
                       Base: {row.baselineCommittedPoints} pts
                     </span>
@@ -756,8 +760,8 @@ export default function PlannerRunDetailRoute() {
               </div>
               <p className="text-body text-muted">
                 Approved by <strong>{run.publication.approvedByName}</strong> at{" "}
-                <span className="font-mono">{run.publication.publishedAt}</span>. Created{" "}
-                <strong className="font-mono">{run.publication.issueMapping.length}</strong>{" "}
+                <span className="font-sans tabular-nums">{run.publication.publishedAt}</span>. Created{" "}
+                <strong className="font-sans tabular-nums">{run.publication.issueMapping.length}</strong>{" "}
                 canonical issues with immutable provenance.
               </p>
               <div className="flex flex-wrap gap-2">
@@ -765,7 +769,7 @@ export default function PlannerRunDetailRoute() {
                   <Link
                     key={m.issueId}
                     to={`${base}/issues/${m.issueKey}`}
-                    className="rounded border border-line bg-surface-subtle px-2.5 py-1 font-mono text-meta font-semibold text-brand hover:border-brand"
+                    className="rounded border border-line bg-surface-subtle px-2.5 py-1 font-sans text-meta font-semibold text-brand tabular-nums hover:border-brand"
                   >
                     {m.issueKey}
                   </Link>
@@ -814,7 +818,7 @@ export default function PlannerRunDetailRoute() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-table tabular-nums">
                 <div className="rounded border border-line bg-surface-subtle p-3">
                   <div className="text-meta text-muted">Work items to create</div>
-                  <div className="mt-1 font-mono text-section font-semibold text-ink">
+                  <div className="mt-1 font-sans text-section font-semibold text-ink tabular-nums">
                     {latestRev.items.length}
                   </div>
                 </div>
@@ -828,7 +832,7 @@ export default function PlannerRunDetailRoute() {
                   <div className="text-meta text-muted">Blocking errors</div>
                   <div
                     className={cx(
-                      "mt-1 font-mono text-section font-semibold",
+                      "mt-1 font-sans text-section font-semibold tabular-nums",
                       latestRev.validation.blockingErrors.length > 0
                         ? "text-danger"
                         : "text-success"
