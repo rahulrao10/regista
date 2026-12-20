@@ -50,7 +50,7 @@ export function OverviewSkeleton() {
   return (
     <SkeletonRegion
       label="Loading project overview..."
-      className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8"
+      className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-6 lg:px-8"
     >
       {/* 4 Rolling 7d Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -70,21 +70,21 @@ export function OverviewSkeleton() {
       </div>
 
       {/* Delivery Status + Planning Attention */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="rounded-lg border border-line bg-surface p-5 space-y-4 lg:col-span-7">
           <div className="flex items-center justify-between">
             <Skeleton className="h-5 w-36" />
             <Skeleton className="h-3.5 w-28" />
           </div>
-          <Skeleton className="h-4 w-full rounded-full" />
+          <Skeleton className="h-10 w-full" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {Array.from({ length: 5 }).map((_, idx) => (
               <div
                 key={idx}
-                className="rounded border border-line bg-surface-subtle p-2.5 space-y-2"
+                className="rounded border border-line bg-surface-subtle p-3 space-y-8"
               >
                 <Skeleton className="h-3 w-16" />
-                <Skeleton className="h-5 w-10" />
+                <Skeleton className="h-9 w-10" />
               </div>
             ))}
           </div>
@@ -111,7 +111,7 @@ export function OverviewSkeleton() {
       </div>
 
       {/* Priority + Recent Activity */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="rounded-lg border border-line bg-surface p-5 space-y-3 lg:col-span-6">
           <Skeleton className="h-5 w-40" />
           {Array.from({ length: 5 }).map((_, idx) => (
