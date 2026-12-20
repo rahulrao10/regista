@@ -8,7 +8,6 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useFetcher,
   useLoaderData,
 } from "@remix-run/react";
 import cx from "classix";
@@ -23,6 +22,7 @@ import {
   Theme,
   Preference,
   ThemeProvider,
+  saveTheme,
   useTheme,
 } from "@app/store/theme.store";
 import { getThemeSession } from "./session-storage/theme-storage.server";
@@ -80,7 +80,6 @@ const App = (): JSX.Element => {
   const { theme: sessionTheme, preference: sessionPreference } =
     useLoaderData<LoaderData>();
   const { theme } = useTheme();
-  const fetcher = useFetcher();
 
   useEffect(() => {
     if (sessionTheme && sessionPreference === Preference.SELECTED) return;
@@ -88,10 +87,7 @@ const App = (): JSX.Element => {
       .matches
       ? Theme.DARK
       : Theme.LIGHT;
-    fetcher.submit(
-      { theme: systemTheme, preference: Preference.SYSTEM },
-      { action: "/action/set-theme", method: "post" }
-    );
+    if (sessionTheme !== systemTheme) saveTheme(systemTheme, Preference.SYSTEM);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
