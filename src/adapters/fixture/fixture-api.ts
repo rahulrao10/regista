@@ -633,6 +633,28 @@ export class FixtureWorkspaceApi implements WorkspaceApi {
     return clone(project);
   }
 
+  async deleteProject(workspaceKey: string, projectKey: string): Promise<void> {
+    const { workspace, project, role } = this.requireProjectAccess(workspaceKey, projectKey);
+    if (!canPerform(role, "PROJECT_DELETE")) {
+      throw new WorkspaceApiError({
+        status: 403,
+        code: "FORBIDDEN",
+        message: "Only Project Leads or Admins can delete a project.",
+      });
+    }
+    const { db } = this;
+    const keep = (item: { projectId: string }) => item.projectId !== project.id;
+    db.projects = db.projects.filter(({ id }) => id !== project.id);
+    db.projectMembers = db.projectMembers.filter(keep);
+    db.issues = db.issues.filter(keep);
+    db.comments = db.comments.filter(keep);
+    db.activity = db.activity.filter(keep);
+    db.documents = db.documents.filter(keep);
+    db.planRuns = db.planRuns.filter(keep);
+    const path = `/w/${workspace.key}/p/${project.key}/`;
+    db.notifications = db.notifications.filter(({ targetUrl }) => !targetUrl.startsWith(path));
+  }
+
   async getMyWork(
     workspaceKey: string,
     filters?: IssueFilterParams

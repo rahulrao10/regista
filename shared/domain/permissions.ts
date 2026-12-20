@@ -4,6 +4,7 @@ export type WorkspaceAction =
   | "WORKSPACE_ADMIN"
   | "PROJECT_CREATE"
   | "PROJECT_ARCHIVE"
+  | "PROJECT_DELETE"
   | "PROJECT_MANAGE_MEMBERS"
   | "PROJECT_READ"
   | "ISSUE_CREATE"
@@ -37,6 +38,7 @@ export function canPerform(
       return role === "ADMIN";
     case "PROJECT_CREATE":
     case "PROJECT_ARCHIVE":
+    case "PROJECT_DELETE":
     case "PROJECT_MANAGE_MEMBERS":
     case "ISSUE_EDIT_PLANNING_FIELDS":
     case "ISSUE_CLOSE_OR_REOPEN_CLOSED":

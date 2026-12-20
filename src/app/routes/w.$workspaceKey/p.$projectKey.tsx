@@ -6,6 +6,7 @@ import {
   Outlet,
   useCatch,
   useLoaderData,
+  useLocation,
   useOutletContext,
   useParams,
   useRevalidator,
@@ -92,6 +93,7 @@ export function CatchBoundary() {
 
 export default function ProjectLayoutRoute() {
   const { workspaceKey } = useParams();
+  const { pathname } = useLocation();
   const { session, projects } = useOutletContext<{
     session: SessionContext;
     projects: Project[];
@@ -112,6 +114,8 @@ export default function ProjectLayoutRoute() {
       if (revalidator.state === "idle") revalidator.revalidate();
     };
     es.addEventListener("ISSUE_CREATED", refresh);
+    es.addEventListener("PLAN_PUBLISHED", refresh);
+    es.addEventListener("PROJECT_DELETED", refresh);
     es.addEventListener("ISSUE_UPDATED", refresh);
     es.addEventListener("ISSUE_MOVED", refresh);
     es.addEventListener("ISSUE_ARCHIVED", refresh);
@@ -215,7 +219,8 @@ export default function ProjectLayoutRoute() {
         </div>
       ) : null}
 
-      <div className="flex-1">
+      {/* The planner chat fills the page, so its composer stays at the bottom. */}
+      <div className={cx("flex-1", /\/planner\/?$/.test(pathname) && "flex flex-col")}>
         <Outlet
           context={{
             session,

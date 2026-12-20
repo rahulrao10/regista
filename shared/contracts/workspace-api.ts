@@ -32,7 +32,16 @@ import type {
   WorkspaceMember,
 } from "./dto";
 import type { ProjectRole, WorkspaceRole } from "./enums";
-import type { ProjectDraftSummary, ProjectDraftVersion, ReviewProjectDraft, SaveProjectBrief, SavedProjectDraft } from "./project-draft";
+import type {
+  ConfirmProjectInput,
+  ConversationDetail,
+  ConversationSummary,
+  PublishConversationPlanInput,
+  SavePlanInput,
+  PageContext,
+  SendMessageInput,
+  StartConversationInput,
+} from "./conversation";
 
 export interface SignInInput {
   email?: string;
@@ -68,6 +77,18 @@ export interface WorkspaceSettingsDetail {
   auditLog: ActivityEvent[];
 }
 
+export interface ConversationApi {
+  list(workspaceKey: string, projectKey?: string): Promise<ConversationSummary[]>;
+  get(workspaceKey: string, id: string): Promise<ConversationDetail>;
+  start(workspaceKey: string, input: StartConversationInput): Promise<ConversationDetail>;
+  send(workspaceKey: string, id: string, input: SendMessageInput): Promise<ConversationDetail>;
+  stop(workspaceKey: string, id: string): Promise<ConversationDetail>;
+  retry(workspaceKey: string, id: string, page?: PageContext): Promise<ConversationDetail>;
+  confirmProject(workspaceKey: string, id: string, input: ConfirmProjectInput): Promise<ConversationDetail>;
+  savePlan(workspaceKey: string, id: string, input: SavePlanInput): Promise<ConversationDetail>;
+  publishPlan(workspaceKey: string, id: string, input: PublishConversationPlanInput): Promise<ConversationDetail>;
+}
+
 export interface WorkspaceApi {
   // Auth & session
   getSession(): Promise<SessionContext | null>;
@@ -98,6 +119,8 @@ export interface WorkspaceApi {
     projectKey: string,
     patch: UpdateProjectInput
   ): Promise<Project>;
+  /** Permanently removes the project and everything in it. */
+  deleteProject(workspaceKey: string, projectKey: string): Promise<void>;
   getMyWork(
     workspaceKey: string,
     filters?: IssueFilterParams
@@ -213,11 +236,8 @@ export interface WorkspaceApi {
   ): Promise<DocumentRevision>;
 
   // Planner
-  listProjectDrafts?(workspaceKey: string): Promise<ProjectDraftSummary[]>;
-  getProjectDraft?(workspaceKey: string, id: string): Promise<SavedProjectDraft>;
-  saveProjectBrief?(workspaceKey: string, input: SaveProjectBrief): Promise<SavedProjectDraft>;
-  draftProjectPlan?(workspaceKey: string, input: ProjectDraftVersion): Promise<SavedProjectDraft>;
-  reviewProjectDraft?(workspaceKey: string, input: ReviewProjectDraft): Promise<SavedProjectDraft>;
+  // Conversations need a live model, so only the HTTP adapter implements them (ADR-0008).
+  conversations?: ConversationApi;
   listPlanRuns(workspaceKey: string, projectKey: string): Promise<PlanRun[]>;
   startPlanRun(
     workspaceKey: string,

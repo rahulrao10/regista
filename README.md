@@ -23,13 +23,20 @@ Built on a single-origin **MERN + Remix** architecture:
 To run in **G1 in-memory fixture mode** without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`.
 In-memory fixture edits can reset when a rebuild restarts the server.
 
-## Reggie project drafts
+## Plan with Reggie
 
-Open **New project → Create with Reggie**. In HTTP mode, choose **Accept and save brief** to store the title, brief, and input context in MongoDB. Reopen it from **Saved Reggie drafts** on the New project page. With `GEMINI_API_KEY` and `GEMINI_MODEL` configured, **Draft plan** sends the saved context to Gemini and saves the result. Regista assigns tasks using the authorized workspace roster, skills, and capacity. **Mark draft reviewed** saves title edits and review status. Publishing still requires a separate approval flow. Fixture mode uses sample workspace data in memory.
+Reggie needs MongoDB, `GEMINI_API_KEY` and `GEMINI_MODEL`. Admins and Project Leads can use it.
 
-Server features can call `generateGeminiJson` from `server/lib/gemini.ts` with their own prompt and optional provider schema. Reggie requests JSON and validates it locally before saving. The server-side `projectDraftStore` reads and writes scoped draft contracts and their normalized work items and team records.
+1. Open **New project** and describe the idea, or attach text files.
+2. Check the project setup card and choose **Create project**.
+3. Review the work plan. Edit it directly, or tell Reggie what to change.
+4. Choose **Create issues**. Nothing reaches the board before this.
 
-If a draft fails, match the request ID shown in Reggie with `[Regista] Gemini draft failed` in the development terminal. The log identifies the failure stage and any available provider status without printing prompts, attachments, or API keys.
+The conversation is saved and continues in the project's **Planner** tab. The code is in `server/modules/conversations/`, with the prompts in `prompts/planner.ts`. Change `PROMPT_VERSION` whenever you edit them. Server features that need a single JSON answer can call `generateGeminiJson` from `server/lib/gemini.ts`.
+
+The **Reggie** button in the header opens a side panel for everyone. It answers questions about the page you have open, using only what you can see there, and can't change anything. Page names, suggestions and data live in `src/app/lib/page-info.ts` and `page-context.server.ts`.
+
+If a reply fails, look for `[Regista] Reggie turn failed` in the server output. It shows the request ID, the failed stage and any provider status, without prompts, attachments or API keys. Fixture mode has no model, so New project shows the manual form and Planner shows the sample run.
 
 ## Validation commands
 

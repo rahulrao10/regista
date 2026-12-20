@@ -40,6 +40,7 @@ Desktop: left persistent workspace rail (224px expanded / 64px collapsed) on a d
 | UI-11 | /w/:workspaceKey/p/:projectKey/planner/:runId | FR-040–049 | G1 simulated, G3 live |
 | UI-12 | /w/:workspaceKey/settings | FR-002 | G1 |
 | UI-13 | /w/:workspaceKey/p/:projectKey/settings | FR-003–004 | G1 |
+| UI-14 | /w/:workspaceKey/new-project; /w/:workspaceKey/chat/:conversationId | FR-003, FR-040–048 | Live mode |
 | UI-14 | /w/:workspaceKey/p/:projectKey/timeline | FR-037 | P1 |
 | UI-15 | /w/:workspaceKey/p/:projectKey/intake | FR-038 | P1 |
 
@@ -133,6 +134,25 @@ Project header includes persistent Planner entry (not generic chatbot). Planner 
 4. **Allocation** — split view: proposed task owner and alternative eligible owners with rationale; workload per member baseline + proposed points + residual, unestimated/unknown/unassigned issues. Show per issue explanation and editable manual override only when allowed; no employee rating.
 5. **Approval** — immutable plan version, change summary (N issues, N unassigned, N risks, prerequisites), validation status. Review unassigned risks + warnings and explicit confirmation. Publish action disabled if blocking; exact approved revision + idempotency; success links to List/Board filtered by run. Stale snapshot shows Recheck with diff; no auto-commit.
 Run status panel: queued/checking/needs input/planning/review/validating/publishing/published/failed/canceled; actual status and last update, not fabricated percent. After refresh resume by run ID. Retry/cancel available in eligible states; failure leaves existing workspace intact. Fixture mode uses deterministic simulated async result with "Demo data" disclosure.
+
+### UI-10/14 — Planning with Reggie (live mode)
+Live mode uses a conversation instead of the steps above ([ADR-0008](../adrs/0008-conversational-planning.md)). The steps remain for the fixture demo.
+
+- **Start:** New project opens on a message box, recent conversations and **Create manually**. After the project is created, the same conversation continues in its Planner tab.
+- **Messages:** the user's messages are bubbles on the right. Reggie's text has no bubble and sits in a reading column of about 720px, so replies can stream in place later.
+- **Working state:** an animation, the current step and elapsed time appear where the reply will be. Every step is a real tool call with its own title. Afterwards, steps fold into "Completed 3 steps · 8s". With reduced motion, or if the animation can't load, a still icon is shown with the same titles.
+- **Cards:** questions, project setup and work plan. Only the latest card of each kind can be used; older ones shrink to one line. The plan card holds editing, warnings and **Create N issues**.
+- **Message box:** stays at the bottom. Enter sends and Shift+Enter adds a line. Text files attach by picker or drop. Send becomes Stop while Reggie works.
+- **Failure:** unsent text stays in the box. A failed or stopped reply offers **Try again**.
+
+### Reggie side panel (live mode)
+The **Reggie** button in the header opens a panel that knows the current page. Anyone in the workspace can use it.
+
+- **Page label:** "Viewing REG Board" shows what Reggie can see, and says when filters apply. It changes as the user moves around, and the conversation stays.
+- **Suggestions:** each page offers its own example questions, again after moving to a new page. They are sent as ordinary messages.
+- **History:** each message shows the page it came from. The conversation survives a reload in the same tab. **New chat** starts over.
+- **Read only:** Reggie answers and links to issues. It cannot change anything.
+- **Small screens:** the panel is a dialog, and following a link closes it.
 
 ### UI-12/13 — Settings
 Workspace identity, membership and invite; project name/objective/key read-only after creation, timezone, workflow defaults and estimate scale (beta allow creation/default; scale edits later after data validation), archive and permissions. Separate destructive confirmation. Audit history read-only. Disabled options with specific limitations only when necessary.
