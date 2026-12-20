@@ -2,7 +2,8 @@
   "private": true,
   "sideEffects": false,
   "scripts": {
-    "build": "npm run build:css && remix build",
+    "build": "npm run build:css && remix build && npm run build:server",
+    "build:server": "esbuild server/web.ts --bundle --platform=node --target=node22 --format=cjs --packages=external --sourcemap --outfile=dist/server.js",
     "build:css": "tailwindcss -m -i ./src/app/styles/app.css -o ./src/app/styles/app-compiled.css",
     "dev": "npm run build:css && concurrently --raw --kill-others npm:dev:css npm:dev:app",
     "dev:app": "remix dev --command \"npm start\"",
@@ -93,6 +94,7 @@
     "autoprefixer": "^10.4.13",
     "concurrently": "^7.5.0",
     "cross-env": "^7.0.3",
+    "esbuild": "^0.28.2",
     "eslint": "^8.23.1",
     "eslint-plugin-storybook": "^0.6.13",
     "gh-pages": "^5.0.0",

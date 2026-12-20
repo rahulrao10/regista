@@ -26,23 +26,29 @@ export function cancelTurn(turnId: string): void {
 /** Run one reply in the background. Never rejects: failures end the turn so the user can retry. */
 export async function runTurn(scope: PlannerScope, turn: Turn, requestId?: string, page?: PageContext): Promise<void> {
   const controller = new AbortController();
+  let timedOut = false;
+  const deadline = process.env.VERCEL === "1" ? setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, 240_000) : undefined;
   running.set(turn.id, controller);
   const parts: MessagePart[] = [];
   try {
     const meta = await reply(scope, turn, parts, controller.signal, page);
     await endTurn(turn.conversationId, turn.id, { status: "COMPLETE", parts, meta });
   } catch (error) {
-    if (error instanceof TurnEndedError || controller.signal.aborted) return;
+    if (error instanceof TurnEndedError || (controller.signal.aborted && !timedOut)) return;
     const provider = error instanceof GeminiRequestError ? error : null;
     console.error("[Regista] Reggie turn failed", {
       requestId, conversationId: turn.conversationId,
-      ...(provider ? provider.diagnostics : error instanceof AgentError ? { stage: error.message } : { stage: "internal", stack: (error as Error)?.stack }),
+      ...(timedOut ? { stage: "deadline" } : provider ? provider.diagnostics : error instanceof AgentError ? { stage: error.message } : { stage: "internal", stack: (error as Error)?.stack }),
     });
     await endTurn(turn.conversationId, turn.id, {
       status: "FAILED", parts, meta: { promptVersion: PROMPT_VERSION },
       error: failureMessage(provider),
     }).catch((failure) => console.error("[Regista] Reggie turn could not be closed", { requestId, name: (failure as Error)?.name }));
   } finally {
+    clearTimeout(deadline);
     running.delete(turn.id);
   }
 }

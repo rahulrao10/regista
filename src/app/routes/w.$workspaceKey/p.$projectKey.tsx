@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { LoaderFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
 import {
@@ -44,6 +44,7 @@ export type ProjectLayoutLoaderData = {
   role: EffectiveRole;
   members: ProjectMemberDetail[];
   projectIssues: Issue[];
+  pollForUpdates: boolean;
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -72,6 +73,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       role,
       members,
       projectIssues: issuePage.items,
+      pollForUpdates: process.env.VERCEL === "1",
     });
   } catch (err) {
     throwLoaderApiError(err);
@@ -98,21 +100,32 @@ export default function ProjectLayoutRoute() {
     session: SessionContext;
     projects: Project[];
   }>();
-  const { project, role, members, projectIssues } =
+  const { project, role, members, projectIssues, pollForUpdates } =
     useLoaderData<ProjectLayoutLoaderData>();
   const [createOpen, setCreateOpen] = useState(false);
   const revalidator = useRevalidator();
+  const latestRevalidator = useRef(revalidator);
+  latestRevalidator.current = revalidator;
 
   // Scoped SSE subscription in Gate G2 live mode (BE-205)
   useEffect(() => {
     if (session.mode !== "http" || typeof window === "undefined" || !workspaceKey) {
       return;
     }
+    const refresh = () => {
+      if (latestRevalidator.current.state === "idle") latestRevalidator.current.revalidate();
+    };
+
+    // ponytail: Vercel instances do not share the local SSE bus. Revalidate visible tabs until there's a shared event transport.
+    if (pollForUpdates) {
+      const timer = window.setInterval(() => {
+        if (document.visibilityState === "visible") refresh();
+      }, 30_000);
+      return () => window.clearInterval(timer);
+    }
+
     const url = `/api/v1/workspaces/${encodeURIComponent(workspaceKey)}/events?project=${encodeURIComponent(project.key)}`;
     const es = new EventSource(url);
-    const refresh = () => {
-      if (revalidator.state === "idle") revalidator.revalidate();
-    };
     es.addEventListener("ISSUE_CREATED", refresh);
     es.addEventListener("PLAN_PUBLISHED", refresh);
     es.addEventListener("PROJECT_DELETED", refresh);
@@ -127,8 +140,7 @@ export default function ProjectLayoutRoute() {
       window.location.href = "/sign-in";
     });
     return () => es.close();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session.mode, workspaceKey, project.key]);
+  }, [session.mode, workspaceKey, project.key, pollForUpdates]);
 
   const isArchived = !project.active || Boolean(project.archivedAt);
   const canCreate = !isArchived && canPerform(role, "ISSUE_CREATE");

@@ -19,8 +19,7 @@ import { eventsRouter } from "./modules/events/routes";
 import { plansRouter } from "./modules/plans/routes";
 import { conversationRouter } from "./modules/conversations/routes";
 
-export function createApiApp(): express.Express {
-  const app = express();
+export function createApiApp(app = express()): express.Express {
   app.disable("x-powered-by");
 
   app.use(

@@ -28,6 +28,9 @@ export async function getMongoClient(): Promise<MongoClient> {
     clientPromise = client.connect().then((c) => {
       connectedClient = c;
       return c;
+    }).catch((error) => {
+      clientPromise = null;
+      throw error;
     });
   }
   return clientPromise;
