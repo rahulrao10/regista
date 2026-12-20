@@ -175,7 +175,7 @@ export default function RequirementsRoute() {
                     <FiFileText size={15} className="mt-0.5 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate">{doc.title}</div>
-                      <div className="font-mono text-[11px] text-muted">
+                      <div className="font-sans text-[11px] text-muted tabular-nums">
                         rev {doc.currentRevision.revision} ·{" "}
                         {doc.updatedAt.slice(0, 10)}
                       </div>
@@ -204,7 +204,7 @@ export default function RequirementsRoute() {
                         : "border-line hover:bg-surface-subtle"
                     }`}
                   >
-                    <div className="flex items-center justify-between font-mono font-semibold text-ink">
+                    <div className="flex items-center justify-between font-sans font-semibold text-ink tabular-nums">
                       <span>Revision v{rev.revision}</span>
                       {rev.id === activeDoc.currentRevisionId ? (
                         <span className="rounded bg-success-bg px-1.5 py-0.5 text-[10px] text-success">
@@ -262,7 +262,7 @@ export default function RequirementsRoute() {
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                 <div>
-                  <span className="font-mono text-meta font-semibold text-brand">
+                  <span className="font-sans text-meta font-semibold text-brand tabular-nums">
                     {activeRev ? `Revision v${activeRev.revision}` : "New document draft"}
                   </span>
                   {isHistoricalView ? (
@@ -341,7 +341,7 @@ export default function RequirementsRoute() {
                     type="date"
                     defaultValue={activeRev?.targetDate ?? ""}
                     disabled={!canEdit || isHistoricalView}
-                    className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-1.5 font-mono text-table text-ink disabled:bg-surface-subtle"
+                    className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-1.5 font-sans text-table text-ink tabular-nums disabled:bg-surface-subtle"
                   />
                 </div>
                 <div>
@@ -432,10 +432,10 @@ export default function RequirementsRoute() {
                       className="block rounded border border-line bg-surface-subtle p-2.5 hover:border-brand"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono text-meta font-semibold text-brand">
+                        <span className="font-sans text-meta font-semibold text-brand tabular-nums">
                           {ref.id}
                         </span>
-                        <span className="font-mono text-[11px] text-muted tabular-nums">
+                        <span className="font-sans text-[11px] text-muted tabular-nums">
                           {count} issues
                         </span>
                       </div>

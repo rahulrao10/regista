@@ -64,7 +64,10 @@ Every tenant-owned collection includes workspaceId; every project-bound collecti
 | docRevisions | workspaceId, projectId, documentId, revision, markdown, requirementRefs, author, contentHash | unique(documentId,revision) |
 | planRuns | workspaceId, projectId, requestedBy, status, attempt, leaseUntil, inputSnapshotId, latestRevision, error, timestamps | (status,leaseUntil,createdAt); project history |
 | planSnapshots | workspaceId, projectId, docRevisionIds, relevant versions/context hash, window, scoped snapshot | (projectId,createdAt) |
-| planRevisions | runId, revision, normalized proposal, findings, derived validation, hash, author | unique(runId,revision) |
+| planRevisions | conversationId, projectId, revision, window, items, ledger, warnings, author, publication (draft-to-issue mapping) | unique(conversationId,revision) |
+| conversations | workspaceId, ownerId, projectId?, title, seq, current turn + lease, summary, planning window | (workspaceId,ownerId,updatedAt) |
+| conversationMessages | conversationId, seq, role, status, typed parts, error, clientMessageId?, promptVersion, model, usage | unique(conversationId,seq); unique(conversationId,clientMessageId) |
+| conversationSources | conversationId, name, text | (conversationId,createdAt) |
 | planPublications | runId, revision, approval, idempotencyKey, draft-to-issue mapping | unique(runId); unique(workspaceId,idempotencyKey) |
 | activityEvents | workspaceId, projectId, seq/eventId, issueId?, action, actor, diff, createdAt | unique eventId; (projectId,createdAt,_id); (issueId,createdAt) |
 | outbox | eventId, scoped payload, delivery status, attempt, createdAt | unique eventId; (status,createdAt) |
@@ -82,6 +85,11 @@ All paths below prefixed /api/v1. JSON camelCase, enums machine readable, timest
 | GET/POST /workspaces; GET/PATCH /workspaces/:w | Workspace |
 | GET/POST /workspaces/:w/invites; PATCH /workspaces/:w/members/:user | Invite/activity/role |
 | GET/POST /workspaces/:w/projects; GET/PATCH /workspaces/:w/projects/:p | Projects and settings |
+| GET/POST /workspaces/:w/conversations; GET .../conversations/:id | List, start and reopen the current user's planning conversations |
+| POST .../conversations/:id/messages, /stop, /retry | Send a message (202; the reply continues in the background), stop or retry a reply |
+| POST .../conversations/:id/project, /plan, /publish | Confirm project setup, save plan edits, create the approved issues |
+| GET .../conversations/:id/events | Live steps and replies (SSE) |
+| DELETE /workspaces/:w/projects/:p | Permanently delete a project and its data (204); Lead/Admin |
 | GET/POST /workspaces/:w/projects/:p/members; PATCH/DELETE .../members/:user | Roster |
 | GET/PUT /workspaces/:w/capacity/:user | Authorized planning-window capacity |
 | GET /workspaces/:w/my-work; GET /workspaces/:w/search?q= | Authorized aggregate search |
@@ -104,6 +112,8 @@ All paths below prefixed /api/v1. JSON camelCase, enums machine readable, timest
 | GET/PUT /workspaces/:w/preferences | Per-user prefs |
 
 Ellipsis = preceding project path in respective group; fully expand in OpenAPI before G2. All issues IDs canonical internal IDs on API, frontend key routes resolve within project. Filters: q, assigneeIds (incl unassigned), statuses, priorities, types, parentId, dueFrom/To, completion/created/updated windows, blocked, planRunId, archived, sort, group, limit/cursor. Same filter semantics in overview/list/board. Typed port operations include listProjects, search, listIssues, getIssue, createIssue, updateIssue, moveIssue, getOverview, listMembers, getWorkload, listDocuments, saveDocument, startPlan, getRun, submitAnswers, savePlanRevision, validatePlan, publishPlan; adapt to fixture and real implementations.
+
+Planning with Reggie is a saved conversation, private to its owner ([ADR-0008](../adrs/0008-conversational-planning.md)). Each reply holds a lease on the conversation. Every write checks that the lease still belongs to that reply, so a stopped or expired reply can't save late results. Confirming a project creates the project, members and capacity in one transaction. Publishing creates issues, dependencies, history, notifications and the outbox event in one transaction, one plan at a time per workspace. Only safe diagnostics are logged. Raw provider content is not stored.
 
 Example create:
 ```json

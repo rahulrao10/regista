@@ -3,6 +3,9 @@ import type {
   ApiErrorCode,
   CapacityWindow,
   Comment,
+  ConversationApi,
+  ConversationDetail,
+  ConversationSummary,
   CreateIssueInput,
   CreateProjectInput,
   DocumentRevision,
@@ -188,6 +191,13 @@ export class HttpWorkspaceApi implements WorkspaceApi {
     return this.request<Project>(
       `/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(projectKey)}`,
       { method: "PATCH", body: JSON.stringify(patch) }
+    );
+  }
+
+  async deleteProject(workspaceKey: string, projectKey: string): Promise<void> {
+    await this.request(
+      `/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(projectKey)}`,
+      { method: "DELETE" }
     );
   }
 
@@ -453,6 +463,26 @@ export class HttpWorkspaceApi implements WorkspaceApi {
       `/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(projectKey)}/plan-runs`
     );
   }
+
+  private conversationRequest<T = ConversationDetail>(workspaceKey: string, path = "", body?: unknown): Promise<T> {
+    return this.request<T>(
+      `/workspaces/${encodeURIComponent(workspaceKey)}/conversations${path}`,
+      body === undefined ? undefined : { method: "POST", body: JSON.stringify(body) }
+    );
+  }
+
+  readonly conversations: ConversationApi = {
+    list: (workspace, projectKey) => this.conversationRequest<ConversationSummary[]>(
+      workspace, projectKey ? `?project=${encodeURIComponent(projectKey)}` : ""),
+    get: (workspace, id) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}`),
+    start: (workspace, input) => this.conversationRequest(workspace, "", input),
+    send: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/messages`, input),
+    stop: (workspace, id) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/stop`, {}),
+    retry: (workspace, id, page) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/retry`, { page }),
+    confirmProject: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/project`, input),
+    savePlan: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/plan`, input),
+    publishPlan: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/publish`, input),
+  };
 
   async startPlanRun(
     workspaceKey: string,

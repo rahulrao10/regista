@@ -12,6 +12,7 @@ import type {
 import {
   canPerform,
   computeOverviewMetrics,
+  currentOrNextWindow,
   getUnresolvedBlockers,
   isOpenStatus,
 } from "@shared/domain";
@@ -69,7 +70,8 @@ analyticsRouter.get(
         .toArray(),
     ]);
     const userMap = new Map(users.map((u) => [u.id, u]));
-    const capMap = new Map(caps.map((c) => [c.userId, c]));
+    const today = new Date().toISOString().slice(0, 10);
+    const capMap = new Map(userIds.map((id) => [id, currentOrNextWindow(caps.filter((c) => c.userId === id), today)]));
 
     const members = pMembers
       .filter((m) => userMap.has(m.userId))

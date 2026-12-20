@@ -14,8 +14,11 @@ import type {
   ProjectRole,
   User,
 } from "@shared/contracts";
-import { canPerform, getExecutableLeaves, isOpenStatus } from "@shared/domain";
+import { canPerform, currentOrNextWindow, getExecutableLeaves, isOpenStatus } from "@shared/domain";
 import { getDb, withTransaction } from "../../db/client";
+import { deleteProject } from "./delete-project";
+import { sseBus } from "../../lib/outbox";
+import { createProject } from "./create-project";
 import { makeId } from "../../lib/crypto";
 import {
   asyncHandler,
@@ -129,53 +132,12 @@ projectRouter.post(
       });
     }
 
-    const now = new Date().toISOString();
     const created = await withTransaction(async (session, txDb) => {
-      const existing = await txDb.collection("projects").findOne(
-        { workspaceId: ws.id, key: parsed.data.key },
-        { session }
-      );
-      if (existing) {
-        throw new WorkspaceApiError({
-          status: 409,
-          code: "DUPLICATE_KEY",
-          message: `Project key '${parsed.data.key}' already exists.`,
-          fieldErrors: { key: `Project key '${parsed.data.key}' is already in use.` },
-        });
-      }
-
-      const project: Project = {
-        id: makeId("proj"),
+      const project = await createProject(txDb, session, {
         workspaceId: ws.id,
-        key: parsed.data.key,
-        name: parsed.data.name,
-        objective: parsed.data.objective,
-        description: parsed.data.description,
-        timezone: parsed.data.timezone,
-        targetDate: parsed.data.targetDate,
-        seq: 0,
-        pointScale: [1, 2, 3, 5, 8, 13, 21],
-        active: true,
-        archivedAt: null,
-        contextVersion: 1,
-        createdAt: now,
-        updatedAt: now,
-      };
-      await txDb.collection("projects").insertOne(project, { session });
-
-      const creatorMember: ProjectMember = {
-        id: makeId("pm"),
-        workspaceId: ws.id,
-        projectId: project.id,
-        userId: req.authUser!.id,
-        role: "LEAD",
-        active: true,
-        skillTags: [],
-        availabilityNotes: "",
-        version: 1,
-      };
-      await txDb.collection("projectMembers").insertOne(creatorMember, { session });
-
+        data: parsed.data,
+        members: [{ userId: req.authUser!.id, role: "LEAD", skillTags: [] }],
+      });
       return { ...project, memberCount: 1, openIssueCount: 0 };
     });
 
@@ -240,6 +202,31 @@ projectRouter.patch(
   })
 );
 
+projectRouter.delete(
+  "/workspaces/:workspaceKey/projects/:projectKey",
+  requireWorkspaceAccess,
+  requireProjectAccess,
+  asyncHandler(async (req, res) => {
+    if (!canPerform(req.effectiveRole!, "PROJECT_DELETE")) {
+      throw new WorkspaceApiError({
+        status: 403,
+        code: "FORBIDDEN",
+        message: "Only Project Leads or Admins can delete a project.",
+      });
+    }
+    const workspace = req.workspaceDoc!;
+    const project = req.projectDoc!;
+    await withTransaction((session, txDb) => deleteProject(txDb, session, workspace, project));
+    // Tell anyone with the project open. The stored events are gone with it.
+    const seq = Date.now();
+    sseBus.emitCommitted({
+      eventId: `evt_${seq}_deleted`, seq, workspaceId: workspace.id, projectId: project.id,
+      type: "PROJECT_DELETED", entityId: project.id, version: 1, timestamp: new Date(seq).toISOString(),
+    });
+    res.status(204).end();
+  })
+);
+
 // People & Capacity
 projectRouter.get(
   "/workspaces/:workspaceKey/projects/:projectKey/members",
@@ -286,7 +273,8 @@ projectRouter.get(
         },
       ])
     );
-    const capMap = new Map(caps.map((c) => [c.userId, c]));
+    const today = new Date().toISOString().slice(0, 10);
+    const capMap = new Map(userIds.map((id) => [id, currentOrNextWindow(caps.filter((c) => c.userId === id), today)]));
     const openLeaves = getExecutableLeaves(projectIssues).filter((i) =>
       isOpenStatus(i.status)
     );
@@ -466,9 +454,14 @@ projectRouter.put(
     }
 
     const targetUserId = req.params.userId;
-    const existing = await db
+    // Edit the same window when it exists, otherwise the one the People page shows.
+    const windows = await db
       .collection<CapacityWindow>("capacityWindows")
-      .findOne({ workspaceId: ws.id, userId: targetUserId });
+      .find({ workspaceId: ws.id, userId: targetUserId })
+      .toArray();
+    const existing = windows.find((w) =>
+      w.windowStart === parsed.data.windowStart && w.windowEnd === parsed.data.windowEnd
+    ) ?? currentOrNextWindow(windows, new Date().toISOString().slice(0, 10));
 
     if (existing) {
       await db.collection("capacityWindows").updateOne(

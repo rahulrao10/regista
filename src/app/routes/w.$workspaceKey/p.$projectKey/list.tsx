@@ -303,7 +303,7 @@ export default function ListRoute() {
             <TypeIcon type={issue.type} />
             <Link
               to={`/w/${workspaceKey}/p/${projectKey}/issues/${issue.key}`}
-              className="shrink-0 font-mono text-meta font-semibold text-brand hover:underline"
+              className="shrink-0 font-sans text-meta font-semibold text-brand tabular-nums hover:underline"
             >
               {issue.key}
             </Link>
@@ -380,7 +380,7 @@ export default function ListRoute() {
                 aria-label={`Story points for ${issue.key}`}
                 value={issue.storyPoints ?? ""}
                 onChange={(e) => submitInline(issue, "storyPoints", e.target.value)}
-                className="rounded border border-transparent bg-transparent px-1.5 py-1 font-mono text-meta text-ink tabular-nums hover:border-line-strong focus:border-brand"
+                className="rounded border border-transparent bg-transparent px-1.5 py-1 font-sans text-meta text-ink tabular-nums hover:border-line-strong focus:border-brand"
               >
                 <option value="">—</option>
                 {STORY_POINT_SCALE.map((pt) => (
@@ -417,7 +417,7 @@ export default function ListRoute() {
         ) : null}
 
         {visibleCols.dueDate ? (
-          <td className="whitespace-nowrap px-3 py-2 font-mono text-meta text-muted tabular-nums">
+          <td className="whitespace-nowrap px-3 py-2 font-sans text-meta text-muted tabular-nums">
             {issue.dueDate ?? "—"}
           </td>
         ) : null}
@@ -433,13 +433,13 @@ export default function ListRoute() {
         ) : null}
 
         {visibleCols.resolution ? (
-          <td className="whitespace-nowrap px-3 py-2 font-mono text-meta text-muted">
+          <td className="whitespace-nowrap px-3 py-2 font-sans text-meta text-muted">
             {issue.resolution ?? "—"}
           </td>
         ) : null}
 
         {visibleCols.updatedAt ? (
-          <td className="whitespace-nowrap px-3 py-2 font-mono text-meta text-muted tabular-nums">
+          <td className="whitespace-nowrap px-3 py-2 font-sans text-meta text-muted tabular-nums">
             {issue.updatedAt.slice(0, 10)}
           </td>
         ) : null}
@@ -483,7 +483,7 @@ export default function ListRoute() {
             <button
               type="button"
               onClick={() => updateParam("sortDir", sortDir === "asc" ? "desc" : "asc")}
-              className="rounded border border-line-strong bg-surface px-2.5 py-1.5 font-mono text-meta text-ink hover:bg-surface-subtle"
+              className="rounded border border-line-strong bg-surface px-2.5 py-1.5 font-sans text-meta text-ink hover:bg-surface-subtle"
               title="Toggle sort direction"
             >
               {sortDir.toUpperCase()}
@@ -586,7 +586,7 @@ export default function ListRoute() {
                             className="px-3 py-2 text-meta font-semibold text-ink"
                           >
                             {bucket.label}{" "}
-                            <span className="font-mono text-muted tabular-nums">
+                            <span className="font-sans text-muted tabular-nums">
                               ({bucket.items.length})
                             </span>
                           </td>
@@ -630,7 +630,7 @@ export default function ListRoute() {
                 >
                   Prev
                 </button>
-                <span className="font-mono tabular-nums">Page {page.page}</span>
+                <span className="font-sans tabular-nums">Page {page.page}</span>
                 <button
                   type="button"
                   disabled={page.page * page.pageSize >= page.total}

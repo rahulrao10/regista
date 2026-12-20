@@ -20,14 +20,18 @@ import {
   requireAuthenticatedApi,
   throwLoaderApiError,
 } from "@app/lib/regista-session.server";
+import { isWorkspaceApiError } from "@shared/contracts";
 import type {
+  ConversationApi,
   EffectiveRole,
   PlanRun,
   Project,
   ProjectMemberDetail,
   RequirementDocument,
+  SessionContext,
 } from "@shared/contracts";
 import { canPerform } from "@shared/domain";
+import { ProjectPlanner, type ProjectPlannerData } from "@app/ui/regista/chat/project-planner";
 import {
   EmptyState,
   ErrorBanner,
@@ -39,13 +43,41 @@ export const meta: V2_MetaFunction = () => [{ title: "Regista — Planner" }];
 type LoaderData = {
   runs: PlanRun[];
   documents: RequirementDocument[];
+  live?: ProjectPlannerData;
 };
+
+/** Opens the requested conversation, or the latest one. `?new` starts another. */
+async function loadLivePlanner(api: ConversationApi, request: Request, workspace: string, projectKey: string): Promise<ProjectPlannerData> {
+  let conversations;
+  try {
+    conversations = await api.list(workspace, projectKey);
+  } catch (error) {
+    if (isWorkspaceApiError(error) && error.status === 403) return { conversations: null, detail: null, unavailable: false };
+    throw error;
+  }
+  const { searchParams } = new URL(request.url);
+  const requested = searchParams.get("c");
+  const id = requested ?? (searchParams.has("new") ? null : conversations[0]?.id);
+  if (!id) return { conversations, detail: null, unavailable: false };
+  try {
+    const detail = await api.get(workspace, id);
+    const matches = detail.project?.key === projectKey.toUpperCase();
+    return { conversations, detail: matches ? detail : null, unavailable: !matches };
+  } catch (error) {
+    if (isWorkspaceApiError(error) && error.status === 404) return { conversations, detail: null, unavailable: true };
+    throw error;
+  }
+}
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.workspaceKey, "workspaceKey is required");
   invariant(params.projectKey, "projectKey is required");
   const { api } = await requireAuthenticatedApi(request);
   try {
+    if (api.conversations) {
+      const live = await loadLivePlanner(api.conversations, request, params.workspaceKey, params.projectKey);
+      return json<LoaderData>({ runs: [], documents: [], live }, { headers: { "Cache-Control": "private, no-store" } });
+    }
     const [runs, documents] = await Promise.all([
       api.listPlanRuns(params.workspaceKey, params.projectKey),
       api.listDocuments(params.workspaceKey, params.projectKey),
@@ -86,20 +118,26 @@ export const action: ActionFunction = async ({ request, params }) => {
   }
 };
 
-export default function PlannerHomeRoute() {
+export default function PlannerRoute() {
+  const { workspaceKey = "" } = useParams();
+  const { live } = useLoaderData<LoaderData>();
+  const { session, project } = useOutletContext<{ session: SessionContext; project: Project }>();
+  return live ? <ProjectPlanner data={live} project={project} workspace={workspaceKey} userId={session.user.id} /> : <FixturePlanner />;
+}
+
+/** The seeded planner demo, used only in fixture mode. */
+function FixturePlanner() {
   const { workspaceKey, projectKey } = useParams();
   const { runs, documents } = useLoaderData<LoaderData>();
-  const { session, project, role, members } = useOutletContext<{
-    session: { mode: "fixture" | "http" };
+  const { project, role, members } = useOutletContext<{
     project: Project;
     role: EffectiveRole;
     members: ProjectMemberDetail[];
   }>();
   const actionData = useActionData<{ error?: { message: string } }>();
 
-  const isLiveHttp = session.mode === "http";
   const isArchived = !project.active || Boolean(project.archivedAt);
-  const canRun = !isLiveHttp && !isArchived && canPerform(role, "PLANNER_RUN_AND_PUBLISH");
+  const canRun = !isArchived && canPerform(role, "PLANNER_RUN_AND_PUBLISH");
   const base = `/w/${workspaceKey}/p/${projectKey}`;
 
   const activeContributors = members.filter((m) => m.active && m.role !== "VIEWER");
@@ -117,8 +155,8 @@ export default function PlannerHomeRoute() {
             <h1 className="text-section font-semibold text-ink">
               Approval-First Planner
             </h1>
-            <span className="rounded bg-caution-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-caution">
-              {isLiveHttp ? "Gate G2 Live Mode · AI Worker Launches in G3" : "G1 Simulated Fixture Mode"}
+            <span className="rounded bg-caution-bg px-2 py-0.5 font-sans text-[11px] font-semibold text-caution">
+              G1 Simulated Fixture Mode
             </span>
           </div>
           <p className="mt-1 max-w-3xl text-body text-muted">
@@ -148,7 +186,7 @@ export default function PlannerHomeRoute() {
               {documents.map((doc) => (
                 <div key={doc.id} className="flex items-center justify-between">
                   <span className="font-medium text-ink">{doc.title}</span>
-                  <span className="font-mono text-meta text-muted">
+                  <span className="font-sans text-meta text-muted tabular-nums">
                     rev {doc.currentRevision.revision} ·{" "}
                     {doc.currentRevision.requirementRefs.length} REQ refs
                   </span>
@@ -307,11 +345,11 @@ export default function PlannerHomeRoute() {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-3 text-meta text-muted tabular-nums">
                       <span>Requested by {run.requestedByName}</span>
-                      <span className="font-mono">
+                      <span className="font-sans tabular-nums">
                         Window {run.windowStart} → {run.windowEnd}
                       </span>
                       {latestRev ? (
-                        <span className="font-mono">
+                        <span className="font-sans tabular-nums">
                           Rev {latestRev.revision} · {latestRev.items.length} draft items
                         </span>
                       ) : null}

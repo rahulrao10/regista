@@ -2,6 +2,7 @@ import "dotenv/config";
 import path from "path";
 import express from "express";
 import { createRequestHandler } from "@remix-run/express";
+import { broadcastDevReady } from "@remix-run/node";
 import { createApiApp } from "./app";
 import { getDb } from "./db/client";
 import { ensureIndexes } from "./db/indexes";
@@ -28,7 +29,9 @@ async function start() {
       maxAge: "1y",
     })
   );
-  app.use(express.static(path.join(process.cwd(), "public"), { maxAge: "1h" }));
+  app.use(express.static(path.join(process.cwd(), "public"), {
+    maxAge: process.env.NODE_ENV === "development" ? 0 : "1h",
+  }));
 
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const remixBuild = require(path.join(process.cwd(), "build"));
@@ -42,6 +45,9 @@ async function start() {
 
   app.listen(port, host, () => {
     console.info(`[Regista] Server listening on http://${host}:${port} (mode=${dataMode})`);
+    if (process.env.NODE_ENV === "development" && process.env.REMIX_DEV_HTTP_ORIGIN) {
+      void broadcastDevReady(remixBuild);
+    }
   });
 }
 

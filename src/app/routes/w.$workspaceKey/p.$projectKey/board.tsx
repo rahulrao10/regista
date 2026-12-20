@@ -47,7 +47,6 @@ export const meta: V2_MetaFunction = () => [{ title: "Regista — Flow Board" }]
 
 type LoaderData = {
   items: Issue[];
-  allProjectIssues: Issue[];
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -60,20 +59,11 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
 
   try {
-    const [filtered, full] = await Promise.all([
-      api.listIssues(params.workspaceKey, params.projectKey, {
-        ...filters,
-        pageSize: 100,
-      }),
-      api.listIssues(params.workspaceKey, params.projectKey, {
-        includeEpics: true,
-        pageSize: 100,
-      }),
-    ]);
-    return json<LoaderData>({
-      items: filtered.items,
-      allProjectIssues: full.items,
+    const filtered = await api.listIssues(params.workspaceKey, params.projectKey, {
+      ...filters,
+      pageSize: 100,
     });
+    return json<LoaderData>({ items: filtered.items });
   } catch (err) {
     throwLoaderApiError(err);
   }
@@ -111,12 +101,13 @@ const LANE_ACCENT: Record<IssueStatus, string> = {
 
 export default function BoardRoute() {
   const { workspaceKey, projectKey } = useParams();
-  const { items, allProjectIssues } = useLoaderData<LoaderData>();
-  const { session, project, role, members, openCreateIssue } = useOutletContext<{
+  const { items } = useLoaderData<LoaderData>();
+  const { session, project, role, members, projectIssues: allProjectIssues, openCreateIssue } = useOutletContext<{
     session: SessionContext;
     project: Project;
     role: EffectiveRole;
     members: ProjectMemberDetail[];
+    projectIssues: Issue[];
     openCreateIssue: () => void;
   }>();
 
@@ -242,12 +233,12 @@ export default function BoardRoute() {
                     <h2 className="text-table font-semibold text-ink">
                       {ISSUE_STATUS_LABELS[status]}
                     </h2>
-                    <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted tabular-nums">
+                    <span className="rounded bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold text-muted tabular-nums">
                       {laneItems.length}
                     </span>
                   </div>
                   <span
-                    className="font-mono text-[11px] text-muted tabular-nums"
+                    className="font-sans text-[11px] text-muted tabular-nums"
                     title="Executable leaf story points in this column"
                   >
                     {lanePoints} pts
@@ -295,7 +286,7 @@ export default function BoardRoute() {
                               <TypeIcon type={issue.type} />
                               <Link
                                 to={`/w/${workspaceKey}/p/${projectKey}/issues/${issue.key}`}
-                                className="font-mono text-meta font-semibold text-brand hover:underline"
+                                className="font-sans text-meta font-semibold text-brand tabular-nums hover:underline"
                               >
                                 {issue.key}
                               </Link>
@@ -330,7 +321,7 @@ export default function BoardRoute() {
                             <div className="flex items-center gap-2">
                               <PointsChip points={issue.storyPoints} />
                               {issue.dueDate ? (
-                                <span className="font-mono text-[11px] text-muted tabular-nums">
+                                <span className="font-sans text-[11px] text-muted tabular-nums">
                                   {issue.dueDate}
                                 </span>
                               ) : null}
