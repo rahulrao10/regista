@@ -1,64 +1,102 @@
-# Regista
+﻿# Regista
 
-AI-assisted project planning and assignment workspace combining manual canonical work tracking with an approval-first planning orchestrator.
+Regista is an AI-assisted project planning and assignment workspace. Teams track work in a canonical issue model and can use Reggie to draft plans for human review. Planner output requires explicit approval before issues are created.
 
-Built on a single-origin **MERN + Remix** architecture:
-- **Frontend:** React + Remix UI (`src/app/`) talking exclusively through the typed `WorkspaceApi` port (`src/adapters/`).
-- **Shared Contracts & Pure Domain Rules:** Zod schemas, enums, error envelope, workflow state machine, hierarchy/DAG validation, leaf-only workload math, and RBAC matrix (`shared/`).
-- **Backend API (Gate G2):** Express `/api/v1` modular API, official MongoDB Node.js driver with replica-set multi-document transactions, invite-only scrypt auth & Mongo-backed sessions, durable outbox, and authenticated scoped SSE (`server/`).
+## Live demo
 
-## Run locally (MongoDB — Gate G2)
+[Open the Regista live demo](https://regista-xi.vercel.app/w/studio/p/TAXAI/overview)
 
-1. Configure `.env` from `.env.example` with a MongoDB replica set URI (`MONGODB_URI`, e.g., MongoDB Atlas or `docker compose up -d` using `docker-compose.yml`).
-2. Seed fresh Regista data:
-   ```sh
-   npm run seed:mongo
-   ```
-3. Start the Express + Remix development server with automatic rebuilds and browser updates:
-   ```sh
-   npm run dev
-   ```
-4. Open `http://127.0.0.1:3000` and sign in (e.g., `maya@studio.example` / `Password123!`).
+## Product overview
 
-To run in **G1 in-memory fixture mode** without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`.
-In-memory fixture edits can reset when a rebuild restarts the server.
+- **Work tracking:** Projects, issues, workflow state, dependencies, hierarchy, and workload views use one canonical issue model.
+- **Planning:** Reggie helps draft and refine project plans. A plan is reviewed and edited before the user chooses to create issues.
+- **Access control:** Workspace roles govern access to projects and planning features.
+- **Live application:** The Express API and Remix application are served from one origin. The HTTP adapter uses MongoDB; an in-memory fixture adapter supports deterministic development and UI work.
 
-## Deploy on Vercel
+## User-access
 
-The whole app runs as one Express function. `npm run build` bundles the server to `dist/server.js`, because Vercel doesn't resolve `@shared/*` imports, and the root `index.js` starts it. `vercel.json` sets a 300-second limit and runs the app in Mumbai (`bom1`), next to the Atlas cluster. If you move the database, change `regions` too: one page makes many queries in a row, so distance adds up quickly.
+Use the following account on the configured Regista demo deployment:
 
-1. Link the project with `vercel link`. Keep Fluid compute and system environment variables turned on.
-2. Set `MONGODB_URI`, `MONGODB_DB_NAME`, `SESSION_SECRET`, `GEMINI_API_KEY` and `GEMINI_MODEL` in Vercel. Use a separate database for Preview. The SMTP settings in `.env.example` are needed only for emailed invites. Set `APP_ORIGIN` only if you want to accept changes from one domain.
-3. In Atlas, allow Vercel to connect under **Network Access**.
-4. Deploy with `vercel deploy`. **A new project's first deployment goes to production**, even without `--prod`. After that, `vercel deploy` makes a preview and `vercel deploy --prod` updates production.
-5. Open `/healthz` and `/readyz`, then sign in, create an issue and ask Reggie a question.
+| Field | Value |
+| --- | --- |
+| Username | `test@regista.dev` |
+| Password | `TestPass123!` |
 
-**Never use seeded accounts on a public site.** `npm run seed:mongo` creates demo accounts whose password is in this repository. The server creates indexes only when started locally, so run it once against a new database.
+## Technology and repository layout
 
-On Vercel, open project pages check for changes every 30 seconds and Reggie's replies are polled. The local server uses live events.
+- `src/app/` — Remix routes, application shell, and feature UI.
+- `src/adapters/` — typed `WorkspaceApi` implementations for HTTP and fixture modes.
+- `src/domain/` — UI-facing domain helpers and view models.
+- `shared/contracts/` — shared Zod schemas, DTOs, enums, and API contracts.
+- `shared/domain/` — pure business rules for workflows, dependencies, hierarchy, workload, and permissions.
+- `server/modules/` — Express API modules and planner/conversation services.
+- `server/db/` — MongoDB connection, persistence, and development seed logic.
+- `server/lib/` and `server/middleware/` — shared server utilities and request middleware.
+- `tests/unit/` — domain, contract, adapter, conversation, and UI-supporting unit tests.
+- `tests/integration/` — API and MongoDB integration tests.
+- `src/app/**/*.spec.ts` — Playwright browser tests (configured for Chromium, Firefox, and WebKit).
+- `docs/` — product specifications, architecture decisions, and delivery guidance.
 
-## Plan with Reggie
+UI routes and components must access workspace data through `WorkspaceApi`. Shared business rules belong in `shared/domain/` so fixture and HTTP-backed behavior follow the same invariants.
 
-Reggie needs MongoDB, `GEMINI_API_KEY` and `GEMINI_MODEL`. Admins and Project Leads can use it.
+## Local development
 
-1. Open **New project** and describe the idea, or attach text files.
-2. Check the project setup card and choose **Create project**.
-3. Review the work plan. Edit it directly, or tell Reggie what to change.
-4. Choose **Create issues**. Nothing reaches the board before this.
+### Prerequisites
 
-The conversation is saved and continues in the project's **Planner** tab. The code is in `server/modules/conversations/`, with the prompts in `prompts/planner.ts`. Change `PROMPT_VERSION` whenever you edit them. Server features that need a single JSON answer can call `generateGeminiJson` from `server/lib/gemini.ts`.
+- Node.js compatible with the project toolchain and npm.
+- MongoDB replica set for HTTP mode. Use a local deployment or MongoDB Atlas.
 
-The **Reggie** button in the header opens a side panel for everyone. It answers questions about the page you have open, using only what you can see there, and can't change anything. Page names, suggestions and data live in `src/app/lib/page-info.ts` and `page-context.server.ts`.
+Install the locked dependencies:
 
-If a reply fails, look for `[Regista] Reggie turn failed` in the server output. It shows the request ID, the failed stage and any provider status, without prompts, attachments or API keys. Fixture mode has no model, so New project shows the manual form and Planner shows the sample run.
+```sh
+npm ci
+```
 
-## Validation commands
+Copy `.env.example` to `.env` and configure `MONGODB_URI`, `MONGODB_DB_NAME`, and a strong `SESSION_SECRET`. The default `REGISTA_DATA_MODE=http` uses the Express API and MongoDB.
 
-- `npm run check` — TypeScript type-check across `src/`, `shared/`, `server/`, and `tests/`
-- `npm run lint` — ESLint (enforcing UI-to-API architectural boundaries)
-- `npm run test:unit` — Vitest domain rules & fixture adapter tests
-- `npm run test:integration` — Express + MongoDB replica-set integration tests (uses isolated `regista_integration_test` DB)
-- `npm run build` — Build Tailwind CSS + Remix bundle
-- `npm test` — Playwright end-to-end tests
+Seed development data and start the app:
 
-See [docs/README.md](docs/README.md) for the full specifications, ADRs, and delivery gates.
+```sh
+npm run seed:mongo
+npm run dev
+```
+
+Open <http://127.0.0.1:3000>. The local seed script creates `maya@studio.example` with password `Password123!`; these are development-only credentials.
+
+For UI and fixture work without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`, then run `npm run dev`. Fixture data is in memory and may reset when the development server restarts. Reggie’s live generation requires `GEMINI_API_KEY` and `GEMINI_MODEL`; fixture mode does not provide live model generation.
+
+## Testing and verification
+
+Run the checks appropriate to the change. `npm run test-all` runs type-checking, lint, unit tests, and Playwright tests in sequence; it does not include MongoDB integration tests or the production build.
+
+```sh
+npm run type-check
+npm run lint
+npm run test:unit
+npm run test:integration
+npm test
+npm run build
+```
+
+- `npm run type-check` (also available as `npm run check`) runs TypeScript with no output emitted.
+- `npm run lint` checks `src/`, `shared/`, and `server/` with ESLint.
+- `npm run test:unit` runs Vitest tests under `tests/unit/`.
+- `npm run test:integration` runs Vitest API/database integration tests. Configure a disposable MongoDB replica set and test database first; do not point integration tests at production or personal data.
+- `npm test` runs Playwright tests under `src/app/` against `http://127.0.0.1:3000`. Start `npm run dev` in another terminal first; the Playwright web server is not started by the current config. Install the project’s Playwright browsers if they are not already available.
+- `npm run build` builds the CSS, Remix application, and bundled server.
+
+When adding tests, first confirm the behavior and fixture relationships in the implementation, then inspect existing assertions for overlap. Each new test should prove a distinct business rule with valid setup and a specific expected result. Treat AI-generated reviews or test snippets as proposals until checked against the repository and executed. A generated snippet is not evidence of test success or increased coverage. Report the exact commands and outcomes, and do not claim live AI behavior from fixture-mode checks.
+
+The test tooling and prior test-generation review are documented in [`code0-usage.md`](code0-usage.md). See [`docs/README.md`](docs/README.md) for specifications, architecture decisions, and delivery gates.
+
+## Reggie planning flow
+
+Reggie is available to Admins and Project Leads when MongoDB and the Gemini server settings are configured. Start a project plan, review and edit the proposed work breakdown, then explicitly create the issues. Planner conversations are handled in `server/modules/conversations/`; prompt changes should update the associated prompt version.
+
+The header Reggie assistant answers questions using the current page context and does not modify issues. Server-side generation failures are logged with a request ID and stage information; secrets and prompt contents are not included in those logs.
+
+## Deployment notes
+
+The app is deployed as a single Express application. `npm run build` creates the server bundle consumed by the root `index.js` entry point. Configure the MongoDB connection, database name, session secret, and Gemini settings in the deployment environment. Use separate databases for preview and production, and configure MongoDB network access for the deployment platform.
+
+Do not use seeded development accounts on a public deployment. Rotate or disable demo credentials when the evaluation window ends, and never commit real environment secrets. Check `/healthz` and `/readyz` after deployment.
