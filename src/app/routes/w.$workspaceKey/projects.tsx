@@ -49,9 +49,6 @@ export const action: ActionFunction = async ({ request, params }) => {
       timezone: (formData.get("timezone") as string) || "UTC",
       targetDate: ((formData.get("targetDate") as string) || "").trim() || null,
     });
-    if (formData.get("_intent") === "create-draft") {
-      return json({ projectKey: created.key }, { status: 201 });
-    }
     return redirect(`/w/${params.workspaceKey}/p/${created.key}/overview`);
   } catch (err) {
     return apiErrorToResponse(err);

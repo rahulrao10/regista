@@ -1,6 +1,6 @@
 import React from "react";
 import type { ActionFunction, V2_MetaFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import { Form, useActionData, useOutletContext } from "@remix-run/react";
 import invariant from "tiny-invariant";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@app/lib/regista-session.server";
 import type { EffectiveRole, Project } from "@shared/contracts";
 import { canPerform } from "@shared/domain";
+import { DeleteProject } from "@app/ui/regista/delete-project";
 import { ErrorBanner } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [
@@ -38,6 +39,14 @@ export const action: ActionFunction = async ({ request, params }) => {
         archive: true,
       });
       return json({ ok: true, notice: "Project archived (now read-only)." });
+    }
+    if (intent === "delete") {
+      const typed = String(formData.get("confirmKey") ?? "").trim().toUpperCase();
+      if (typed !== params.projectKey.toUpperCase()) {
+        return json({ error: { message: "Type the project key to confirm." } }, { status: 400 });
+      }
+      await api.deleteProject(params.workspaceKey, params.projectKey);
+      return redirect(`/w/${encodeURIComponent(params.workspaceKey)}/projects`);
     }
     if (intent === "restore") {
       await api.updateProject(params.workspaceKey, params.projectKey, {
@@ -222,6 +231,10 @@ export default function ProjectSettingsRoute() {
             </button>
           </Form>
         </section>
+      ) : null}
+
+      {canPerform(role, "PROJECT_DELETE") ? (
+        <DeleteProject project={project} error={actionData?.error?.message} />
       ) : null}
     </div>
   );

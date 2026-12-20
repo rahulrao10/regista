@@ -95,6 +95,31 @@ Fields require runtime schema validation; IDs scoped to snapshot. Derived fields
 Approval is exact (run id, revision number/hash, requester, permission, input version fingerprints, idempotency key, acknowledged warning IDs). Lead edits produce a new immutable revision, recalculate all checks. Publish transaction rechecks project active membership/roles, document latest heads, policy, relevant issue/load versions and window capacity; on mismatch return conflict and new review, not silent regeneration. Freeze plan version and mapping; allocate issue keys, insert all hierarchy and dependencies, audit/outbox and publication marker atomically. Retried identical approval returns original issue mapping. Same key different payload = conflict. Assignments notify once only after commit; manual users see ordinary issues on board/list.
 P1 replanning: on source/version change or explicit lead request, generate add/change/keep/retire draft diff, preserve manually edited fields and existing work progress; no automatic reassignment. Later policy may auto-publish only explicitly allowed low-risk actions with kill switch, audit and guardrails, never changes HR decisions.
 
+## 7a. Live conversational planner
+The live planner applies these rules in a conversation ([ADR-0008](../adrs/0008-conversational-planning.md)). Code: `server/modules/conversations/`.
+
+| Stage | When | Reggie can |
+|---|---|---|
+| Discovery | No project yet | Check the team, read attachments, ask questions, propose a project |
+| Planning | Project exists, no plan | Also review the project's issues and requirements, and propose a plan |
+| Review | Plan waiting for approval | Also revise the plan |
+| Published | Issues created | Answer questions, or plan further work |
+
+- **Context:** stage rules are the system prompt. Project facts, the current plan and file text are sent as JSON marked as reference data, within size limits. Recent messages are sent as written and older ones are summarized. Email addresses and user IDs are never sent.
+- **Limits:** six model calls per reply, one correction per tool, one reply at a time per conversation.
+- **Capacity:** points count only when one declared window covers the whole planning window. The default is the team's current or next declared window. Otherwise capacity is unknown and work stays unassigned with a reason.
+- **Manual choices:** a person picked by the lead is kept when the plan is rechecked, with a warning if they would be over capacity.
+- **Publishing:** approval names an exact revision and its warnings. Regista checks team and workload again, then writes all issues or none. Repeating the approval returns the same issues.
+
+Not yet in the live planner: requirement coverage, findings with waivers, schedule conflicts and replanning diffs (sections 3, 5 and 7).
+
+## 7b. Page assistant
+The side panel uses the same conversation engine, with its own prompt, no tools and conversations marked `PAGE`. These never appear in planning lists.
+
+- **Page data:** the browser sends only the page's path. `src/app/lib/page-context.server.ts` loads that page for each message through the same API as the page, so roles and filters apply. A page the user can't open adds no data.
+- **Sent to the model:** the page's project, issues, people and documents, within size limits and marked as reference data. Emails and internal IDs are left out, and capacity is included only for people allowed to see it.
+- **Stored:** the page's name with each message. The page data itself is not stored.
+
 ## 8. Orchestrator evaluation fixture suite
 - Complete clear brief → coherent plan, coverage and testable criteria.
 - Ambiguity/contradiction → linked blockers and question, publish denied.

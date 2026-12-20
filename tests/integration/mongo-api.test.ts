@@ -1,7 +1,6 @@
 import "dotenv/config";
 import http from "http";
-import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HttpWorkspaceApi } from "@adapters/http/http-api";
 import { createApiApp } from "@server/app";
 import { closeDb, getDb } from "@server/db/client";
@@ -52,52 +51,6 @@ describe.skipIf(!hasMongoUri)(
       expect(cookie).toBeTruthy();
       return new HttpWorkspaceApi({ baseUrl, cookieHeader: cookie });
     }
-
-    it("saves an accepted Reggie draft, persists the normalized plan, and rejects stale writes", async () => {
-      const lead = await signInAs("maya@studio.example");
-      const viewer = await signInAs("samira@studio.example");
-      const id = randomUUID();
-      const brief = { title: "Trail Explorer", brief: "Build a public trail search.", description: "", attachments: [], conversation: "" };
-      const accepted = await lead.saveProjectBrief("studio", { id, revision: 0, brief });
-      expect(accepted).toMatchObject({ id, revision: 1, brief, result: null });
-      expect(await lead.listProjectDrafts("studio")).toEqual([expect.objectContaining({ id, title: brief.title })]);
-      await expect(viewer.getProjectDraft("studio", id)).rejects.toMatchObject({ status: 403 });
-      await expect(lead.saveProjectBrief("studio", { id, revision: 0, brief: { ...brief, title: "Stale title" } }))
-        .rejects.toMatchObject({ status: 409 });
-
-      const nativeFetch = globalThis.fetch;
-      const previousKey = process.env.GEMINI_API_KEY;
-      const previousModel = process.env.GEMINI_MODEL;
-      process.env.GEMINI_API_KEY = "test-key";
-      process.env.GEMINI_MODEL = "gemini-3.5-flash-lite";
-      const mock = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
-        if (!String(url).startsWith("https://generativelanguage.googleapis.com/")) return nativeFetch(url, options);
-        const request = JSON.parse(String(options?.body));
-        expect(JSON.parse(request.contents[0].parts[0].text).sources[0].content).toBe(brief.brief);
-        return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({
-          questions: [], epics: [{ title: "Discovery", stories: [{ title: "Find trails", sourceIndex: 0,
-            tasks: [{ title: "Build search", skill: "frontend", points: 2 }],
-          }] }],
-        }) }] } }] }));
-      });
-      try {
-        const generated = await lead.draftProjectPlan("studio", { id, revision: accepted.revision });
-        expect(generated.revision).toBe(2);
-        expect(await (await getDb()).collection("projectDraftItems").countDocuments({ draftId: id })).toBe(3);
-        expect(await lead.getProjectDraft("studio", id)).toEqual(generated);
-        const reviewed = await lead.reviewProjectDraft("studio", { id, revision: 2,
-          titles: { "epic-0": "Discovery", "story-0-0": "Find trails", "task-0-0-0": "Implement trail search" },
-        });
-        expect(reviewed.reviewed).toBe(true);
-        expect((await lead.getProjectDraft("studio", id)).result?.plan[0].stories[0].tasks[0].title).toBe("Implement trail search");
-      } finally {
-        mock.mockRestore();
-        if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
-        else process.env.GEMINI_API_KEY = previousKey;
-        if (previousModel === undefined) delete process.env.GEMINI_MODEL;
-        else process.env.GEMINI_MODEL = previousModel;
-      }
-    }, 20000);
 
     it("AT-01 & AT-17: authenticates via Mongo sessions, enforces project isolation & Viewer RBAC", async () => {
       const anon = new HttpWorkspaceApi({ baseUrl });

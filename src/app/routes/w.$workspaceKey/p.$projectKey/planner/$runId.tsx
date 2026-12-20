@@ -4,7 +4,7 @@ import type {
   LoaderFunction,
   V2_MetaFunction,
 } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import {
   Form,
   Link,
@@ -62,6 +62,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.projectKey, "projectKey is required");
   invariant(params.runId, "runId is required");
   const { api } = await requireAuthenticatedApi(request);
+  // Live issues link to the conversation that planned them.
+  if (api.conversations) {
+    return redirect(`/w/${params.workspaceKey}/p/${params.projectKey}/planner?c=${encodeURIComponent(params.runId)}`);
+  }
   try {
     const run = await api.getPlanRun(
       params.workspaceKey,

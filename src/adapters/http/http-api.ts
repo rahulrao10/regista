@@ -1,9 +1,11 @@
 import { WorkspaceApiError } from "@shared/contracts";
-import type { ProjectDraftSummary, ProjectDraftVersion, ReviewProjectDraft, SaveProjectBrief, SavedProjectDraft } from "@shared/contracts/project-draft";
 import type {
   ApiErrorCode,
   CapacityWindow,
   Comment,
+  ConversationApi,
+  ConversationDetail,
+  ConversationSummary,
   CreateIssueInput,
   CreateProjectInput,
   DocumentRevision,
@@ -189,6 +191,13 @@ export class HttpWorkspaceApi implements WorkspaceApi {
     return this.request<Project>(
       `/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(projectKey)}`,
       { method: "PATCH", body: JSON.stringify(patch) }
+    );
+  }
+
+  async deleteProject(workspaceKey: string, projectKey: string): Promise<void> {
+    await this.request(
+      `/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(projectKey)}`,
+      { method: "DELETE" }
     );
   }
 
@@ -455,28 +464,25 @@ export class HttpWorkspaceApi implements WorkspaceApi {
     );
   }
 
-  listProjectDrafts(workspaceKey: string): Promise<ProjectDraftSummary[]> {
-    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts`);
-  }
-
-  getProjectDraft(workspaceKey: string, id: string): Promise<SavedProjectDraft> {
-    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/${encodeURIComponent(id)}`);
-  }
-
-  saveProjectBrief(workspaceKey: string, input: SaveProjectBrief): Promise<SavedProjectDraft> {
-    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/brief`, { method: "POST", body: JSON.stringify(input) });
-  }
-
-  reviewProjectDraft(workspaceKey: string, input: ReviewProjectDraft): Promise<SavedProjectDraft> {
-    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/review`, { method: "POST", body: JSON.stringify(input) });
-  }
-
-  draftProjectPlan(workspaceKey: string, input: ProjectDraftVersion): Promise<SavedProjectDraft> {
-    return this.request(
-      `/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/plan`,
-      { method: "POST", body: JSON.stringify(input) }
+  private conversationRequest<T = ConversationDetail>(workspaceKey: string, path = "", body?: unknown): Promise<T> {
+    return this.request<T>(
+      `/workspaces/${encodeURIComponent(workspaceKey)}/conversations${path}`,
+      body === undefined ? undefined : { method: "POST", body: JSON.stringify(body) }
     );
   }
+
+  readonly conversations: ConversationApi = {
+    list: (workspace, projectKey) => this.conversationRequest<ConversationSummary[]>(
+      workspace, projectKey ? `?project=${encodeURIComponent(projectKey)}` : ""),
+    get: (workspace, id) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}`),
+    start: (workspace, input) => this.conversationRequest(workspace, "", input),
+    send: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/messages`, input),
+    stop: (workspace, id) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/stop`, {}),
+    retry: (workspace, id, page) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/retry`, { page }),
+    confirmProject: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/project`, input),
+    savePlan: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/plan`, input),
+    publishPlan: (workspace, id, input) => this.conversationRequest(workspace, `/${encodeURIComponent(id)}/publish`, input),
+  };
 
   async startPlanRun(
     workspaceKey: string,

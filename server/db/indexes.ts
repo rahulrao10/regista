@@ -22,9 +22,16 @@ export async function ensureIndexes(db: Db): Promise<void> {
 
     db.collection("projects").createIndex({ workspaceId: 1, key: 1 }, { unique: true }),
     db.collection("projects").createIndex({ id: 1 }, { unique: true }),
-    db.collection("projectDrafts").createIndex({ workspaceId: 1, userId: 1, updatedAt: -1 }),
-    db.collection("projectDraftItems").createIndex({ draftId: 1, id: 1 }, { unique: true }),
-    db.collection("projectDraftTeam").createIndex({ draftId: 1, id: 1 }, { unique: true }),
+
+    db.collection("conversations").createIndex({ workspaceId: 1, ownerId: 1, updatedAt: -1 }),
+    db.collection("conversations").createIndex({ projectId: 1, ownerId: 1, updatedAt: -1 }),
+    db.collection("conversationMessages").createIndex({ conversationId: 1, seq: 1 }, { unique: true }),
+    db.collection("conversationMessages").createIndex(
+      { conversationId: 1, clientMessageId: 1 },
+      { unique: true, partialFilterExpression: { clientMessageId: { $type: "string" } } }
+    ),
+    db.collection("conversationSources").createIndex({ conversationId: 1 }),
+    db.collection("planRevisions").createIndex({ conversationId: 1, revision: 1 }, { unique: true }),
 
     db
       .collection("projectMembers")

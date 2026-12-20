@@ -9,7 +9,7 @@ Normative wording: MUST = release requirement; SHOULD = proposed improvement. Al
 |---|---|---|
 | FR-001 | Authenticate, sign out, handle expired session and restore intended valid route. | Anonymous access redirects to sign-in; expiry clears private state; valid sign-in restores authorized route. |
 | FR-002 | Admin creates/renames workspace; invites users by email, changes workspace role and revokes members. | Duplicate active invites do not duplicate membership; revoked users lose access immediately. |
-| FR-003 | Lead/admin creates project with name, unique workspace-scoped key, objective, description and optional target date; archives without destroying issue history. | Duplicate key yields field error; archived project is read-only and excluded from default active switcher. |
+| FR-003 | Lead/admin creates project with name, unique workspace-scoped key, objective, description and optional target date; archives without destroying issue history, or permanently deletes it. | Duplicate key yields field error; archived project is read-only and excluded from default active switcher. Deleting requires typing the project key and removes all project data in one transaction. |
 | FR-004 | Manage project membership and scoped roles; workspace admin can administer all projects. | Member in project A cannot read project B through a direct URL or API; Viewer mutations forbidden. |
 | FR-005 | My Work lists authenticated user's assigned nonterminal issues across authorized active projects, grouped by deadline then priority. | Assigning/unassigning or completing an issue changes results automatically; filters work; blocked work visibly marked. |
 | FR-006 | Global search matches project-scoped authorized issue keys/titles and project names, with project switching and recent accessible projects. | Search never leaks unauthorized records; result opens correct project or issue. |
@@ -20,7 +20,7 @@ Workspace Admin is full authority inside their workspace, not other tenants. Lea
 | Action | Admin | Lead | Member | Viewer |
 |---|---|---|---|---|
 | Workspace settings/membership | Yes | No | No | No |
-| Create project / archive project | Yes | Yes (workspace may restrict create) | No | No |
+| Create project / archive project / delete project | Yes | Yes (workspace may restrict create) | No | No |
 | Project members & settings | Yes | Yes | No | No |
 | Project/read docs/issues | Yes | Yes | Yes | Yes |
 | Create issue, edit title/description/AC/status | Yes | Yes | Yes | No |

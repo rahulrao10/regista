@@ -17,7 +17,7 @@ import { docsRouter } from "./modules/docs/routes";
 import { analyticsRouter } from "./modules/analytics/routes";
 import { eventsRouter } from "./modules/events/routes";
 import { plansRouter } from "./modules/plans/routes";
-import { projectDraftRouter } from "./modules/project-drafts/routes";
+import { conversationRouter } from "./modules/conversations/routes";
 
 export function createApiApp(): express.Express {
   const app = express();
@@ -62,7 +62,7 @@ export function createApiApp(): express.Express {
   apiRouter.use(analyticsRouter);
   apiRouter.use(eventsRouter);
   apiRouter.use(plansRouter);
-  apiRouter.use(projectDraftRouter);
+  apiRouter.use(conversationRouter);
 
   app.use("/api/v1", apiRouter);
   app.use("/api/v1", errorHandler);

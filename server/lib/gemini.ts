@@ -23,10 +23,22 @@ export class GeminiRequestError extends WorkspaceApiError {
   }
 }
 
+export type GeminiPart = {
+  text?: string;
+  thought?: boolean;
+  thoughtSignature?: string;
+  functionCall?: { id?: string; name: string; args?: unknown };
+  functionResponse?: { id?: string; name: string; response: object };
+};
+export type GeminiContent = { role: "user" | "model"; parts: GeminiPart[] };
+export type GeminiTool = { name: string; description: string; parametersJsonSchema: object };
+export type GeminiUsage = { inputTokens: number; outputTokens: number };
+
 type GeminiResponse = {
-  error?: { message?: unknown; status?: unknown; details?: Array<{ reason?: unknown; fieldViolations?: Array<{ field?: unknown }> }> };
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+  error?: { message?: unknown; status?: unknown; details?: Array<{ reason?: unknown; retryDelay?: unknown; fieldViolations?: Array<{ field?: unknown }> }> };
   promptFeedback?: { blockReason?: unknown };
-  candidates?: Array<{ finishReason?: unknown; content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
+  candidates?: Array<{ finishReason?: unknown; content?: { role?: string; parts?: GeminiPart[] } }>;
 };
 
 const statusCode = (value: unknown) =>
@@ -41,40 +53,47 @@ const providerIssues = [
   [/invalid json payload|unknown name/i, "request_payload"],
 ] as const;
 
-/** Call Gemini from the server. Callers validate the JSON against their own contract. */
-export async function generateGeminiJson({
-  instruction,
-  input,
-  responseSchema,
-  maxOutputTokens = 8192,
-}: GeminiJsonRequest): Promise<unknown> {
+const TIMEOUT_MS = 45_000;
+
+/** Send one request. Failures carry safe diagnostics, never prompts or provider messages. */
+async function callGemini(body: object, signal?: AbortSignal): Promise<{ payload: GeminiResponse; model: string }> {
   const key = process.env.GEMINI_API_KEY?.trim();
   const model = process.env.GEMINI_MODEL?.trim();
   if (!key || !model || !/^[a-zA-Z0-9._-]+$/.test(model)) {
     throw new GeminiRequestError("configuration");
   }
 
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, TIMEOUT_MS);
+  const cancel = () => controller.abort();
+  signal?.addEventListener("abort", cancel, { once: true });
+  if (signal?.aborted) controller.abort();
+
   let response: Response;
+  let payload: GeminiResponse | null;
   try {
     response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
-      signal: AbortSignal.timeout(45000),
+      signal: controller.signal,
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction }] },
-        contents: [{ role: "user", parts: [{ text: input }] }],
-        generationConfig: { maxOutputTokens, responseMimeType: "application/json", responseJsonSchema: responseSchema },
-      }),
+      body: JSON.stringify(body),
     });
+    payload = await response.json().catch((error) => {
+      if (controller.signal.aborted) throw error;
+      return null;
+    }) as GeminiResponse | null;
   } catch (error) {
     const cause = error instanceof Error && "cause" in error
       ? error.cause as { code?: unknown } | undefined : undefined;
-    throw new GeminiRequestError(error instanceof Error && error.name === "TimeoutError" ? "timeout" : "transport", {
+    throw new GeminiRequestError(signal?.aborted ? "canceled" : timedOut ? "timeout" : "transport", {
       model, networkCode: statusCode(cause?.code),
     });
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", cancel);
   }
 
-  const payload = await response.json().catch(() => null) as GeminiResponse | null;
   if (!response.ok) {
     const upstreamDetails = payload?.error?.details;
     const details = Array.isArray(upstreamDetails) ? upstreamDetails : [];
@@ -84,6 +103,7 @@ export async function generateGeminiJson({
       httpStatus: response.status,
       providerStatus: statusCode(payload?.error?.status),
       providerIssue: typeof message === "string" ? providerIssues.find(([pattern]) => pattern.test(message))?.[1] : undefined,
+      retryAfterMs: details.map((detail) => /^(\d+(?:\.\d+)?)s$/.exec(String(detail?.retryDelay))?.[1]).filter(Boolean).map((seconds) => Math.ceil(Number(seconds) * 1000))[0],
       providerReasons: details.map((detail) => statusCode(detail?.reason)).filter((reason): reason is string => Boolean(reason)),
       providerFields: details.flatMap((detail) =>
         (Array.isArray(detail?.fieldViolations) ? detail.fieldViolations : []).flatMap((violation) => {
@@ -95,6 +115,21 @@ export async function generateGeminiJson({
   }
 
   if (!payload) throw new GeminiRequestError("response_body", { model });
+  return { payload, model };
+}
+
+/** Call Gemini from the server. Callers validate the JSON against their own contract. */
+export async function generateGeminiJson({
+  instruction,
+  input,
+  responseSchema,
+  maxOutputTokens = 8192,
+}: GeminiJsonRequest): Promise<unknown> {
+  const { payload, model } = await callGemini({
+    systemInstruction: { parts: [{ text: instruction }] },
+    contents: [{ role: "user", parts: [{ text: input }] }],
+    generationConfig: { maxOutputTokens, responseMimeType: "application/json", responseJsonSchema: responseSchema },
+  });
   const candidate = payload.candidates?.[0];
   const finishReason = statusCode(candidate?.finishReason);
   const blockReason = statusCode(payload.promptFeedback?.blockReason);
@@ -110,5 +145,74 @@ export async function generateGeminiJson({
     return JSON.parse(output) as unknown;
   } catch {
     throw new GeminiRequestError("invalid_json", { model, finishReason });
+  }
+}
+
+const RETRYABLE_STATUS = new Set([500, 502, 503, 504]);
+/** The longest usage-limit wait worth holding a reply for. */
+const MAX_RETRY_WAIT_MS = 20_000;
+
+/** How long to wait before one more try, or null when trying again won't help. */
+function retryDelay(error: unknown): number | null {
+  if (!(error instanceof GeminiRequestError)) return null;
+  const { stage, finishReason, httpStatus, retryAfterMs } = error.diagnostics;
+  if (httpStatus === 429) return typeof retryAfterMs === "number" && retryAfterMs <= MAX_RETRY_WAIT_MS ? retryAfterMs : null;
+  const transient = stage === "transport" || stage === "empty_response" || finishReason === "MALFORMED_FUNCTION_CALL"
+    || (typeof httpStatus === "number" && RETRYABLE_STATUS.has(httpStatus));
+  return transient ? 600 : null;
+}
+
+function pause(milliseconds: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => { clearTimeout(timer); signal?.removeEventListener("abort", done); resolve(); };
+    const timer = setTimeout(done, milliseconds);
+    signal?.addEventListener("abort", done, { once: true });
+  });
+}
+
+/** One step of a conversation: the model either answers or asks for tools. */
+export async function generateGeminiTurn({ system, contents, tools, allowTools, signal }: {
+  system: string;
+  contents: GeminiContent[];
+  tools: GeminiTool[];
+  allowTools: boolean;
+  signal?: AbortSignal;
+}): Promise<{ content: GeminiContent; calls: Array<NonNullable<GeminiPart["functionCall"]>>; text: string; model: string; usage: GeminiUsage }> {
+  const body = {
+    systemInstruction: { parts: [{ text: system }] },
+    contents,
+    ...(tools.length ? {
+      tools: [{ functionDeclarations: tools }],
+      toolConfig: { functionCallingConfig: { mode: allowTools ? "AUTO" : "NONE" } },
+    } : {}),
+    generationConfig: { maxOutputTokens: 16384 },
+  };
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { payload, model } = await callGemini(body, signal);
+      const candidate = payload.candidates?.[0];
+      const finishReason = statusCode(candidate?.finishReason);
+      const blockReason = statusCode(payload.promptFeedback?.blockReason);
+      const parts = candidate?.content?.parts;
+      if (blockReason || (finishReason && finishReason !== "STOP")) {
+        throw new GeminiRequestError("generation_stopped", { model, finishReason, blockReason });
+      }
+      if (!Array.isArray(parts) || !parts.length) throw new GeminiRequestError("empty_response", { model, finishReason });
+      return {
+        // Keep the parts exactly as returned: later steps need their thought signatures.
+        content: { role: "model", parts },
+        calls: parts.flatMap(({ functionCall }) => functionCall ? [functionCall] : []),
+        text: parts.filter(({ thought }) => !thought).map(({ text }) => text ?? "").join("").trim(),
+        model,
+        usage: {
+          inputTokens: payload.usageMetadata?.promptTokenCount ?? 0,
+          outputTokens: (payload.usageMetadata?.candidatesTokenCount ?? 0) + (payload.usageMetadata?.thoughtsTokenCount ?? 0),
+        },
+      };
+    } catch (error) {
+      const delay = retryDelay(error);
+      if (attempt > 0 || delay === null || signal?.aborted) throw error;
+      await pause(delay, signal);
+    }
   }
 }

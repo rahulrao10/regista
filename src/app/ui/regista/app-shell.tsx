@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Form, Link, NavLink, useFetcher, useLocation, useNavigate, useParams } from "@remix-run/react";
+import { Form, Link, NavLink, useFetcher, useNavigate, useParams } from "@remix-run/react";
 import cx from "classix";
 import {
   FiBell,
@@ -29,7 +29,6 @@ import { Preference, Theme, useTheme } from "@app/store/theme.store";
 import { MemberAvatar, RolePill, StatusBadge, TypeIcon } from "./primitives";
 import { CreateIssueModal } from "./create-issue-modal";
 import { ReggiePanel } from "./reggie-panel";
-import { useProjectDraft } from "./project-draft";
 
 export interface AppShellProps {
   session: SessionContext;
@@ -46,11 +45,8 @@ export function AppShell({
   fixtureUsers,
   children,
 }: AppShellProps) {
-  const { workspaceKey, projectKey, issueKey } = useParams();
-  const { pathname } = useLocation();
+  const { workspaceKey, projectKey } = useParams();
   const wsKey = workspaceKey || session.workspace.key;
-  const newProject = pathname.replace(/\/$/, "").endsWith("/new-project");
-  const projectDraft = useProjectDraft();
   const canCreateProject = session.workspaceRole === "ADMIN" || Object.values(session.projectRoles).includes("LEAD");
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
@@ -62,8 +58,6 @@ export function AppShell({
   const [profileOpen, setProfileOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [reggieOpen, setReggieOpen] = useState(false);
-  const handoffKey = projectDraft.completed?.key;
-  const isReggieOpen = newProject ? projectDraft.sidebarOpen && projectDraft.view !== "chat" : reggieOpen;
 
   const [searchQuery, setSearchQuery] = useState("");
   const searchFetcher = useFetcher<SearchResult>();
@@ -76,10 +70,6 @@ export function AppShell({
   const currentProject = projects.find(
     (p) => p.key.toUpperCase() === (projectKey ?? "").toUpperCase()
   );
-
-  useEffect(() => {
-    if (handoffKey && handoffKey === projectKey) setReggieOpen(true);
-  }, [handoffKey, projectKey]);
 
   // Keyboard shortcut Ctrl+K / Cmd+K for Command Search
   useEffect(() => {
@@ -349,17 +339,20 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
-            {(!newProject || projectDraft.view !== "chat") && <button
+            <button
               ref={reggieTriggerRef}
               type="button"
-              onClick={() => newProject ? projectDraft.setSidebarOpen(!isReggieOpen) : setReggieOpen(!isReggieOpen)}
+              onClick={() => setReggieOpen(!reggieOpen)}
               aria-label="Reggie"
-              aria-expanded={isReggieOpen}
-              className="inline-flex items-center gap-1.5 rounded border border-line px-2.5 py-1.5 text-table font-medium text-brand hover:bg-brand-tint"
+              aria-expanded={reggieOpen}
+              className={cx(
+                "inline-flex items-center gap-1.5 rounded border border-brand px-3 py-1.5 text-table font-semibold",
+                reggieOpen ? "bg-brand text-brand-on hover:bg-brand-hover" : "bg-brand-tint text-brand hover:bg-brand hover:text-brand-on"
+              )}
             >
               <FiMessageSquare size={15} aria-hidden="true" />
               <span className="hidden sm:inline">Reggie</span>
-            </button>}
+            </button>
 
             {/* Primary New Issue button */}
             {activeProjects.length > 0 ? (
@@ -569,15 +562,13 @@ export function AppShell({
         <div className="flex min-h-0 flex-1">
           <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
           <ReggiePanel
-            key={JSON.stringify([session.user.id, wsKey, projectKey, newProject])}
-            open={isReggieOpen}
-            onClose={() => newProject ? projectDraft.setSidebarOpen(false) : setReggieOpen(false)}
+            key={JSON.stringify([session.user.id, wsKey])}
+            open={reggieOpen}
+            onClose={() => setReggieOpen(false)}
             triggerRef={reggieTriggerRef}
             workspace={wsKey}
-            project={currentProject}
-            issue={issueKey}
-            newProject={newProject}
-            canCreateProject={canCreateProject}
+            userId={session.user.id}
+            live={session.mode === "http"}
           />
         </div>
       </div>

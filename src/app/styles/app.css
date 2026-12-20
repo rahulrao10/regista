@@ -141,6 +141,8 @@
 }
 
 .dark {
+  color-scheme: dark; /* Native date pickers, menus and scrollbars */
+
   /* Regista v1.0 Semantic Tokens — Dark */
   --regista-canvas: #111716;
   --regista-surface: #192220;
