@@ -8,7 +8,7 @@ import {
   ISSUE_TYPE_LABELS,
   STORY_POINT_SCALE,
 } from "@shared/contracts";
-import type { Issue, Project, ProjectMemberDetail } from "@shared/contracts";
+import type { Issue, IssueSummary, Project, ProjectMemberDetail } from "@shared/contracts";
 
 export function CreateIssueModal({
   open,
@@ -25,7 +25,7 @@ export function CreateIssueModal({
   projects: Project[];
   defaultProjectKey?: string;
   members?: ProjectMemberDetail[];
-  existingIssues?: Issue[];
+  existingIssues?: IssueSummary[];
 }) {
   const fetcher = useFetcher<{ ok?: boolean; issue?: Issue; error?: { message: string; fieldErrors?: Record<string, string> } }>();
   const activeProjects = projects.filter((p) => p.active && !p.archivedAt);

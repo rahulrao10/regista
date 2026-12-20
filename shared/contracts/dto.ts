@@ -217,6 +217,12 @@ export const ActivityEventSchema = z.object({
 });
 export type ActivityEvent = z.infer<typeof ActivityEventSchema>;
 
+/** Changes whenever a project's data does, so open pages know when to reload. */
+export type ProjectVersion = { contextVersion: number; lastEventId: string | null };
+
+/** Enough to pick a parent and check status rules. Full issues load where they are shown. */
+export type IssueSummary = Pick<Issue, "id" | "key" | "title" | "type" | "status" | "resolution" | "parentId" | "archivedAt">;
+
 export const IssueDetailSchema = z.object({
   issue: IssueSchema,
   parent: IssueSchema.nullable(),

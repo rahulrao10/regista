@@ -3,7 +3,7 @@ import type {
   IssueResolution,
   IssueStatus,
 } from "../contracts/enums";
-import type { Issue } from "../contracts/dto";
+import type { Issue, IssueSummary } from "../contracts/dto";
 import { canPerform } from "./permissions";
 
 const ALLOWED_STANDARD_TRANSITIONS: Record<IssueStatus, readonly IssueStatus[]> = {
@@ -18,7 +18,7 @@ export interface TransitionCheckInput {
   issue: Issue;
   toStatus: IssueStatus;
   role: EffectiveRole;
-  allProjectIssues: Issue[];
+  allProjectIssues: IssueSummary[];
   resolution?: IssueResolution | null;
   reason?: string;
 }
@@ -30,13 +30,17 @@ export interface TransitionCheckResult {
   nextResolution: IssueResolution | null;
 }
 
-export function getUnresolvedBlockers(
+export function toIssueSummary({ id, key, title, type, status, resolution, parentId, archivedAt }: Issue): IssueSummary {
+  return { id, key, title, type, status, resolution, parentId, archivedAt };
+}
+
+export function getUnresolvedBlockers<T extends IssueSummary>(
   issue: Issue,
-  allProjectIssues: Issue[]
-): Issue[] {
+  allProjectIssues: T[]
+): T[] {
   if (!issue.dependsOn.length) return [];
   const byId = new Map(allProjectIssues.map((item) => [item.id, item]));
-  const unresolved: Issue[] = [];
+  const unresolved: T[] = [];
   for (const depId of issue.dependsOn) {
     const dep = byId.get(depId);
     if (!dep || dep.archivedAt) {
@@ -53,18 +57,18 @@ export function getUnresolvedBlockers(
   return unresolved;
 }
 
-export function getOpenDescendants(
+export function getOpenDescendants<T extends IssueSummary>(
   issueId: string,
-  allProjectIssues: Issue[]
-): Issue[] {
-  const byParent = new Map<string, Issue[]>();
+  allProjectIssues: T[]
+): T[] {
+  const byParent = new Map<string, T[]>();
   for (const item of allProjectIssues) {
     if (item.archivedAt || !item.parentId) continue;
     const list = byParent.get(item.parentId) ?? [];
     list.push(item);
     byParent.set(item.parentId, list);
   }
-  const open: Issue[] = [];
+  const open: T[] = [];
   const stack = [...(byParent.get(issueId) ?? [])];
   const visited = new Set<string>();
   while (stack.length) {
@@ -224,7 +228,7 @@ export function validateStatusTransition(
 export function getAllowedNextStatuses(
   issue: Issue,
   role: EffectiveRole,
-  allProjectIssues: Issue[]
+  allProjectIssues: IssueSummary[]
 ): Array<{ status: IssueStatus; allowed: boolean; reason?: string }> {
   const allStatuses: IssueStatus[] = [
     "TODO",

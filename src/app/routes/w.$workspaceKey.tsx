@@ -17,6 +17,8 @@ export type WorkspaceLayoutLoaderData = {
   fixtureUsers: Array<User & { label: string }>;
 };
 
+export { ignoreFilterChanges as shouldRevalidate } from "@app/lib/should-revalidate";
+
 export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.workspaceKey, "workspaceKey is required");
   const { api, session } = await requireAuthenticatedApi(request);

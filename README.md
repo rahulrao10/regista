@@ -35,7 +35,7 @@ The whole app runs as one Express function. `npm run build` bundles the server t
 
 **Never use seeded accounts on a public site.** `npm run seed:mongo` creates demo accounts whose password is in this repository. The server creates indexes only when started locally, so run it once against a new database.
 
-On Vercel, open project pages refresh every 30 seconds and Reggie's replies are polled. The local server uses live events.
+On Vercel, open project pages check for changes every 30 seconds and Reggie's replies are polled. The local server uses live events.
 
 ## Plan with Reggie
 
