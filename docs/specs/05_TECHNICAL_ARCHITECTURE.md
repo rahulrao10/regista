@@ -93,7 +93,14 @@ All paths below prefixed /api/v1. JSON camelCase, enums machine readable, timest
 | DELETE /workspaces/:w/projects/:p | Permanently delete a project and its data (204); Lead/Admin |
 | GET/POST /workspaces/:w/projects/:p/members; PATCH/DELETE .../members/:user | Roster |
 | GET/PUT /workspaces/:w/capacity/:user | Authorized planning-window capacity |
-| GET /workspaces/:w/my-work; GET /workspaces/:w/search?q= | Authorized aggregate search |
+| GET /workspaces/:w/my-work | Own open issues, allowed next statuses, and open issues waiting on them |
+| GET /workspaces/:w/my-work/changes | Up to five recent changes to own issues; separate so a failure can't block My Work |
+| GET /workspaces/:w/people?q=&project=&skill=&page= | People the viewer may see, with filter options built from the same set |
+| GET /workspaces/:w/people/:user; .../preview; .../work; .../activity | Profile parts limited to projects the viewer can open; 404 for unknown and hidden people alike |
+| GET/PATCH /workspaces/:w/me/profile | Own profile; PATCH needs expectedVersion and rejects unknown fields |
+| PUT/DELETE /workspaces/:w/me/photo | Replace or remove own photo: base64 JPEG, up to about 200 KB, kept in `profilePhotos` |
+| GET /photos/:photo | Photo, for signed-in people who share a workspace with its owner; a new ID for every upload |
+| GET /workspaces/:w/search?q= | Authorized aggregate search |
 | GET/POST /workspaces/:w/projects/:p/issues | Filtered list / create |
 | GET/PATCH /workspaces/:w/projects/:p/issues/:issue | Detail / versioned edit |
 | POST .../issues/:issue/move | Status + rank, expected version/neighbors |

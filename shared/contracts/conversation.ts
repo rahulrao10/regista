@@ -22,6 +22,7 @@ export const TeamCandidateSchema = z.object({
   name: z.string(),
   initials: z.string(),
   avatarColor: z.string(),
+  avatarUrl: z.string().optional(),
   skills: z.array(z.string()),
   usablePoints: z.number().int().nullable(),
   committedPoints: z.number().int().nonnegative(),

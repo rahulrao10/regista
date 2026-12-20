@@ -51,7 +51,7 @@ Stack observed: React 18 + TypeScript 4.9, Remix 1.x, Tailwind CSS 3.x, existing
 src/app/root.tsx                     ThemeProvider, links, document, Toast, error boundaries
   routes/w.$workspaceKey.tsx         auth/workspace loader; AppShell; Outlet
     ui/regista/app-shell.tsx          global rail + header + overlays + main + ReggiePanel
-    workspace child routes            My Work, Projects, New project, Chat, Settings
+    workspace child routes            My Work, Projects, People, Profile, Preferences, New project, Chat, Settings
     p.$projectKey.tsx                 project auth/data context + masthead/nav + SSE
       project child routes             Overview, List, Board, Issue Detail, Requirements,
                                       People, Planner / fixture run, Project settings
@@ -202,29 +202,29 @@ Desktop target (≥1024px, existing lg breakpoint):
 ```text
 ┌──────────────────┬───────────────────────────────────────────────────────────┐
 │ Regista mark     │ Project switcher | Search (Ctrl/Cmd+K) | Reggie | New    │
-│ Workspace name   │ issue | theme | notifications | profile                  │
+│ Workspace name   │ issue | notifications | account menu                     │
 ├──────────────────┼───────────────────────────────────────────────────────────┤
 │ Workspace nav    │ [Project masthead + tabs only in project routes]         │
 │ My Work          ├──────────────────────────────────────────────┬────────────┤
 │ Projects         │                                              │ Reggie     │
+│ People           │                                              │            │
 │ New project*     │ Page-specific content                        │ side panel │
-│ Settings*        │                                              │ (optional) │
-│ Active projects  │                                              │            │
+│ Active projects  │                                              │ (optional) │
 │ (scrollable)     │                                              │            │
 │                  │ [Contextual footer if appropriate]            │ Composer   │
 ├──────────────────┘                                              │            │
-│ Demo controls*   │                                              │            │
-│ Account          │                                              │            │
+│ Settings/Invite* │                                              │            │
+│ Shortcuts        │                                              │            │
 └──────────────────┴──────────────────────────────────────────────┴────────────┘
 * existing capability/mode checks
 ```
 
 - Outer authenticated layout remains in `routes/w.$workspaceKey.tsx` with one AppShell instance and one outlet. Do not add a navbar/sidebar in individual routes. Keep main as the primary accessible landmark and give it a stable skip-to-content target. Keep OS/browser back/forward working.
-- **Rail:** 224px expanded/64px collapsed (baseline); dark ink in both themes; 32px original mark, workspace text; active royal-blue band; labels/icons, existing role gating, active projects list, account utilities. Distinguish selected state independently of color (weight + marker/aria-current). On mobile use one rendered active accessible drawer, focus trap/return, close on navigate/Escape. Avoid duplicate tab stops from hidden desktop rail. Scroll long project list independently; keep bottom account and fixture reset reachable.
-- **Global top navbar/header:** 56–64px height, semantic surface, bottom divider; project switcher, command search, Reggie (violet), new issue where valid, theme, notifications, profile. Use same order/placement every authenticated screen. Icon buttons min 36px desktop and 44px hit area on touch; compact/reflow below lg, not clipping. Maintain accessible names. Use popover/menu focus and Escape handling, consistent overlay stacking; notifications/profile close when the other opens. Preserve current command search keyboard shortcut and search semantics.
+- **Rail:** 224px expanded/64px collapsed (baseline); dark ink in both themes; 32px original mark, workspace text; active royal-blue band; labels/icons, existing role gating, active projects list. Footer: Workspace settings and Invite teammates (admins), Keyboard shortcuts. Collapsed items keep accessible names and show tooltips. Distinguish selected state independently of color (weight + marker/aria-current). On mobile use one rendered active accessible drawer, focus trap/return, close on navigate/Escape. Avoid duplicate tab stops from hidden desktop rail. Scroll long project list independently; keep the footer reachable.
+- **Global top navbar/header:** 56–64px height, semantic surface, bottom divider; project switcher (hidden on workspace settings), command search, Reggie (violet), new issue where valid, notifications, account menu (identity, role, View profile, Personal settings, Light/Dark/System, labelled demo-only role switch and reset, Sign out). Use same order/placement every authenticated screen. Icon buttons min 36px desktop and 44px hit area on touch; compact/reflow below lg, not clipping. Maintain accessible names. Use popover/menu focus and Escape handling, consistent overlay stacking; notifications/profile close when the other opens. Preserve current command search keyboard shortcut and search semantics.
 - **Project masthead:** in `p.$projectKey.tsx` once; project key, name, role, objective if provided, archive/read-only banner, authorized create CTA. No second large project-name heading inside each project child. Keep objective readable, wrap long names. Project tabs in existing order; normal tabs blue active, Planner violet active, same dimensions/marker; horizontally scroll with visible affordance on small viewports. Keep current project tabs for nested issue/run deep links; where no matching tab, show localized breadcrumb/back link without lying about active route.
 - **Page header (within content):** existing page title, short functional subtitle only when needed, primary/context CTA aligned right or wrapping below, breadcrumb only meaningful. Project masthead supplies project identity; child title is section/utility label if needed. Existing `AppShell` and project layout coordinate New issue; avoid both actions duplicating prominence. If moving a trigger, retain modal integration, project defaults and permission checks.
-- **Footer:** shared *pattern* with existing meaningful content (pagination/results, dirty/save state or contextual actions). Put page-specific info inside scroll region, not a global fixed footer. Reuse a small `PageFooter` presentational component only where needed; no empty wrapper or decorative text. Rail bottom account/fixture region is persistent as before. Auth footer may contain only real navigation/identity actions; no fake links.
+- **Footer:** shared *pattern* with existing meaningful content (pagination/results, dirty/save state or contextual actions). Put page-specific info inside scroll region, not a global fixed footer. Reuse a small `PageFooter` presentational component only where needed; no empty wrapper or decorative text. The rail footer is persistent. Auth footer may contain only real navigation/identity actions; no fake links.
 - **Scrolling/layout:** outer shell fills available height; header and rail remain stable, main is min-w-0/min-h-0, one main vertical scroller where natural. Board/List own scoped horizontal overflow (not document body), use sticky column header if feasible. Chat uses nested flexible height with one conversation scroller and reachable composer. Reggie desktop panel 384px baseline, below 1280px use the existing dialog breakpoint; it cannot collapse main into unusable width. On mobile use existing Radix modal and close on link/navigation. Preserve global overlays' portal and z-index ordering, focus return, scroll lock. Avoid sticky elements obscuring content or buttons.
 - **Max content width:** normal forms max 960px; projects/overview 1440px; detail wide two-column where appropriate; List/Board full width; full conversation reading column about 720–784px (preserve `max-w-[49rem]`/existing reading layout), panel stacked compact.
 - **Shell exceptions:** sign-in, root/public errors and 404 use branded standalone wrapper, not workspace navigation. Redirect/resource actions don't render a screen. Board/List and chat omit global conventional footer to preserve usable height. Drawer/dialog is overlay, not alternate screen. Fixture and live share shell but fixture affordances are clearly labeled.
@@ -263,6 +263,12 @@ All paths below are relative to `src/app/routes/`. `W = /w/:workspaceKey`; `P = 
 | `w.$workspaceKey.tsx` | `W` | Shared nested layout | Require auth, projects including archived, notifications, fixture users; Outlet session/projects |
 | `w.$workspaceKey/projects.tsx` | `W/projects` | UI-02 Projects | listProjects, createProject |
 | `w.$workspaceKey/my-work.tsx` | `W/my-work` | UI-03 My Work | getMyWork(q), moveIssue |
+| `w.$workspaceKey/my-work-changes.ts` | `W/my-work-changes` | UI-03 resource route | getMyRecentChanges; failures stay inside the panel |
+| `w.$workspaceKey/people/index.tsx` | `W/people` | UI-16 People | listPeople(q, project, skill, page) |
+| `w.$workspaceKey/people/$userId.tsx` | `W/people/:userId` | UI-17 Profile | getPerson; listPersonWork / listPersonActivity for the open tab |
+| `w.$workspaceKey/people/$userId.preview.ts` | `W/people/:userId/preview` | UI-17 resource route | getPersonPreview; failures fall back to the plain name |
+| `w.$workspaceKey/preferences.tsx` | `W/preferences` | UI-18 Personal settings | getMyProfile, updateMyProfile, updateMyPhoto |
+| `photos/$photoId.ts` | `/photos/:photoId` | Photo resource route | getPhoto; 404 falls back to initials |
 | `w.$workspaceKey/new-project.tsx` | `W/new-project` | UI-14a New project | Admin/Lead gate; conversation summaries, manual mode |
 | `w.$workspaceKey/chat.$conversationId.tsx` | `W/chat/:conversationId` | UI-14b saved unlinked conversation | get private conversation; linked project redirect |
 | `w.$workspaceKey/settings.tsx` | `W/settings` | UI-12 Workspace settings | getWorkspaceSettings; rename/invite/updateMember |
@@ -305,9 +311,9 @@ For every screen, preserve real loader/action flow and role/archived constraints
 
 ### UI-03 — My Work
 **Route:** `w.$workspaceKey/my-work.tsx`.  
-**Baseline:** `getMyWork(q)` via URL state; counters and groups In progress & In review, Ready to start, Blocked; `MyWorkRow` inline permitted status via fetcher, error; links to detail.
+**Baseline:** `getMyWork(q)` and `?group=` via URL state; clickable counters; Needs attention, then In progress & review, Ready to start, Blocked; People waiting on me; Recent changes; `MyWorkRow` inline permitted status via fetcher, error; links to detail.
 **Target:** clear page title, truthful assigned-work counters, search/filter controls in shared style; grouped compact rows/tables with issue type, key/title/project, priority, points, status, due date, blocker and owner context as present. Rows wrap on mobile, never hide status/blocker. Use same StatusBadge/PriorityBadge/PointsChip as List/Board. Existing CounterCard/WorkSection/MyWorkRow remain route-local unless repeated reuse warrants extraction.
-**Keep:** q, moveIssue payload projectKey/issueId/expectedVersion/toStatus; blocked-section restrictions; counts from canonical data. No new personal productivity score.
+**Keep:** q, moveIssue payload projectKey/issueId/expectedVersion/toStatus; next statuses offered from the issue and role; counts from canonical data. No new personal productivity score.
 **Acceptance:** status changes propagate through canonical views, blocked actions unavailable, version error visible; empty “All caught up” and filter no-match understandable; AT-03/04/10/11.
 
 ### UI-04 — Project Overview

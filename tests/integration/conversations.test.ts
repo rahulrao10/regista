@@ -154,7 +154,7 @@ describe.skipIf(!process.env.MONGODB_URI?.trim())("Reggie conversations", () => 
       title: "Later", description: "", type: "TASK", priority: "LOW", storyPoints: null, assigneeId: null, parentId: null, dependsOn: [],
       acceptanceCriteria: [], labels: [], requiredSkills: [], startDate: null, dueDate: null,
     })).key).toBe("TRAIL-6");
-  }, 20000);
+  });
 
   it("keeps conversations private to their owner and closed to viewers", async () => {
     const detail = await start("maya", "Private idea", [say("Tell me more.")]);
@@ -302,7 +302,7 @@ describe.skipIf(!process.env.MONGODB_URI?.trim())("Reggie conversations", () => 
     const named = await settled("dev", detail.id);
     expect(named.plan?.items.find(({ tempId }) => tempId === "t2")).toMatchObject({ assigneeId: "u_ana", overrideReason: "Chosen by you in chat" });
     expect(cards(revised).filter(({ card, state }) => card.kind === "plan" && state === "ACTIVE")).toHaveLength(1);
-  }, 20000);
+  });
 
   it("deletes a project with its issues and conversations", async () => {
     const db = await getDb();

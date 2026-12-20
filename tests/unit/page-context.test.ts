@@ -14,6 +14,9 @@ it("names each page", () => {
   expect(pageInfo("/w/studio/my-work")).toMatchObject({ section: "my-work", label: "My Work" });
   expect(pageInfo("/w/studio/p/reg/board")).toMatchObject({ section: "board", label: "REG Board", projectKey: "REG" });
   expect(pageInfo("/w/studio/p/REG/issues/REG-4")).toMatchObject({ section: "issue", issueKey: "REG-4" });
+  expect(pageInfo("/w/studio/people")).toMatchObject({ section: "directory", label: "People" });
+  expect(pageInfo("/w/studio/people/u_ana")).toMatchObject({ section: "person", personId: "u_ana" });
+  expect(pageInfo("/w/studio/p/REG/people").section).toBe("people");
   expect(pageInfo("/w/studio/p/REG/issues/new").section).toBe("overview");
 });
 
@@ -28,6 +31,16 @@ it("loads what each page shows, without emails", async () => {
     expect(shows.issues.length).toBeGreaterThan(0);
     expect(data).not.toContain("@studio.example");
   }
+});
+
+it("shares people pages without emails or IDs, and never the settings form", async () => {
+  const directory = await load("/w/studio/people?skill=playwright");
+  expect(directory.shows.people.map(({ name }: { name: string }) => name)).toEqual(["Noor Al-Mansoor"]);
+  const profile = await load("/w/studio/people/u_ana");
+  expect(profile.shows).toMatchObject({ name: "Ana Silva", is_the_user: false });
+  for (const { data } of [directory, profile]) expect(data).not.toMatch(/@studio\.example|u_[a-z]+/);
+  expect(Object.keys((await load("/w/studio/preferences")).shows)).toEqual(["note"]);
+  expect((await load("/w/studio/people/u_nobody")).shows).toEqual({ note: expect.stringContaining("no access") });
 });
 
 it("follows the filters on the page", async () => {

@@ -6,10 +6,20 @@ import {
   SaveDocumentInputSchema,
   UpdateIssueInputSchema,
   UpdateProjectInputSchema,
+  MEMBER_ACTIVITY_LIMIT,
+  photoPath,
   UpsertCapacityInputSchema,
   WorkspaceApiError,
 } from "@shared/contracts";
 import type {
+  MemberIssue,
+  MemberPreview,
+  MemberProfile,
+  OwnProfile,
+  PeopleDirectory,
+  PeopleFilters,
+  Photo,
+  UpdateProfileInput,
   ActivityEvent,
   CapacityWindow,
   Comment,
@@ -52,12 +62,27 @@ import type {
   WorkspaceSettingsDetail,
 } from "@shared/contracts";
 import {
+  buildDirectory,
+  buildMyWork,
+  buildPreview,
+  buildProfile,
+  currentAssignments,
+  findPerson,
+  initialsOf,
+  ownProfile,
+  parsePhoto,
+  parseProfileUpdate,
+  photoMissing,
+  profileConflict,
+  visiblePeople,
+  type PeopleScope,
   canPerform,
   computeOverviewMetrics,
   computeWorkloadRows,
   getExecutableLeaves,
   getUnresolvedBlockers,
   isOpenStatus,
+  recentChanges,
   resolveEffectiveRole,
   validateDependencies,
   validateDraftDag,
@@ -660,76 +685,112 @@ export class FixtureWorkspaceApi implements WorkspaceApi {
     filters?: IssueFilterParams
   ): Promise<MyWorkResponse> {
     const { user } = this.requireWorkspace(workspaceKey);
-    const activeProjects = await this.listProjects(workspaceKey, {
-      includeArchived: false,
-    });
-    const allowedProjectIds = new Set(activeProjects.map((p) => p.id));
+    const { issues, roles } = await this.openIssues(workspaceKey);
+    return clone(buildMyWork({
+      userId: user.id,
+      issues,
+      roleFor: (projectKey) => roles[projectKey] ?? null,
+      people: new Map(this.db.users.map((person) => [person.id, person])),
+      q: filters?.q,
+      nowIso: this.nowIso,
+      timezone: this.db.profiles[user.id]?.timezone ?? null,
+    }));
+  }
 
-    const myOpenIssues: Issue[] = [];
-    for (const proj of activeProjects) {
-      if (!allowedProjectIds.has(proj.id)) continue;
-      const projIssues = this.db.issues.filter(
-        (i) => i.projectId === proj.id && !i.archivedAt
-      );
-      for (const issue of projIssues) {
-        if (issue.assigneeId !== user.id) continue;
-        if (issue.type === "EPIC") continue;
-        if (!isOpenStatus(issue.status)) continue;
-        const decorated = this.decorateIssue(issue, projIssues);
-        if (filters?.q) {
-          const q = filters.q.toLowerCase();
-          if (
-            !decorated.title.toLowerCase().includes(q) &&
-            !decorated.key.toLowerCase().includes(q)
-          ) {
-            continue;
-          }
-        }
-        if (filters?.priorities?.length && !filters.priorities.includes(decorated.priority)) {
-          continue;
-        }
-        myOpenIssues.push(decorated);
-      }
-    }
+  async getMyRecentChanges(workspaceKey: string): Promise<ActivityEvent[]> {
+    const { user } = this.requireWorkspace(workspaceKey);
+    const { issues } = await this.openIssues(workspaceKey);
+    const mine = new Set(issues.filter(({ assigneeId }) => assigneeId === user.id).map(({ id }) => id));
+    return clone(recentChanges(this.db.activity.filter(({ issueId }) => issueId !== null && mine.has(issueId))));
+  }
 
-    // Sort by deadline ascending (nulls last), then priority descending
-    const sortByDeadlineThenPriority = (a: Issue, b: Issue) => {
-      if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) {
-        return a.dueDate.localeCompare(b.dueDate);
-      }
-      if (a.dueDate && !b.dueDate) return -1;
-      if (!a.dueDate && b.dueDate) return 1;
-      const prioDiff = ISSUE_PRIORITY_RANK[b.priority] - ISSUE_PRIORITY_RANK[a.priority];
-      return prioDiff !== 0 ? prioDiff : a.key.localeCompare(b.key);
-    };
-
-    const blocked = myOpenIssues
-      .filter((i) => i.isBlocked)
-      .sort(sortByDeadlineThenPriority);
-    const inProgress = myOpenIssues
-      .filter((i) => !i.isBlocked && (i.status === "IN_PROGRESS" || i.status === "IN_REVIEW"))
-      .sort(sortByDeadlineThenPriority);
-    const readyToStart = myOpenIssues
-      .filter((i) => !i.isBlocked && i.status === "TODO")
-      .sort(sortByDeadlineThenPriority);
-
-    const today = this.nowIso.slice(0, 10);
-    const dueSoon = myOpenIssues.filter(
-      (i) => i.dueDate !== null && i.dueDate <= "2027-01-19" && i.dueDate >= today
-    ).length;
-
+  /** Unarchived issues in the active projects this person can open. */
+  private async openIssues(workspaceKey: string) {
+    const [session, projects] = await Promise.all([this.getSession(), this.listProjects(workspaceKey, { includeArchived: false })]);
+    const ids = new Set(projects.map(({ id }) => id));
     return {
-      readyToStart,
-      inProgress,
-      blocked,
-      counts: {
-        totalOpen: myOpenIssues.length,
-        readyToStart: readyToStart.length,
-        inProgress: inProgress.length,
-        blocked: blocked.length,
-        dueSoon,
-      },
+      roles: session?.effectiveRoleForProject ?? {},
+      issues: this.db.issues.filter(({ projectId, archivedAt }) => ids.has(projectId) && !archivedAt),
     };
+  }
+
+  async listPeople(workspaceKey: string, filters: PeopleFilters = {}): Promise<PeopleDirectory> {
+    const { scope, people } = await this.loadPeople(workspaceKey);
+    return clone(buildDirectory(scope, people, filters));
+  }
+
+  async getPerson(workspaceKey: string, userId: string): Promise<MemberProfile> {
+    const { scope, person, issues } = await this.assignedIssues(workspaceKey, userId);
+    return clone(buildProfile(person, issues, scope.viewer.id));
+  }
+
+  async getPersonPreview(workspaceKey: string, userId: string): Promise<MemberPreview> {
+    return clone(buildPreview(findPerson((await this.loadPeople(workspaceKey)).people, userId)));
+  }
+
+  async listPersonWork(workspaceKey: string, userId: string): Promise<MemberIssue[]> {
+    return clone(currentAssignments((await this.assignedIssues(workspaceKey, userId)).issues));
+  }
+
+  async listPersonActivity(workspaceKey: string, userId: string): Promise<ActivityEvent[]> {
+    const { scope, people } = await this.loadPeople(workspaceKey);
+    const person = findPerson(people, userId);
+    const open = new Set(scope.projects.map(({ id }) => id));
+    return clone(this.db.activity
+      .filter(({ actorId, projectId, issueId }) => actorId === person.user.id && open.has(projectId) && issueId !== null)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, MEMBER_ACTIVITY_LIMIT));
+  }
+
+  async getMyProfile(workspaceKey: string): Promise<OwnProfile> {
+    const { user } = this.requireWorkspace(workspaceKey);
+    return clone(ownProfile({ ...user, ...this.db.profiles[user.id] }));
+  }
+
+  async updateMyProfile(workspaceKey: string, input: UpdateProfileInput): Promise<OwnProfile> {
+    const { user } = this.requireWorkspace(workspaceKey);
+    const { expectedVersion, name, ...fields } = parseProfileUpdate(input);
+    if ((this.db.profiles[user.id]?.profileVersion ?? 0) !== expectedVersion) throw profileConflict();
+    if (name !== user.name) Object.assign(user, { name, initials: initialsOf(name) });
+    this.db.profiles[user.id] = { ...fields, profileVersion: expectedVersion + 1 };
+    return this.getMyProfile(workspaceKey);
+  }
+
+  async updateMyPhoto(workspaceKey: string, image: string | null): Promise<void> {
+    const { user } = this.requireWorkspace(workspaceKey);
+    const photo = image === null ? null : parsePhoto(image);
+    for (const [id, { userId }] of Object.entries(this.db.photos)) if (userId === user.id) delete this.db.photos[id];
+    delete user.avatarUrl;
+    if (!photo) return;
+    const id = `${user.id}_${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    this.db.photos[id] = { userId: user.id, image: photo };
+    user.avatarUrl = photoPath(id);
+  }
+
+  async getPhoto(photoId: string): Promise<Photo> {
+    const session = await this.getSession();
+    const photo = this.db.photos[photoId];
+    const active = (userId: string) => this.db.workspaceMembers.some((member) => member.userId === userId && member.active);
+    if (!session || !photo || !active(session.user.id) || !active(photo.userId)) throw photoMissing();
+    return { image: photo.image };
+  }
+
+  private async loadPeople(workspaceKey: string) {
+    const { user, workspaceRole } = this.requireWorkspace(workspaceKey);
+    const scope: PeopleScope = {
+      viewer: { id: user.id, role: workspaceRole },
+      projects: await this.listProjects(workspaceKey, { includeArchived: false }),
+      memberships: this.db.projectMembers,
+      members: this.db.workspaceMembers,
+    };
+    return { scope, people: visiblePeople(scope, this.db.users.map((item) => ({ ...item, ...this.db.profiles[item.id] }))) };
+  }
+
+  private async assignedIssues(workspaceKey: string, userId: string) {
+    const { scope, people } = await this.loadPeople(workspaceKey);
+    const person = findPerson(people, userId);
+    const open = new Set(scope.projects.map(({ id }) => id));
+    return { scope, person, issues: this.db.issues.filter((item) => item.assigneeId === userId && open.has(item.projectId) && !item.archivedAt) };
   }
 
   async searchWorkspace(workspaceKey: string, q: string): Promise<SearchResult> {
@@ -2279,6 +2340,7 @@ export class FixtureWorkspaceApi implements WorkspaceApi {
         userName: m.user.name,
         initials: m.user.initials,
         avatarColor: m.user.avatarColor,
+        ...(m.user.avatarUrl ? { avatarUrl: m.user.avatarUrl } : {}),
         skills: m.pm.skillTags,
         usableCapacity: usable,
         baselineCommittedPoints: baselinePts,

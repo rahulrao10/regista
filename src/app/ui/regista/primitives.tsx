@@ -294,23 +294,27 @@ export function MemberAvatar({
   initials,
   name,
   color,
+  src,
   size = "sm",
 }: {
   initials: string;
   name: string;
   color: string;
-  size?: "xs" | "sm" | "md";
+  src?: string;
+  size?: "xs" | "sm" | "md" | "lg";
 }) {
   const dims =
     size === "xs"
       ? "h-5 w-5 text-[10px]"
-      : size === "md"
-        ? "h-8 w-8 text-meta"
-        : "h-6 w-6 text-[11px]";
+      : size === "lg"
+        ? "h-16 w-16 text-section"
+        : size === "md"
+          ? "h-8 w-8 text-meta"
+          : "h-6 w-6 text-[11px]";
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-semibold",
         dims
       )}
       style={{
@@ -321,6 +325,8 @@ export function MemberAvatar({
       aria-label={name}
     >
       {initials}
+      {/* With an empty alt, a photo that fails to load shows nothing and the initials stay visible. */}
+      {src ? <img src={src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : null}
     </span>
   );
 }

@@ -706,6 +706,7 @@ export default function PlannerRunDetailRoute() {
                       initials={row.initials}
                       name={row.userName}
                       color={row.avatarColor}
+                      src={row.avatarUrl}
                       size="sm"
                     />
                     <div>

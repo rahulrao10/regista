@@ -18,6 +18,7 @@ import {
   getApiForRequest,
   getSetCookieFromApi,
 } from "@app/lib/regista-session.server";
+import { workspaceHome } from "@app/lib/workspace-home";
 import { isWorkspaceApiError } from "@shared/contracts";
 
 export const meta: V2_MetaFunction = () => [{ title: "Regista · Sign in" }];
@@ -41,7 +42,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function sanitizeRedirect(
   raw: string | null,
-  fallback = "/w/studio/projects"
+  fallback = workspaceHome()
 ): string {
   if (
     !raw ||
@@ -61,7 +62,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const session = await api.getSession();
   if (session) {
     const url = new URL(request.url);
-    const fallback = `/w/${session.workspace.key}/projects`;
+    const fallback = workspaceHome(session.workspace.key);
     return redirect(sanitizeRedirect(url.searchParams.get("redirectTo"), fallback));
   }
   return json({});
@@ -115,7 +116,7 @@ export const action: ActionFunction = async ({ request }) => {
       );
     }
     const workspaceKey = payload?.data?.workspace?.key;
-    const fallback = workspaceKey ? `/w/${workspaceKey}/projects` : "/w/studio/projects";
+    const fallback = workspaceHome(workspaceKey);
     const setCookie = res.headers.get("set-cookie");
     return redirect(sanitizeRedirect(redirectParam, fallback), {
       ...(setCookie ? { headers: { "Set-Cookie": setCookie } } : {}),
@@ -144,7 +145,7 @@ export const action: ActionFunction = async ({ request }) => {
   const { api, mode } = await getApiForRequest(request);
   try {
     const session = await api.signIn({ email, password });
-    const fallback = `/w/${session.workspace.key}/projects`;
+    const fallback = workspaceHome(session.workspace.key);
     const target = sanitizeRedirect(redirectParam, fallback);
 
     if (mode === "http") {

@@ -5,6 +5,9 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db.collection("users").createIndex({ email: 1 }, { unique: true }),
     db.collection("users").createIndex({ id: 1 }, { unique: true }),
 
+    db.collection("profilePhotos").createIndex({ id: 1 }, { unique: true }),
+    db.collection("profilePhotos").createIndex({ userId: 1 }),
+
     db.collection("sessions").createIndex({ tokenHash: 1 }, { unique: true }),
     db.collection("sessions").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection("sessions").createIndex({ userId: 1 }),

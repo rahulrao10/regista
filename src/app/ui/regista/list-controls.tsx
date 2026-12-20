@@ -117,6 +117,7 @@ export function AssigneeCellControl({
         initials={owner.initials}
         name={owner.name}
         color={owner.avatarColor}
+        src={owner.avatarUrl}
         size="xs"
       />
       <span className="truncate">{owner.name}</span>
@@ -182,6 +183,7 @@ export function AssigneeCellControl({
                     initials={m.user.initials}
                     name={m.user.name}
                     color={m.user.avatarColor}
+                    src={m.user.avatarUrl}
                     size="xs"
                   />
                   <span className="truncate">

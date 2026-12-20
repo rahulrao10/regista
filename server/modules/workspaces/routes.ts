@@ -8,6 +8,7 @@ import type {
   WorkspaceRole,
 } from "@shared/contracts";
 import { getDb, withTransaction } from "../../db/client";
+import { publicUser } from "../../lib/public-user";
 import { generateToken, makeId, sha256 } from "../../lib/crypto";
 import { sendInviteEmail } from "../../lib/mailer";
 import { sseBus } from "../../lib/outbox";
@@ -56,17 +57,7 @@ workspaceRouter.get(
       .find({ id: { $in: userIds } })
       .toArray();
     const userById = new Map(
-      users.map((u) => [
-        u.id,
-        {
-          id: u.id,
-          email: u.email,
-          name: u.name,
-          initials: u.initials,
-          avatarColor: u.avatarColor,
-          active: u.active,
-        },
-      ])
+      users.map((u) => [u.id, publicUser(u)])
     );
 
     res.status(200).json({

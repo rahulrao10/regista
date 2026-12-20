@@ -1,6 +1,7 @@
 import type { ActionFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { resetGlobalFixtureDb } from "@adapters/index";
+import { workspaceHome } from "@app/lib/workspace-home";
 
 export const action: ActionFunction = async ({ request }) => {
   resetGlobalFixtureDb();
@@ -15,5 +16,5 @@ export const action: ActionFunction = async ({ request }) => {
       // ignore
     }
   }
-  return redirect("/w/studio/projects");
+  return redirect(workspaceHome());
 };

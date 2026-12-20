@@ -43,6 +43,17 @@ import type {
   StartConversationInput,
 } from "./conversation";
 
+import type {
+  MemberIssue,
+  MemberPreview,
+  MemberProfile,
+  OwnProfile,
+  PeopleDirectory,
+  PeopleFilters,
+  Photo,
+  UpdateProfileInput,
+} from "./people";
+
 export interface SignInInput {
   email?: string;
   password?: string;
@@ -125,6 +136,20 @@ export interface WorkspaceApi {
     workspaceKey: string,
     filters?: IssueFilterParams
   ): Promise<MyWorkResponse>;
+  /** Latest committed changes to issues assigned to the signed-in person. */
+  getMyRecentChanges(workspaceKey: string): Promise<ActivityEvent[]>;
+  // People. Everything returned is limited to what the signed-in person may see.
+  listPeople(workspaceKey: string, filters?: PeopleFilters): Promise<PeopleDirectory>;
+  getPerson(workspaceKey: string, userId: string): Promise<MemberProfile>;
+  getPersonPreview(workspaceKey: string, userId: string): Promise<MemberPreview>;
+  listPersonWork(workspaceKey: string, userId: string): Promise<MemberIssue[]>;
+  listPersonActivity(workspaceKey: string, userId: string): Promise<ActivityEvent[]>;
+  getMyProfile(workspaceKey: string): Promise<OwnProfile>;
+  updateMyProfile(workspaceKey: string, input: UpdateProfileInput): Promise<OwnProfile>;
+  /** Replaces the signed-in person's photo with a base64 JPEG, or removes it. */
+  updateMyPhoto(workspaceKey: string, image: string | null): Promise<void>;
+  /** Only for people who share a workspace with its owner. */
+  getPhoto(photoId: string): Promise<Photo>;
   searchWorkspace(workspaceKey: string, q: string): Promise<SearchResult>;
 
   // Notifications

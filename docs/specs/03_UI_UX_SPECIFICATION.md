@@ -15,7 +15,7 @@ Implement the project management functionality shown in the reference screenshot
 
 ## 2. Shell and navigation
 
-Desktop: left persistent workspace rail (224px expanded / 64px collapsed) on a dark background; main canvas fills available width. At top of main canvas place command/search field, project switcher, primary "New issue" button, notifications and profile. Below, a distinct project masthead with name, key, small scope/owner line, and project actions. Show overview, work list, board, requirements, people, and **Planner** as first-class views. Keep My Work, Projects and Settings in workspace rail. No active placeholders for deferred screens.
+Desktop: left persistent workspace rail (224px expanded / 64px collapsed) on a dark background; main canvas fills available width. At top of main canvas place command/search field, project switcher, primary "New issue" button, notifications and profile. Below, a distinct project masthead with name, key, small scope/owner line, and project actions. Show overview, work list, board, requirements, people, and **Planner** as first-class views. Keep My Work, Projects, People, New project and project shortcuts in the workspace rail, with Workspace settings, Invite teammates (admins) and Keyboard shortcuts in its footer. View profile, Personal settings, Appearance and Sign out live in the account menu. No active placeholders for deferred screens.
 - Main content max width 1440px on Overview; Board/List use entire width plus horizontal scroll. Content padding 24–32px large desktop, 16px tablet, 12px mobile.
 - Selected tab uses a tinted rounded pill with text and icon, not reference-style branding. Default project landing Overview; persist last route only if authorized.
 - Search opens command palette scoped to tenant; results grouped by project/work item. Escape closes; selected result navigates.
@@ -40,6 +40,9 @@ Desktop: left persistent workspace rail (224px expanded / 64px collapsed) on a d
 | UI-11 | /w/:workspaceKey/p/:projectKey/planner/:runId | FR-040–049 | G1 simulated, G3 live |
 | UI-12 | /w/:workspaceKey/settings | FR-002 | G1 |
 | UI-13 | /w/:workspaceKey/p/:projectKey/settings | FR-003–004 | G1 |
+| UI-16 | /w/:workspaceKey/people | FR-007 | G1/G2 |
+| UI-17 | /w/:workspaceKey/people/:userId | FR-007 | G1/G2 |
+| UI-18 | /w/:workspaceKey/preferences | FR-008 | G1/G2 |
 | UI-14 | /w/:workspaceKey/new-project; /w/:workspaceKey/chat/:conversationId | FR-003, FR-040–048 | Live mode |
 | UI-14 | /w/:workspaceKey/p/:projectKey/timeline | FR-037 | P1 |
 | UI-15 | /w/:workspaceKey/p/:projectKey/intake | FR-038 | P1 |
@@ -94,7 +97,7 @@ States: neutral, active, hover, focus-visible, pressed, disabled, invalid, loadi
 ## 4. Screen functional layouts and interaction rules
 
 ### UI-01/02/03 — entry and My Work
-Sign-in card with form, error, retry and account recovery path when supported; fixture-only user selector explicitly labeled. Projects page has searchable cards/table (name/key/objective, member count, active/archived), create project modal, empty onboarding state. My Work has summary counts and two groups: Ready to start / Blocked (plus in-progress work, filterable). Compact rows show project, key, title, priority, points, due, status, blocker. Clicking opens issue detail; status inline change respects permissions and state machine.
+Sign-in card with form, error, retry and account recovery path when supported; fixture-only user selector explicitly labeled. Projects page has searchable cards/table (name/key/objective, member count, active/archived), create project modal, empty onboarding state. My Work, the default page after sign-in, has clickable summary counts, a Needs attention section (overdue, then due today), and In progress & review / Ready to start / Blocked groups, with each issue listed once. People waiting on me and Recent changes sit beside it. Compact rows show project, key, title, priority, points, due, status, blocker. Clicking opens issue detail; status inline change respects permissions and state machine.
 
 ### UI-04 — Overview
 Layout sketch (not pixel copy):
@@ -158,6 +161,9 @@ The **Reggie** button in the header opens a panel that knows the current page. A
 - **History:** each message shows the page it came from. The conversation survives a reload in the same tab. **New chat** starts over.
 - **Read only:** Reggie answers and links to issues. It cannot change anything.
 - **Small screens:** the panel is a dialog, and following a link closes it.
+
+### UI-16/17/18 — People, profiles and personal settings
+People lists visible members with title, skills and shared projects; search, project, skill and page stay in the URL. A profile has Overview, Work, Projects and Activity tabs (`?tab=`), with Edit profile for its owner and Copy work email for others. Personal settings holds the profile form and appearance. Across project People, issue detail, board cards, Overview and My Work, a name links to the profile and its avatar opens a preview by hover, focus or touch. Back returns to the same scroll position and focus. Details: [09_PERSONAL_WORKSPACE_UI.md](09_PERSONAL_WORKSPACE_UI.md).
 
 ### UI-12/13 — Settings
 Workspace identity, membership and invite; project name/objective/key read-only after creation, timezone, workflow defaults and estimate scale (beta allow creation/default; scale edits later after data validation), archive and permissions. Separate destructive confirmation. Audit history read-only. Disabled options with specific limitations only when necessary.

@@ -1,11 +1,11 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type {
   ActionFunction,
   LoaderFunction,
   V2_MetaFunction,
 } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Form, useActionData, useCatch, useLoaderData } from "@remix-run/react";
+import { Form, useActionData, useCatch, useLoaderData, useLocation } from "@remix-run/react";
 import invariant from "tiny-invariant";
 import {
   apiErrorToResponse,
@@ -83,6 +83,14 @@ export function CatchBoundary() {
 export default function WorkspaceSettingsRoute() {
   const { workspace, members, invites, auditLog } =
     useLoaderData<WorkspaceSettingsDetail>();
+  const { hash, key } = useLocation();
+  const inviteEmail = useRef<HTMLInputElement>(null);
+  // "Invite teammates" in the rail leads straight to the form.
+  useEffect(() => {
+    if (hash !== "#invite") return;
+    document.getElementById("invite")?.scrollIntoView({ block: "start" });
+    inviteEmail.current?.focus({ preventScroll: true });
+  }, [hash, key]);
   const actionData = useActionData<{
     ok?: boolean;
     notice?: string;
@@ -137,7 +145,7 @@ export default function WorkspaceSettingsRoute() {
       </section>
 
       {/* Invite */}
-      <section className="rounded-lg border border-line bg-surface p-5">
+      <section id="invite" className="rounded-lg border border-line bg-surface p-5">
         <h2 className="text-section font-semibold text-ink">Invite member</h2>
         <p className="mt-1 text-meta text-muted">
           Invite-only onboarding; duplicate active invites are deduplicated automatically.
@@ -149,6 +157,7 @@ export default function WorkspaceSettingsRoute() {
               Email address
             </label>
             <input
+              ref={inviteEmail}
               id="inv-email"
               name="email"
               type="email"
@@ -216,6 +225,7 @@ export default function WorkspaceSettingsRoute() {
                   initials={m.user.initials}
                   name={m.user.name}
                   color={m.user.avatarColor}
+                  src={m.user.avatarUrl}
                   size="sm"
                 />
                 <div>

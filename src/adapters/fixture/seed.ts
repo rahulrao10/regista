@@ -1,4 +1,5 @@
 import type {
+  ProfileFields,
   ActivityEvent,
   CapacityWindow,
   Comment,
@@ -21,6 +22,10 @@ export const FIXTURE_WINDOW = { start: "2027-01-04", end: "2027-01-15" };
 export interface FixtureDatabase {
   workspace: Workspace;
   users: User[];
+  /** Personal details by user ID, apart from `users` so they never travel with a name. */
+  profiles: Record<string, ProfileFields>;
+  /** Uploaded photos by ID. */
+  photos: Record<string, { userId: string; image: string }>;
   workspaceMembers: WorkspaceMember[];
   invites: WorkspaceInvite[];
   projects: Project[];
@@ -51,6 +56,7 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
       name: "Maya Chen",
       initials: "MC",
       avatarColor: "#006B5D",
+      avatarUrl: "/images/people/maya.jpg",
       active: true,
     },
     {
@@ -59,6 +65,7 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
       name: "Ana Silva",
       initials: "AS",
       avatarColor: "#295CA4",
+      avatarUrl: "/images/people/ana.jpg",
       active: true,
     },
     {
@@ -67,6 +74,7 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
       name: "Dev Patel",
       initials: "DP",
       avatarColor: "#9A5519",
+      avatarUrl: "/images/people/dev.jpg",
       active: true,
     },
     {
@@ -75,6 +83,7 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
       name: "Noor Al-Mansoor",
       initials: "NA",
       avatarColor: "#6B3FA0",
+      avatarUrl: "/images/people/noor.jpg",
       active: true,
     },
     {
@@ -83,9 +92,48 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
       name: "Samira Brooks",
       initials: "SB",
       avatarColor: "#4B5B63",
+      avatarUrl: "/images/people/samira.jpg",
       active: true,
     },
   ];
+
+  const profiles: Record<string, ProfileFields> = {
+    u_maya: {
+      jobTitle: "Product lead",
+      bio: "I look after the roadmap and make sure the team agrees on what comes next.",
+      workingWithMe: "Send me a short summary and the decision you need. I keep mornings free for reviews, so afternoons are best for calls.",
+      timezone: "America/Los_Angeles",
+      profileVersion: 1,
+    },
+    u_ana: {
+      jobTitle: "Frontend engineer",
+      bio: "I build the interface, with a soft spot for accessibility and small details.",
+      workingWithMe: "Share a screenshot or a short recording and I can usually answer quickly. Please tag me early on design questions.",
+      timezone: "Europe/Lisbon",
+      profileVersion: 1,
+    },
+    u_dev: {
+      jobTitle: "Backend engineer",
+      bio: "I work on the API, data model and permissions.",
+      workingWithMe: "Write it in the issue first, then ping me. I like to see the failing case before we discuss a fix.",
+      timezone: "Asia/Kolkata",
+      profileVersion: 1,
+    },
+    u_noor: {
+      jobTitle: "QA engineer",
+      bio: "I test the paths people forget about and keep our browser tests healthy.",
+      workingWithMe: "Add steps to reproduce and the expected result. Bring me in before the work is finished, not after.",
+      timezone: "Asia/Dubai",
+      profileVersion: 1,
+    },
+    u_samira: {
+      jobTitle: "Operations director",
+      bio: "I follow progress for the wider business and share feedback from our customers.",
+      workingWithMe: "A weekly summary works well for me. For anything urgent, email is best.",
+      timezone: "Europe/London",
+      profileVersion: 1,
+    },
+  };
 
   const workspaceMembers: WorkspaceMember[] = [
     {
@@ -1608,6 +1656,8 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
   return {
     workspace,
     users,
+    profiles,
+    photos: {},
     workspaceMembers,
     invites,
     projects,

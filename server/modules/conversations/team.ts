@@ -33,7 +33,7 @@ export async function loadTeam(
   const candidateIds = [...new Set([...contributors, ...extra])].filter((id) => inWorkspace.has(id));
 
   const users = await db.collection<User>("users").find({ id: { $in: candidateIds }, active: true }, { session })
-    .project<User>({ _id: 0, id: 1, name: 1, initials: 1, avatarColor: 1 }).toArray();
+    .project<User>({ _id: 0, id: 1, name: 1, initials: 1, avatarColor: 1, avatarUrl: 1 }).toArray();
   const windows = await db.collection<CapacityWindow>("capacityWindows")
     .find({ workspaceId, userId: { $in: candidateIds } }, { session }).toArray();
   // Workload covers every active project, so people aren't double-booked.
@@ -52,7 +52,7 @@ export async function loadTeam(
   const members = users.map((user): TeamCandidate => {
     const row = rows.get(user.id);
     return {
-      userId: user.id, name: user.name, initials: user.initials, avatarColor: user.avatarColor,
+      userId: user.id, name: user.name, initials: user.initials, avatarColor: user.avatarColor, ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
       skills: [...new Set(memberships.filter(({ userId }) => userId === user.id)
         .flatMap(({ skillTags }) => skillTags.map((skill) => skill.trim().toLowerCase())))].filter(Boolean),
       usablePoints: row?.usableCapacity ?? null,

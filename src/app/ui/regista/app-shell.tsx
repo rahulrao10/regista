@@ -1,23 +1,24 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Form, Link, NavLink, useFetcher, useLocation, useNavigate, useNavigation, useParams } from "@remix-run/react";
+import { Link, NavLink, useFetcher, useLocation, useNavigate, useNavigation, useParams } from "@remix-run/react";
+import * as Dialog from "@radix-ui/react-dialog";
 import * as Select from "@radix-ui/react-select";
 import cx from "classix";
 import {
   FiBell,
   FiCheckSquare,
+  FiCommand,
+  FiCheck,
   FiChevronDown,
   FiChevronLeft,
   FiChevronRight,
   FiFolder,
-  FiLogOut,
   FiMenu,
   FiMessageSquare,
-  FiMoon,
   FiPlus,
-  FiRefreshCw,
   FiSearch,
   FiSettings,
-  FiSun,
+  FiUserPlus,
+  FiUsers,
   FiX,
 } from "react-icons/fi";
 import type {
@@ -28,11 +29,14 @@ import type {
   User,
 } from "@shared/contracts";
 import { pageInfo } from "@app/lib/page-info";
-import { Preference, Theme, useTheme } from "@app/store/theme.store";
-import { MemberAvatar, RolePill, StatusBadge, TypeIcon } from "./primitives";
+import { useReturnPosition } from "@app/lib/return-position";
+import { workspaceHome } from "@app/lib/workspace-home";
+import { AccountMenu } from "./account-menu";
+import { StatusBadge, TypeIcon } from "./primitives";
 import { CreateIssueModal } from "./create-issue-modal";
 import { RouteSkeleton, SearchResultsSkeleton } from "./page-skeletons";
 import { ReggiePanel } from "./reggie-panel";
+import { ShortcutsDialog } from "./shortcuts-dialog";
 import { useDelayedLoading } from "./skeleton";
 
 const projectKeyPill = "shrink-0 rounded bg-brand px-1.5 py-0.5 text-meta font-semibold text-brand-on tabular-nums";
@@ -58,13 +62,12 @@ export function AppShell({
   const navigate = useNavigate();
   const location = useLocation();
   const navigation = useNavigation();
-  const { theme, setTheme } = useTheme();
 
   const [railCollapsed, setRailCollapsed] = useState(false);
   const [mobileRailOpen, setMobileRailOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [reggieOpen, setReggieOpen] = useState(false);
 
@@ -73,12 +76,17 @@ export function AppShell({
   const notifFetcher = useFetcher();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const reggieTriggerRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  useReturnPosition(mainRef);
+  const shortcutsTrigger = useRef<HTMLButtonElement | null>(null);
 
   const unreadCount = notifications.filter((n) => !n.readAt).length;
   const activeProjects = projects.filter((p) => p.active && !p.archivedAt);
   const currentProject = projects.find(
     (p) => p.key.toUpperCase() === (projectKey ?? "").toUpperCase()
   );
+  const isWorkspaceSettings = location.pathname.replace(/\/$/, "") === `/w/${wsKey}/settings`;
   const selectedProject = currentProject?.active && !currentProject.archivedAt ? currentProject : undefined;
 
   const nextPath =
@@ -110,8 +118,6 @@ export function AppShell({
       } else if (e.key === "Escape") {
         setSearchOpen(false);
         setNotifOpen(false);
-        setProfileOpen(false);
-        setMobileRailOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -127,166 +133,98 @@ export function AppShell({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchOpen, searchQuery, wsKey]);
 
-  const railNav = (
-    <div
-      data-regista-rail=""
-      className="flex h-full flex-col justify-between bg-rail text-rail-fg"
-    >
-      <div>
-        <div
-          className={cx(
-            "flex items-center justify-between border-b border-rail-border p-4",
-            railCollapsed && "lg:flex-col lg:gap-2 lg:px-2"
-          )}
-        >
-          <Link
-            to={`/w/${wsKey}/projects`}
-            className="flex items-center gap-2.5 overflow-hidden"
-            onClick={() => setMobileRailOpen(false)}
-          >
-            <img
-              src="/images/regista.svg"
-              width={32}
-              height={32}
-              alt="Regista"
-              className="shrink-0 rounded"
-            />
-            {!railCollapsed ? (
-              <div className="truncate">
-                <div className="text-body font-semibold tracking-tight text-rail-fg">
-                  Regista
-                </div>
-                <div className="truncate text-meta text-rail-muted">
-                  {session.workspace.name}
-                </div>
-              </div>
+  const isAdmin = session.workspaceRole === "ADMIN";
+
+  // The mobile drawer is always expanded, whatever the desktop rail does.
+  const renderRail = (collapsed: boolean, inDrawer: boolean) => {
+    const close = () => setMobileRailOpen(false);
+    return (
+      <div data-regista-rail="" className="flex h-full flex-col bg-rail text-rail-fg">
+        <div className={cx("flex shrink-0 items-center justify-between border-b border-rail-border p-4", collapsed && "flex-col gap-2 px-2")}>
+          <Link to={workspaceHome(wsKey)} aria-label={`Regista, ${session.workspace.name}: My Work`} className="flex min-w-0 items-center gap-2.5" onClick={close}>
+            <img src="/images/regista.svg" width={32} height={32} alt="" className="shrink-0 rounded" />
+            {!collapsed ? (
+              <span className="min-w-0">
+                <span className="block text-body font-semibold tracking-tight text-rail-fg">Regista</span>
+                <span className="block truncate text-meta text-rail-muted">{session.workspace.name}</span>
+              </span>
             ) : null}
           </Link>
-          <button
-            type="button"
-            onClick={() => setRailCollapsed((v) => !v)}
-            aria-label={railCollapsed ? "Expand workspace rail" : "Collapse workspace rail"}
-            className="hidden rounded p-1 text-rail-muted hover:bg-rail-active hover:text-rail-fg lg:inline-flex"
-          >
-            {railCollapsed ? <FiChevronRight size={16} /> : <FiChevronLeft size={16} />}
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobileRailOpen(false)}
-            aria-label="Close navigation drawer"
-            className="rounded p-1 text-rail-muted hover:bg-rail-active hover:text-rail-fg lg:hidden"
-          >
-            <FiX size={18} />
-          </button>
+          {inDrawer ? (
+            <button type="button" onClick={close} aria-label="Close navigation" className="rounded p-1 text-rail-muted hover:bg-rail-active hover:text-rail-fg">
+              <FiX size={18} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setRailCollapsed((value) => !value)}
+              aria-label={collapsed ? "Expand workspace rail" : "Collapse workspace rail"}
+              aria-expanded={!collapsed}
+              className="rounded p-1 text-rail-muted hover:bg-rail-active hover:text-rail-fg"
+            >
+              {collapsed ? <FiChevronRight size={16} /> : <FiChevronLeft size={16} />}
+            </button>
+          )}
         </div>
 
-        <nav aria-label="Workspace navigation" className="space-y-1 p-3">
-          <RailNavLink
-            to={`/w/${wsKey}/my-work`}
-            icon={<FiCheckSquare size={17} aria-hidden="true" />}
-            label="My Work"
-            collapsed={railCollapsed}
-            onClick={() => setMobileRailOpen(false)}
-          />
-          <RailNavLink
-            to={`/w/${wsKey}/projects`}
-            icon={<FiFolder size={17} aria-hidden="true" />}
-            label="Projects"
-            collapsed={railCollapsed}
-            onClick={() => setMobileRailOpen(false)}
-          />
+        <nav aria-label="Workspace" className="shrink-0 space-y-1 p-3">
+          <RailLink to={`/w/${wsKey}/my-work`} icon={<FiCheckSquare size={17} />} label="My Work" collapsed={collapsed} onClick={close} />
+          <RailLink to={`/w/${wsKey}/projects`} icon={<FiFolder size={17} />} label="Projects" collapsed={collapsed} onClick={close} />
+          <RailLink to={`/w/${wsKey}/people`} icon={<FiUsers size={17} />} label="People" collapsed={collapsed} onClick={close} />
           {canCreateProject ? (
-            <RailNavLink
-              to={`/w/${wsKey}/new-project`}
-              icon={<FiPlus size={17} aria-hidden="true" />}
-              label="New project"
-              collapsed={railCollapsed}
-              onClick={() => setMobileRailOpen(false)}
-            />
-          ) : null}
-          {session.workspaceRole === "ADMIN" ? (
-            <RailNavLink
-              to={`/w/${wsKey}/settings`}
-              icon={<FiSettings size={17} aria-hidden="true" />}
-              label="Workspace Settings"
-              collapsed={railCollapsed}
-              onClick={() => setMobileRailOpen(false)}
-            />
+            <RailLink to={`/w/${wsKey}/new-project`} icon={<FiPlus size={17} />} label="New project" collapsed={collapsed} onClick={close} />
           ) : null}
         </nav>
 
-        {!railCollapsed && activeProjects.length > 0 ? (
-          <div className="mt-4 border-t border-rail-border px-3 pt-4">
-            <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-rail-muted">
-              Active Projects
-            </div>
-            <div className="mt-2 space-y-1">
-              {activeProjects.map((proj) => {
-                const isSelected =
-                  proj.key.toUpperCase() === (projectKey ?? "").toUpperCase();
-                return (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          {!collapsed && activeProjects.length > 0 ? (
+            <nav aria-label="Active projects" className="border-t border-rail-border px-3 py-4">
+              <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-rail-muted">Active Projects</div>
+              <div className="mt-2 space-y-1">
+                {activeProjects.map((proj) => (
                   <Link
                     key={proj.id}
                     to={`/w/${wsKey}/p/${proj.key}/overview`}
-                    onClick={() => setMobileRailOpen(false)}
+                    onClick={close}
+                    title={proj.name}
+                    aria-current={proj.id === currentProject?.id ? "true" : undefined}
                     className={cx(
                       "block truncate rounded px-2.5 py-1.5 text-table font-bold transition-colors",
-                      isSelected
-                        ? "bg-rail-active text-rail-fg"
-                        : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg"
+                      proj.id === currentProject?.id ? "bg-rail-active text-rail-fg" : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg"
                     )}
                   >
                     {proj.name}
                   </Link>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="border-t border-rail-border p-3">
-        {session.mode === "fixture" && !railCollapsed ? (
-          <div className="mb-2.5 rounded border border-rail-border bg-rail-active/70 px-2.5 py-2 text-meta text-rail-muted">
-            <div className="flex items-center justify-between font-semibold text-rail-fg">
-              <span>Demo fixture mode</span>
-              <Form method="post" action="/action/reset-demo">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1 text-[11px] text-rail-muted hover:text-rail-fg"
-                  title="Reset demo fixture data"
-                >
-                  <FiRefreshCw size={11} />
-                  Reset
-                </button>
-              </Form>
-            </div>
-            <p className="mt-0.5 text-[11px]">
-              Canonical in-memory store · G1 UI review
-            </p>
-          </div>
-        ) : null}
-        <div className="flex items-center gap-2.5 px-1">
-          <MemberAvatar
-            initials={session.user.initials}
-            name={session.user.name}
-            color={session.user.avatarColor}
-            size="sm"
-          />
-          {!railCollapsed ? (
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-table font-medium text-rail-fg">
-                {session.user.name}
+                ))}
               </div>
-              <div className="truncate text-[11px] text-rail-muted">
-                {session.workspaceRole}
-              </div>
-            </div>
+            </nav>
           ) : null}
         </div>
+
+        <div className="shrink-0 space-y-1 border-t border-rail-border p-3">
+          {isAdmin ? (
+            <>
+              <RailLink to={`/w/${wsKey}/settings`} icon={<FiSettings size={17} />} label="Workspace settings" collapsed={collapsed} onClick={close} />
+              <RailLink to={`/w/${wsKey}/settings#invite`} icon={<FiUserPlus size={17} />} label="Invite teammates" collapsed={collapsed} onClick={close} shortcut />
+            </>
+          ) : null}
+          <button
+            type="button"
+            onClick={(event) => {
+              shortcutsTrigger.current = inDrawer ? menuButtonRef.current : event.currentTarget;
+              close();
+              setShortcutsOpen(true);
+            }}
+            aria-label="Keyboard shortcuts"
+            className={cx(railItem, "w-full text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg", collapsed && "justify-center px-0")}
+          >
+            <FiCommand size={17} aria-hidden="true" className="shrink-0" />
+            <RailLabel text="Keyboard shortcuts" collapsed={collapsed} />
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="relative flex h-full w-full overflow-hidden bg-canvas text-ink">
@@ -297,21 +235,26 @@ export function AppShell({
           railCollapsed ? "w-16" : "w-56"
         )}
       >
-        {railNav}
+        {renderRail(railCollapsed, false)}
       </aside>
 
       {/* Mobile rail drawer */}
-      {mobileRailOpen ? (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div className="h-full w-64 shadow-dialog">{railNav}</div>
-          <button
-            type="button"
-            aria-label="Close navigation overlay"
-            className="flex-1 bg-background-interaction"
-            onClick={() => setMobileRailOpen(false)}
-          />
-        </div>
-      ) : null}
+      <Dialog.Root open={mobileRailOpen} onOpenChange={setMobileRailOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-background-interaction lg:hidden" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (!shortcutsOpen) menuButtonRef.current?.focus();
+            }}
+            className="fixed inset-y-0 left-0 z-50 w-64 max-w-[85vw] shadow-dialog lg:hidden"
+          >
+            <Dialog.Title className="sr-only">Workspace navigation</Dialog.Title>
+            {renderRail(false, true)}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* Main canvas */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -319,6 +262,7 @@ export function AppShell({
         <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-surface px-3 sm:px-5 lg:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMobileRailOpen(true)}
               aria-label="Open workspace navigation"
@@ -327,8 +271,8 @@ export function AppShell({
               <FiMenu size={18} />
             </button>
 
-            {/* Project switcher */}
-            <Select.Root
+            {/* Project switcher: workspace settings aren't about a project */}
+            {!isWorkspaceSettings && <Select.Root
               value={selectedProject?.key ?? ""}
               onValueChange={(key) => navigate(`/w/${wsKey}/p/${key}/overview`)}
               disabled={activeProjects.length === 0}
@@ -339,10 +283,10 @@ export function AppShell({
               >
                 <span className="min-w-0">
                   <Select.Value placeholder="Jump to project...">
-                    {selectedProject && <span className="flex items-center gap-2">
+                    {selectedProject ? <span className="flex items-center gap-2">
                       <span className={projectKeyPill}>{selectedProject.key}</span>
                       <span className="truncate">{selectedProject.name}</span>
-                    </span>}
+                    </span> : "Jump to project..."}
                   </Select.Value>
                 </span>
                 <Select.Icon asChild><FiChevronDown className="shrink-0 text-muted" aria-hidden="true" /></Select.Icon>
@@ -353,17 +297,29 @@ export function AppShell({
                   <Select.Viewport className="max-h-[min(18rem,var(--radix-select-content-available-height))] p-1">
                     {activeProjects.map((project) => (
                       <Select.Item key={project.id} value={project.key} textValue={project.key}
-                        className="cursor-pointer select-none rounded px-2 py-1.5 text-table text-ink outline-none data-[highlighted]:bg-surface-subtle data-[state=checked]:font-semibold">
-                        <Select.ItemText className="flex items-center gap-2">
-                          <span className={projectKeyPill}>{project.key}</span>
-                          <span className="truncate">{project.name}</span>
-                        </Select.ItemText>
+                        className="flex cursor-pointer select-none items-center justify-between gap-3 rounded px-2 py-2 text-table text-ink outline-none data-[highlighted]:bg-surface-subtle data-[state=checked]:font-semibold">
+                        {/* ItemText ignores className, so the layout lives on the spans around it */}
+                        <span className="min-w-0 flex-1">
+                          <Select.ItemText>
+                            <span className="flex items-center gap-3">
+                              <span className="flex min-w-[3rem] shrink-0">
+                                <span className={projectKeyPill}>{project.key}</span>
+                              </span>
+                              <span className="truncate">{project.name}</span>
+                            </span>
+                          </Select.ItemText>
+                        </span>
+                        <span className="flex w-4 shrink-0 justify-end text-brand">
+                          <Select.ItemIndicator>
+                            <FiCheck size={16} aria-hidden="true" />
+                          </Select.ItemIndicator>
+                        </span>
                       </Select.Item>
                     ))}
                   </Select.Viewport>
                 </Select.Content>
               </Select.Portal>
-            </Select.Root>
+            </Select.Root>}
 
             {/* Command Search trigger */}
             <button
@@ -376,7 +332,7 @@ export function AppShell({
                 <FiSearch size={14} aria-hidden="true" />
                 <span className="truncate">Search issues, keys, or projects...</span>
               </span>
-              <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted md:inline">
+              <kbd className="hidden whitespace-nowrap rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted xl:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -410,29 +366,12 @@ export function AppShell({
               </button>
             ) : null}
 
-            {/* Theme toggle (Light / Dark) */}
-            <button
-              type="button"
-              onClick={() =>
-                setTheme(
-                  theme === Theme.DARK ? Theme.LIGHT : Theme.DARK,
-                  Preference.SELECTED
-                )
-              }
-              aria-label={`Switch to ${theme === Theme.DARK ? "light" : "dark"} theme`}
-              className="rounded p-2 text-muted hover:bg-surface-subtle hover:text-ink"
-              title="Toggle light / dark theme"
-            >
-              {theme === Theme.DARK ? <FiSun size={17} /> : <FiMoon size={17} />}
-            </button>
-
             {/* Notifications popover */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => {
                   setNotifOpen((v) => !v);
-                  setProfileOpen(false);
                 }}
                 aria-label={`Notifications (${unreadCount} unread)`}
                 className="relative rounded p-2 text-muted hover:bg-surface-subtle hover:text-ink"
@@ -503,108 +442,13 @@ export function AppShell({
               ) : null}
             </div>
 
-            {/* Profile & Dev Fixture Role Switcher */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileOpen((v) => !v);
-                  setNotifOpen(false);
-                }}
-                aria-label="User profile and role switcher"
-                className="flex items-center gap-2 rounded-full border border-line bg-surface p-1 pr-2.5 hover:bg-surface-subtle"
-              >
-                <MemberAvatar
-                  initials={session.user.initials}
-                  name={session.user.name}
-                  color={session.user.avatarColor}
-                  size="sm"
-                />
-                <span className="hidden text-meta font-medium text-ink md:inline">
-                  {session.user.name.split(" ")[0]}
-                </span>
-              </button>
-
-              {profileOpen ? (
-                <div className="absolute right-0 mt-2 w-72 rounded-lg border border-line bg-surface shadow-popover z-40">
-                  <div className="border-b border-line px-4 py-3">
-                    <div className="text-table font-semibold text-ink">
-                      {session.user.name}
-                    </div>
-                    <div className="text-meta text-muted">{session.user.email}</div>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <RolePill role={session.workspaceRole} />
-                      {currentProject &&
-                      session.effectiveRoleForProject[currentProject.key] ? (
-                        <span className="text-meta text-muted">
-                          {currentProject.key}:{" "}
-                          {session.effectiveRoleForProject[currentProject.key]}
-                        </span>
-                      ) : null}
-                    </div>
-                  </div>
-
-                  {session.mode === "fixture" ? (
-                    <div className="border-b border-line px-4 py-3">
-                      <div className="text-[11px] font-semibold uppercase tracking-wide text-caution">
-                        Dev-only role switcher
-                      </div>
-                      <div className="mt-2 space-y-1">
-                        {fixtureUsers.map((fu) => (
-                          <Form
-                            key={fu.id}
-                            method="post"
-                            action="/action/switch-role"
-                            onSubmit={() => setProfileOpen(false)}
-                          >
-                            <input type="hidden" name="userId" value={fu.id} />
-                            <button
-                              type="submit"
-                              className={cx(
-                                "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-meta hover:bg-surface-subtle",
-                                fu.id === session.user.id &&
-                                  "bg-brand-tint font-semibold text-brand"
-                              )}
-                            >
-                              <MemberAvatar
-                                initials={fu.initials}
-                                name={fu.name}
-                                color={fu.avatarColor}
-                                size="xs"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <div className="truncate text-ink">{fu.name}</div>
-                                <div className="truncate text-[11px] text-muted">
-                                  {fu.label}
-                                </div>
-                              </div>
-                            </button>
-                          </Form>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  <div className="p-2">
-                    <Form method="post" action="/action/logout">
-                      <button
-                        type="submit"
-                        className="flex w-full items-center gap-2 rounded px-3 py-2 text-table text-danger hover:bg-danger-bg"
-                      >
-                        <FiLogOut size={15} />
-                        Sign out
-                      </button>
-                    </Form>
-                  </div>
-                </div>
-              ) : null}
-            </div>
+            <AccountMenu session={session} projectKey={currentProject?.key} fixtureUsers={fixtureUsers} />
           </div>
         </header>
 
         {/* Scrollable page canvas */}
         <div className="flex min-h-0 flex-1">
-          <main className="relative min-w-0 flex-1 overflow-y-auto">
+          <main ref={mainRef} className="relative min-w-0 flex-1 overflow-y-auto">
             {showShellSkeleton && nextPath ? (
               <RouteSkeleton
                 pathname={nextPath}
@@ -737,6 +581,8 @@ export function AppShell({
         </div>
       ) : null}
 
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} returnFocus={() => shortcutsTrigger.current?.focus()} />
+
       <CreateIssueModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -748,38 +594,39 @@ export function AppShell({
   );
 }
 
-function RailNavLink({
-  to,
-  icon,
-  label,
-  collapsed,
-  onClick,
-}: {
+const railItem = "group relative flex items-center gap-3 rounded px-2.5 py-2 text-left text-table font-medium transition-colors";
+
+/** When the rail is collapsed, the label becomes a tooltip on hover and keyboard focus. */
+function RailLabel({ text, collapsed }: { text: string; collapsed: boolean }) {
+  return collapsed ? (
+    <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 hidden -translate-y-1/2 whitespace-nowrap rounded border border-rail-border bg-rail px-2 py-1 text-meta text-rail-fg shadow-popover group-hover:block group-focus-visible:block">
+      {text}
+    </span>
+  ) : <span className="truncate">{text}</span>;
+}
+
+function RailLink({ to, icon, label, collapsed, onClick, shortcut = false }: {
   to: string;
   icon: React.ReactNode;
   label: string;
   collapsed: boolean;
-  onClick?: () => void;
+  onClick: () => void;
+  /** Points into a page that has its own link, so it is never marked as the current page. */
+  shortcut?: boolean;
 }) {
+  const idle = "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg";
+  const layout = cx(railItem, collapsed && "justify-center px-0");
+  const content = (
+    <>
+      <span aria-hidden="true" className="shrink-0">{icon}</span>
+      <RailLabel text={label} collapsed={collapsed} />
+    </>
+  );
+  if (shortcut) return <Link to={to} onClick={onClick} aria-label={label} className={cx(layout, idle)}>{content}</Link>;
   return (
-    <NavLink
-      to={to}
-      onClick={onClick}
-      className={({ isActive, isPending }) =>
-        cx(
-          "flex items-center gap-3 rounded px-2.5 py-2 text-table font-medium transition-colors",
-          isActive
-            ? "bg-rail-active text-rail-fg"
-            : isPending
-              ? "bg-rail-active/50 text-rail-fg"
-              : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg",
-          collapsed && "justify-center px-0"
-        )
-      }
-      title={collapsed ? label : undefined}
-    >
-      {icon}
-      {!collapsed ? <span className="truncate">{label}</span> : null}
+    <NavLink to={to} onClick={onClick} aria-label={label}
+      className={({ isActive, isPending }) => cx(layout, isActive ? "bg-rail-active text-rail-fg" : isPending ? "bg-rail-active/50 text-rail-fg" : idle)}>
+      {content}
     </NavLink>
   );
 }

@@ -2,6 +2,7 @@ import "dotenv/config";
 import http from "http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { HttpWorkspaceApi } from "@adapters/http/http-api";
+import { createSeedFixtureDatabase, FixtureWorkspaceApi, FIXTURE_NOW_ISO } from "@adapters/index";
 import { createApiApp } from "@server/app";
 import { closeDb, getDb } from "@server/db/client";
 import { DEV_SEED_PASSWORD, seedMongoDatabase } from "@server/db/seed";
@@ -52,6 +53,95 @@ describe.skipIf(!hasMongoUri)(
       return new HttpWorkspaceApi({ baseUrl, cookieHeader: cookie });
     }
 
+    it("AT-10: My Work matches the demo adapter and loses a project with its membership", async () => {
+      const fixture = new FixtureWorkspaceApi({ db: createSeedFixtureDatabase(), currentUserId: "u_ana", nowIso: FIXTURE_NOW_ISO });
+      const ana = await signInAs("ana@studio.example");
+      const [live, demo] = await Promise.all([ana.getMyWork("studio"), fixture.getMyWork("studio")]);
+      const keys = (work: typeof live) => ({
+        counts: { ...work.counts, dueSoon: 0 },
+        groups: [work.inProgress, work.readyToStart, work.blocked].map((items) => items.map(({ key }) => key)),
+        nextStatuses: work.nextStatuses,
+        waiting: work.waiting,
+      });
+      expect(keys(live)).toEqual(keys(demo));
+      expect((await ana.getMyRecentChanges("studio")).map(({ eventId }) => eventId))
+        .toEqual((await fixture.getMyRecentChanges("studio")).map(({ eventId }) => eventId));
+
+      const db = await getDb();
+      const project = live.inProgress[0].projectId;
+      await db.collection("projectMembers").updateOne({ projectId: project, userId: "u_ana" }, { $set: { active: false } });
+      try {
+        const after = await ana.getMyWork("studio");
+        expect([...after.inProgress, ...after.readyToStart, ...after.blocked].filter(({ projectId }) => projectId === project)).toEqual([]);
+        expect(after.waiting).toEqual([]);
+        expect(await ana.getMyRecentChanges("studio")).toEqual([]);
+      } finally {
+        await db.collection("projectMembers").updateOne({ projectId: project, userId: "u_ana" }, { $set: { active: true } });
+      }
+    });
+
+    it("AT-17: people pages match the demo adapter, hide other projects and lose access with membership", async () => {
+      const fixture = new FixtureWorkspaceApi({ db: createSeedFixtureDatabase(), currentUserId: "u_ana", nowIso: FIXTURE_NOW_ISO });
+      const ana = await signInAs("ana@studio.example");
+      const read = async (api: typeof ana | typeof fixture) => ({
+        everyone: await api.listPeople("studio"),
+        filtered: await api.listPeople("studio", { q: "noor", skill: "playwright", project: "REG" }),
+        profile: await api.getPerson("studio", "u_noor"),
+        preview: await api.getPersonPreview("studio", "u_noor"),
+        work: await api.listPersonWork("studio", "u_noor"),
+        activity: (await api.listPersonActivity("studio", "u_dev")).map(({ eventId }) => eventId),
+        mine: await api.getMyProfile("studio"),
+      });
+      const live = await read(ana);
+      expect(live).toEqual(await read(fixture));
+      expect(JSON.stringify(live)).not.toMatch(/passwordHash|usablePoints|timeOff|availability/i);
+
+      const { email: _email, version, ...mine } = live.mine;
+      const input = { ...mine, jobTitle: "Design engineer", expectedVersion: version };
+      expect(await ana.updateMyProfile("studio", input)).toMatchObject({ jobTitle: "Design engineer", version: version + 1 });
+      await expect(ana.updateMyProfile("studio", input)).rejects.toMatchObject({ status: 409 });
+      await expect(ana.updateMyProfile("studio", { ...input, userId: "u_maya", role: "ADMIN" } as typeof input)).rejects.toMatchObject({ status: 400 });
+
+      const db = await getDb();
+      await db.collection("projectMembers").updateMany({ userId: "u_noor" }, { $set: { active: false } });
+      try {
+        expect((await ana.listPeople("studio")).people.map(({ id }) => id)).not.toContain("u_noor");
+        for (const read of [() => ana.getPerson("studio", "u_noor"), () => ana.getPersonPreview("studio", "u_noor"), () => ana.listPersonWork("studio", "u_noor"), () => ana.listPersonActivity("studio", "u_noor")]) {
+          await expect(read()).rejects.toMatchObject({ status: 404 });
+        }
+      } finally {
+        await db.collection("projectMembers").updateMany({ userId: "u_noor" }, { $set: { active: true } });
+      }
+    });
+
+    it("AT-17: photos are stored once, belong to the session and are only for people in the same workspace", async () => {
+      const dev = await signInAs("dev@studio.example");
+      const samira = await signInAs("samira@studio.example");
+      const db = await getDb();
+      const link = async () => (await samira.getPerson("studio", "u_dev")).avatarUrl ?? "";
+      await expect(dev.updateMyPhoto("studio", "iVBORw0KGgo=")).rejects.toMatchObject({ status: 400 });
+      // The largest photo allowed must also fit within the server's request limit.
+      const largest = `/9j/${"A".repeat(270_000 - 4)}`;
+      await dev.updateMyPhoto("studio", largest);
+      const first = (await link()).replace("/photos/", "");
+      await dev.updateMyPhoto("studio", "/9j/4BBQ");
+      const id = (await link()).replace("/photos/", "");
+      expect(await samira.getPhoto(id)).toEqual({ image: "/9j/4BBQ" });
+      await expect(samira.getPhoto(first)).rejects.toMatchObject({ status: 404 });
+      expect(await db.collection("profilePhotos").countDocuments({ userId: "u_dev" })).toBe(1);
+      await expect(new HttpWorkspaceApi({ baseUrl }).getPhoto(id)).rejects.toMatchObject({ status: 401 });
+
+      await db.collection("workspaceMembers").updateOne({ userId: "u_samira" }, { $set: { active: false } });
+      try {
+        await expect(samira.getPhoto(id)).rejects.toMatchObject({ status: 404 });
+      } finally {
+        await db.collection("workspaceMembers").updateOne({ userId: "u_samira" }, { $set: { active: true } });
+      }
+      await dev.updateMyPhoto("studio", null);
+      expect(await link()).toBe("");
+      expect(await db.collection("profilePhotos").countDocuments({})).toBe(0);
+    });
+
     it("AT-01 & AT-17: authenticates via Mongo sessions, enforces project isolation & Viewer RBAC", async () => {
       const anon = new HttpWorkspaceApi({ baseUrl });
       expect(await anon.getSession()).toBeNull();
@@ -89,7 +179,7 @@ describe.skipIf(!hasMongoUri)(
       const ov = await viewer.getOverview("studio", "REG");
       const anaRow = ov.workload.find((w) => w.userId === "u_ana");
       expect(anaRow?.usableCapacity).toBeUndefined();
-    }, 20000);
+    });
 
     it("AT-02, AT-03, AT-06: atomic issue create with idempotency, 409 conflict, dependency cycle rollback, and outbox write", async () => {
       const lead = await signInAs("maya@studio.example");
@@ -169,7 +259,7 @@ describe.skipIf(!hasMongoUri)(
         .collection("outbox")
         .countDocuments({ entityId: created.id });
       expect(outboxCount).toBeGreaterThanOrEqual(2);
-    }, 20000);
+    });
 
     it("AT-09: persists immutable document revisions with optimistic version check", async () => {
       const lead = await signInAs("maya@studio.example");
@@ -206,6 +296,6 @@ describe.skipIf(!hasMongoUri)(
           targetDate: null,
         })
       ).rejects.toMatchObject({ status: 409, code: "VERSION_CONFLICT" });
-    }, 20000);
+    });
   }
 );

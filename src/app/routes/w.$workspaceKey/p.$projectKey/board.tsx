@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type {
   ActionFunction,
   LoaderFunction,
@@ -34,13 +34,13 @@ import type {
   SessionContext,
 } from "@shared/contracts";
 import { canPerform, getAllowedNextStatuses, getExecutableLeaves } from "@shared/domain";
+import { MemberLink } from "@app/ui/regista/member-link";
 import { FilterBar } from "@app/ui/regista/filter-bar";
 import { useDelayedLoading } from "@app/ui/regista/skeleton";
 import {
   BlockedBadge,
   EmptyState,
   ErrorBanner,
-  MemberAvatar,
   PointsChip,
   PriorityBadge,
   ProvenanceBadge,
@@ -103,6 +103,9 @@ const LANE_ACCENT: Record<IssueStatus, string> = {
   CLOSED: "border-t-status-closed",
 };
 
+/** How far each lane was opened, by history entry, so Back shows the same cards. */
+const openedLanes = new Map<string, Record<string, number>>();
+
 export default function BoardRoute() {
   const { workspaceKey, projectKey } = useParams();
   const { items } = useLoaderData<LoaderData>();
@@ -128,7 +131,8 @@ export default function BoardRoute() {
   const [dragIssueId, setDragIssueId] = useState<string | null>(null);
   const [dragOverStatus, setDragOverStatus] = useState<IssueStatus | null>(null);
   const [dismissedError, setDismissedError] = useState<string | null>(null);
-  const [laneLimits, setLaneLimits] = useState<Record<string, number>>({});
+  const [laneLimits, setLaneLimits] = useState<Record<string, number>>(() => openedLanes.get(location.key) ?? {});
+  useEffect(() => { openedLanes.set(location.key, laneLimits); }, [location.key, laneLimits]);
 
   const isArchived = !project.active || Boolean(project.archivedAt);
   const canMove = !isArchived && canPerform(role, "ISSUE_EDIT_STATUS");
@@ -202,6 +206,7 @@ export default function BoardRoute() {
         </div>
       ) : (
         <div
+          data-keep-scroll=""
           aria-busy={showFilterPending || undefined}
           className={cx(
             "mt-5 flex flex-1 gap-3 overflow-x-auto pb-4 transition-opacity",
@@ -346,12 +351,7 @@ export default function BoardRoute() {
                               ) : null}
                             </div>
                             {owner ? (
-                              <MemberAvatar
-                                initials={owner.initials}
-                                name={owner.name}
-                                color={owner.avatarColor}
-                                size="xs"
-                              />
+                              <MemberLink person={owner} label={owner.name.split(" ")[0]} nameClassName="text-[11px] text-muted" insideDraggable />
                             ) : (
                               <span className="text-[11px] text-muted">Unassigned</span>
                             )}

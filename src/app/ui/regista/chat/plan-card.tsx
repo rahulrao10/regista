@@ -118,7 +118,7 @@ export function PlanCard({ part, plan, project, workspace, busy, onSave, onPubli
                 {issueKey && project && <Link to={`/w/${workspace}/p/${project.key}/issues/${issueKey}`} className="font-sans text-meta text-link tabular-nums underline">{issueKey}</Link>}
                 {leaf && <PointsChip points={item.storyPoints} />}
                 {leaf && (person
-                  ? <span className="inline-flex items-center gap-1.5 text-meta text-ink"><MemberAvatar initials={person.initials} name={person.userName} color={person.avatarColor} size="xs" />{person.userName.split(" ")[0]}</span>
+                  ? <span className="inline-flex items-center gap-1.5 text-meta text-ink"><MemberAvatar initials={person.initials} name={person.userName} color={person.avatarColor} src={person.avatarUrl} size="xs" />{person.userName.split(" ")[0]}</span>
                   : <span className="text-meta text-caution">Unassigned</span>)}
               </div>
             </>

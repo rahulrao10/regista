@@ -7,14 +7,14 @@ test("AT-01: sign-in page renders Regista identity and redirects after authentic
   await page.goto("/sign-in");
   await expect(page).toHaveTitle("Regista · Sign in");
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
-  await expect(page.getByText("Plan with clarity. Execute with control.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Plan with clarity\.\s*Execute with control\./);
   await expect(page.getByText("Need access? Contact your workspace administrator.")).toBeVisible();
 
   await page.getByLabel("Work email", { exact: true }).fill(TEST_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/w\/studio\/projects/);
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  await expect(page).toHaveURL(/\/w\/studio\/my-work/);
+  await expect(page.getByRole("heading", { name: "My Work" })).toBeVisible();
 });
 
 test("AT-02 & AT-04 & AT-05: cross-view consistency across Overview, List, Board, and Planner", async ({ page }) => {
@@ -22,7 +22,8 @@ test("AT-02 & AT-04 & AT-05: cross-view consistency across Overview, List, Board
   await page.getByLabel("Work email", { exact: true }).fill(TEST_EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/w\/studio\/projects/);
+  await expect(page).toHaveURL(/\/w\/studio\/my-work/);
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
 
   // Open REG project -> Overview
   await page.getByRole("main").getByRole("link", { name: /Regista Core Platform/i }).click();

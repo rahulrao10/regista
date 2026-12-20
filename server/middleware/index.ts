@@ -10,6 +10,7 @@ import type {
 } from "@shared/contracts";
 import { resolveEffectiveRole } from "@shared/domain";
 import { getDb } from "../db/client";
+import { publicUser } from "../lib/public-user";
 import { makeId, sha256 } from "../lib/crypto";
 
 export const SESSION_COOKIE_NAME = "regista_session";
@@ -82,14 +83,7 @@ export async function authMiddleware(
       .findOne({ id: session.userId, active: true });
     if (!userDoc) return next();
 
-    authReq.authUser = {
-      id: userDoc.id,
-      email: userDoc.email,
-      name: userDoc.name,
-      initials: userDoc.initials,
-      avatarColor: userDoc.avatarColor,
-      active: Boolean(userDoc.active),
-    };
+    authReq.authUser = publicUser(userDoc);
     authReq.sessionTokenHash = tokenHash;
     next();
   } catch (err) {
