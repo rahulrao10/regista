@@ -47,7 +47,7 @@ export function CatchBoundary() {
       : "Workspace not found.";
   return (
     <div className="flex h-full items-center justify-center bg-canvas p-8">
-      <Error404 message={message} href="/w/studio/projects" />
+      <Error404 message={message} href="/" />
     </div>
   );
 }

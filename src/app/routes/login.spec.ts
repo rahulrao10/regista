@@ -6,14 +6,15 @@ test("AT-01: sign-in page renders Regista identity and redirects after role sele
   await expect(page.getByRole("heading", { name: /Sign in to Studio workspace/i })).toBeVisible();
 
   await page.getByRole("button", { name: /Maya Chen/i }).click();
-  await expect(page).toHaveURL(/\/w\/studio\/projects/);
-  await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+  await expect(page).toHaveURL(/\/w\/studio\/my-work/);
+  await expect(page.getByRole("heading", { name: "My Work" })).toBeVisible();
 });
 
 test("AT-02 & AT-04 & AT-05: cross-view consistency across Overview, List, Board, and Planner", async ({ page }) => {
   await page.goto("/sign-in");
   await page.getByRole("button", { name: /Maya Chen/i }).click();
-  await expect(page).toHaveURL(/\/w\/studio\/projects/);
+  await expect(page).toHaveURL(/\/w\/studio\/my-work/);
+  await page.getByRole("link", { name: "Projects", exact: true }).click();
 
   // Open REG project -> Overview
   await page.getByRole("main").getByRole("link", { name: /Regista Core Platform/i }).click();

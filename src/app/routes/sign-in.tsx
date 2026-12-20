@@ -18,6 +18,7 @@ import {
 } from "@app/lib/regista-session.server";
 import { isWorkspaceApiError } from "@shared/contracts";
 import type { User } from "@shared/contracts";
+import { workspaceHome } from "@app/lib/workspace-home";
 import { MemberAvatar } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [{ title: "Regista · Sign in" }];
@@ -32,8 +33,9 @@ type ActionData = {
 };
 
 function sanitizeRedirect(raw: string | null): string {
-  if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw === "/sign-in") {
-    return "/w/studio/projects";
+  // Browsers read "/\\" as "//", which would leave the site.
+  if (!raw || !/^\/(?![/\\])/.test(raw) || raw === "/sign-in") {
+    return workspaceHome();
   }
   return raw;
 }
@@ -110,7 +112,7 @@ export default function SignInRoute() {
   const actionData = useActionData<ActionData>();
   const navigation = useNavigation();
   const [searchParams] = useSearchParams();
-  const redirectTo = searchParams.get("redirectTo") || "/w/studio/projects";
+  const redirectTo = searchParams.get("redirectTo") || workspaceHome();
   const inviteToken = searchParams.get("inviteToken") || "";
   const isSubmitting = navigation.state !== "idle";
 
@@ -289,6 +291,7 @@ export default function SignInRoute() {
                             initials={user.initials}
                             name={user.name}
                             color={user.avatarColor}
+                            src={user.avatarUrl}
                             size="sm"
                           />
                           <div className="min-w-0 flex-1">
