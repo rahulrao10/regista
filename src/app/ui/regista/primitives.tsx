@@ -187,7 +187,7 @@ export function PointsChip({
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-meta tabular-nums",
+        "inline-flex items-center rounded border px-1.5 py-0.5 font-sans text-meta font-medium tabular-nums",
         isEstimated
           ? "border-line-strong bg-surface text-ink"
           : "border-dashed border-line bg-surface-subtle text-muted",
@@ -274,10 +274,20 @@ export function PlanStatusBadge({ status }: { status: PlanRunStatus }) {
 
 export function RolePill({ role }: { role: EffectiveRole | string }) {
   return (
-    <span className="inline-flex items-center rounded border border-line bg-surface-subtle px-2 py-0.5 font-mono text-meta font-medium text-ink">
+    <span className="inline-flex items-center rounded border border-line bg-surface-subtle px-2 py-0.5 font-sans text-meta font-semibold text-ink">
       {role}
     </span>
   );
+}
+
+function getContrastInk(hex: string): string {
+  const clean = hex.replace("#", "");
+  if (clean.length !== 6) return "#FFFFFF";
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return "#FFFFFF";
+  return r * 0.299 + g * 0.587 + b * 0.114 > 155 ? "#171726" : "#FFFFFF";
 }
 
 export function MemberAvatar({
@@ -300,10 +310,13 @@ export function MemberAvatar({
   return (
     <span
       className={cx(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold text-white",
+        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold",
         dims
       )}
-      style={{ backgroundColor: color }}
+      style={{
+        backgroundColor: color || "var(--regista-brand)",
+        color: color ? getContrastInk(color) : "var(--regista-brand-on)",
+      }}
       title={name}
       aria-label={name}
     >

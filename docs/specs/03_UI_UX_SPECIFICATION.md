@@ -3,7 +3,7 @@
 
 ## 1. Design direction and source interpretation
 
-Implement the project management functionality shown in the reference screenshots, not the proprietary branding or exact visual interface. Use a distinct identity: warm neutral workspace canvas, dark ink workspace rail, teal/copper accent, rounded rectangular tabs, restrained cards and clear typographic hierarchy. Preserve efficiency: dense issue table, keyboard shortcuts, useful filters, one-click creation and compact cards. Avoid cookie banners, upgrade/third-party promotional links, imitation logo and copied artwork; do not expose fake features. Use licensed or original icons/assets. Reuse permitted upstream implementation patterns and components after G0, not its copied branding.
+Implement the project management functionality shown in the reference screenshots, not the proprietary branding or exact visual interface. Use a distinct **refined geometric neobrutalism** identity derived from Regista's logo (see [ADR-0009](../adrs/0009-ui-v2-logo-led-design-system.md) and [08_UI_V2_IMPLEMENTATION_SPECIFICATION.md](08_UI_V2_IMPLEMENTATION_SPECIFICATION.md)): cool neutral workspace canvas, deep ink workspace rail, royal blue primary actions, violet AI/Planner surfaces, turquoise progress and coral attention accents, crisp geometric radii, border-first surfaces, and unified **Space Grotesk** typography. Preserve efficiency: dense issue table, keyboard shortcuts, useful filters, one-click creation and compact cards. Avoid cookie banners, upgrade/third-party promotional links, imitation logo and copied artwork; do not expose fake features. Use licensed or original icons/assets. Reuse permitted upstream implementation patterns and components after G0, not its copied branding.
 
 | Screenshot evidence | Product translation |
 |---|---|
@@ -44,45 +44,50 @@ Desktop: left persistent workspace rail (224px expanded / 64px collapsed) on a d
 | UI-14 | /w/:workspaceKey/p/:projectKey/timeline | FR-037 | P1 |
 | UI-15 | /w/:workspaceKey/p/:projectKey/intake | FR-038 | P1 |
 
-## 3. Design tokens (v1.0 locked — validated for WCAG 2.2 AA contrast)
+## 3. Design tokens (v2.0 locked — ADR-0009, validated for WCAG 2.2 AA contrast)
 
-Semantic tokens are mandatory; never use raw hex constants or upstream Jira tokens inside feature code. Novelty starter themes (`barbie`, `lava`, `lime`) are removed in favor of **Light (default)**, **Dark**, and **System**.
+Semantic tokens are mandatory; never use raw hex constants or upstream Jira tokens inside feature code. Novelty starter themes (`barbie`, `lava`, `lime`) are removed in favor of **Light (default)**, **Dark**, and **System**. Full implementation rules live in [08_UI_V2_IMPLEMENTATION_SPECIFICATION.md](08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) §2.
 
 ### Color tokens
 
 | Token | Light (default) | Dark | Usage |
 |---|---|---|---|
-| `--regista-canvas` | `#F7F7F3` | `#111716` | Main workspace background |
-| `--regista-surface` | `#FFFFFF` | `#192220` | Cards, panels, tables, inputs |
-| `--regista-surface-subtle` | `#F0F2EE` | `#212D2A` | Table headers, secondary containers, pills |
-| `--regista-rail-bg` / `--regista-rail-fg` | `#20332F` / `#E9F0ED` | `#14211E` / `#E9F0ED` | Persistent workspace rail & active rail text |
-| `--regista-rail-muted` / `--regista-rail-active` | `#9FB5AE` / `#2C4640` | `#8CA59D` / `#243A35` | Inactive rail items & selected rail pill |
-| `--regista-text` / `--regista-text-muted` | `#202C2B` / `#53635F` | `#E8EFEC` / `#9FB0AA` | Primary ink & secondary metadata |
-| `--regista-border` / `--regista-border-strong` | `#D9E0DB` / `#B6C3BC` | `#2B3A36` / `#3E534D` | Default card/grid hairlines & input borders |
-| `--regista-primary` / `--regista-on-primary` | `#006B5D` / `#FFFFFF` | `#2AA694` / `#081C18` | Primary buttons, active tab accents |
-| `--regista-primary-tint` | `#E4F2EF` | `#163833` | Selected pill fills and subtle active surfaces |
-| `--regista-focus` | `#007E72` | `#44C2B0` | 2px focus-visible outline with 2px offset |
-| `--regista-status-todo` | `#53635F` | `#9FB0AA` | To Do status (neutral slate-sage) |
-| `--regista-status-in-progress` | `#006B5D` | `#34B5A2` | In Progress status (teal) |
-| `--regista-status-in-review` | `#9A5519` | `#E09652` | In Review status (copper) |
-| `--regista-status-done` | `#246B45` | `#4ABA7E` | Done status (forest green) |
-| `--regista-status-closed` | `#4B5B63` | `#8EA0A9` | Closed status (slate) |
-| `--regista-danger` | `#B42318` | `#F06A5E` | Errors, blockers, destructive confirmation |
-| `--regista-caution` | `#925512` | `#E3A249` | Warnings, capacity caution, unestimated alerts |
-| `--regista-success` | `#246B45` | `#4ABA7E` | Confirmations, valid coverage |
-| `--regista-info` | `#295CA4` | `#6DA1E8` | Informational notices, provenance |
+| `--regista-canvas` | `#F7F7FB` | `#111222` | Main workspace background |
+| `--regista-surface` | `#FFFFFF` | `#1B1D31` | Cards, panels, tables, inputs |
+| `--regista-surface-subtle` | `#EEEFF5` | `#25273D` | Table headers, secondary containers, pills |
+| `--regista-surface-hover` | `#E4E7F0` | `#30334B` | Neutral hover surfaces |
+| `--regista-rail-bg` / `--regista-rail-fg` | `#171726` / `#F2F3F9` | `#171726` / `#F2F3F9` | Persistent workspace rail & foreground |
+| `--regista-rail-muted` / `--regista-rail-active` | `#B5BCD2` / `#203FAD` | `#B5BCD2` / `#2D3A70` | Inactive rail items & active rail band |
+| `--regista-rail-border` / `--regista-rail-focus` | `#383A52` / `#91ABFF` | `#383A52` / `#91ABFF` | Rail dividers & high-contrast rail focus outline |
+| `--regista-text` / `--regista-text-muted` | `#171726` / `#626478` | `#F2F3F9` / `#A9ADC4` | Primary ink & secondary metadata |
+| `--regista-border` / `--regista-border-strong` | `#DADCE9` / `#85899D` | `#383B52` / `#747B95` | Surface hairlines & input/control borders |
+| `--regista-primary` / `--regista-on-primary` | `#203FAD` / `#FFFFFF` | `#8DA9FF` / `#171726` | Primary royal-blue CTAs, active tabs, links |
+| `--regista-primary-hover` / `--regista-primary-tint` | `#193494` / `#E8EDFF` | `#A3B9FF` / `#293558` | Primary hover & selected pill tint |
+| `--regista-reggie` / `--regista-on-reggie` | `#6D28DB` / `#FFFFFF` | `#B79BFF` / `#171726` | Violet AI/Reggie & Planner accents |
+| `--regista-reggie-hover` / `--regista-reggie-tint` | `#5A1DBB` / `#F0E9FF` | `#C9B5FF` / `#32274D` | Reggie hover & subtle tint |
+| `--regista-focus` | `#203FAD` | `#91ABFF` | 2px focus-visible outline with 2px offset |
+| `--regista-status-todo` / `-bg` | `#56596D` / `#EEEFF5` | `#B0B4C8` / `#2A2D43` | To Do status (neutral) |
+| `--regista-status-in-progress` / `-bg` | `#076C72` / `#DDF7F7` | `#64DDE0` / `#143A40` | In Progress status (turquoise-derived) |
+| `--regista-status-in-review` / `-bg` | `#9A441F` / `#FFEDE6` | `#FFA98E` / `#462C29` | In Review status (coral-derived) |
+| `--regista-status-done` / `-bg` | `#246B45` / `#E5F3EB` | `#74D19B` / `#173524` | Done status (green) |
+| `--regista-status-closed` / `-bg` | `#4B5368` / `#ECEFF4` | `#A9B4CC` / `#252C40` | Closed status (slate) |
+| `--regista-danger` / `-bg` / `--regista-on-danger` | `#B42318` / `#FCECEB` / `#FFFFFF` | `#FF8379` / `#3A1D1B` / `#171726` | Errors, blockers, destructive confirmation |
+| `--regista-caution` / `-bg` | `#80510D` / `#FCF2DB` | `#F4C16F` / `#3C2B18` | Warnings, capacity caution, unestimated alerts |
+| `--regista-success` / `-bg` | `#246B45` / `#E5F3EB` | `#74D19B` / `#173524` | Confirmations, valid coverage |
+| `--regista-info` / `-bg` | `#203FAD` / `#E8EDFF` | `#8DA9FF` / `#293558` | Informational notices, provenance |
+| `--regista-accent-teal` / `-coral` / `--regista-on-accent` | `#0BAFB6` / `#F86C50` / `#171726` | `#64DDE0` / `#FFA98E` / `#171726` | Graphical accents (always paired with dark ink `#171726`) |
 
 ### Typography, spacing, radii & elevation
 
-| Category | Locked specification |
+| Category | Locked v2.0 specification |
 |---|---|
-| UI sans font | `Inter` (self-hosted via `@fontsource/inter`, fallback `system-ui, -apple-system, sans-serif`) |
-| Monospace font | `JetBrains Mono` (self-hosted via `@fontsource/jetbrains-mono`, fallback `ui-monospace, monospace`) for issue keys (`REG-14`), story-point chips (`5 pts`), and code/markdown literals |
-| Numerals | `font-variant-numeric: tabular-nums` on all counters, story points, dates, percentages, and table metrics |
-| Type scale | Page title `24–28px / 1.25` semibold (`-0.02em`); Section title `16–18px / 1.35` semibold; Body `14px / 1.5` regular/medium; Dense table `13–14px / 1.4`; Metadata/badges `12px / 1.35` medium (never for primary KPI values) |
+| Primary UI font | `Space Grotesk` (self-hosted via `@fontsource/space-grotesk`, weights 400/500/600/700, fallback `system-ui, -apple-system, sans-serif`) used across all UI copy, issue keys (`REG-14`), story-point chips (`5 pts`), badges, and numbers |
+| Monospace font | `JetBrains Mono` (self-hosted via `@fontsource/jetbrains-mono`, fallback `ui-monospace, monospace`) reserved strictly for genuine code and Markdown literals |
+| Numerals | `font-variant-numeric: tabular-nums` on all counters, KPIs, issue keys, story points, dates, percentages, and table metrics |
+| Type scale | Page title `32/40px` (`28/36px` mobile) bold (`-0.02em`); Section header `20/28px` bold; Card title `16/24px` semibold; Body `14/21px` regular/medium; Nav/CTA `14/20px` semibold; Dense table `13/19px`; Metadata/badges `12/16px` medium/semibold (never for primary KPI values) |
 | Spacing scale | `4, 8, 12, 16, 20, 24, 32px` |
-| Border radii | `6px` inputs/buttons/badges, `10px` cards/panels, `16px` dialogs/drawers |
-| Elevation | 1px semantic border for standard surfaces; subtle shadow reserved for popovers, menus, and dialogs |
+| Border radii | Refined geometric neobrutalism: `none=0px`, `sm=2px`, `DEFAULT/md=4px`, `lg=6px`, `xl=8px`, `full=9999px` (avatars/dots/true pills only) |
+| Elevation | Border-first (`1px` semantic `--regista-border` / `--regista-border-strong`; `2px` focus ring & key emphasis); ink-tuned shadows reserved strictly for popovers and dialogs |
 
 States: neutral, active, hover, focus-visible, pressed, disabled, invalid, loading. Status label/icon always includes text; Priority badges use tier words + distinct icon/weight. Issue types use distinct generic symbols + accessible text. SP is a compact outlined numeral ("5 pts"), em dash (`—`) if unestimated. Keep severity color semantically separate from priority/status.
 

@@ -267,7 +267,7 @@ export default function SignInRoute() {
                     <span className="text-meta font-semibold uppercase tracking-wide text-caution">
                       Development-only fixture role picker
                     </span>
-                    <span className="rounded bg-caution-bg px-2 py-0.5 font-mono text-[11px] font-medium text-caution">
+                    <span className="rounded bg-caution-bg px-2 py-0.5 font-sans text-[11px] font-medium text-caution">
                       Demo data
                     </span>
                   </div>

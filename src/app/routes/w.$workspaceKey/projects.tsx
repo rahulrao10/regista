@@ -162,7 +162,7 @@ export default function ProjectsRoute() {
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-brand-tint px-2 py-0.5 font-mono text-meta font-semibold text-brand">
+                      <span className="rounded bg-brand-tint px-2 py-0.5 font-sans text-meta font-semibold text-brand tabular-nums">
                         {project.key}
                       </span>
                       {isArchived ? (
@@ -173,7 +173,7 @@ export default function ProjectsRoute() {
                       ) : null}
                     </div>
                     {role ? (
-                      <span className="font-mono text-meta text-muted">{role}</span>
+                      <span className="font-sans text-meta text-muted">{role}</span>
                     ) : null}
                   </div>
 
@@ -195,7 +195,7 @@ export default function ProjectsRoute() {
                     {project.openIssueCount ?? 0} open items
                   </span>
                   {project.targetDate ? (
-                    <span className="font-mono">Due {project.targetDate}</span>
+                    <span className="font-sans tabular-nums">Due {project.targetDate}</span>
                   ) : (
                     <span>No target date</span>
                   )}

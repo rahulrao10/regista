@@ -2,65 +2,80 @@
 /** @type {import('tailwindcss').Config} */
 const plugin = require("tailwindcss/plugin");
 
+const rgbVar = (name) => `rgb(var(--regista-${name}-rgb) / <alpha-value>)`;
+
 module.exports = {
   content: ["./src/app/**/*.{js,ts,jsx,tsx}"],
   darkMode: "class",
   theme: {
     colors: {
-      // Regista v1.0 Semantic Tokens
-      canvas: "var(--regista-canvas)",
+      // Regista v2.0 Semantic Tokens (RGB-backed so Tailwind /opacity modifiers work cleanly)
+      canvas: rgbVar("canvas"),
       surface: {
-        DEFAULT: "var(--regista-surface)",
-        subtle: "var(--regista-surface-subtle)",
-        hover: "var(--regista-surface-hover)",
+        DEFAULT: rgbVar("surface"),
+        subtle: rgbVar("surface-subtle"),
+        hover: rgbVar("surface-hover"),
       },
       rail: {
-        DEFAULT: "var(--regista-rail-bg)",
-        fg: "var(--regista-rail-fg)",
-        muted: "var(--regista-rail-muted)",
-        active: "var(--regista-rail-active)",
-        border: "var(--regista-rail-border)",
+        DEFAULT: rgbVar("rail-bg"),
+        fg: rgbVar("rail-fg"),
+        muted: rgbVar("rail-muted"),
+        active: rgbVar("rail-active"),
+        border: rgbVar("rail-border"),
+        focus: rgbVar("rail-focus"),
       },
-      ink: "var(--regista-text)",
-      muted: "var(--regista-text-muted)",
+      ink: rgbVar("text"),
+      muted: rgbVar("text-muted"),
       line: {
-        DEFAULT: "var(--regista-border)",
-        strong: "var(--regista-border-strong)",
+        DEFAULT: rgbVar("border"),
+        strong: rgbVar("border-strong"),
       },
       brand: {
-        DEFAULT: "var(--regista-primary)",
-        hover: "var(--regista-primary-hover)",
-        tint: "var(--regista-primary-tint)",
-        on: "var(--regista-on-primary)",
+        DEFAULT: rgbVar("primary"),
+        hover: rgbVar("primary-hover"),
+        tint: rgbVar("primary-tint"),
+        on: rgbVar("on-primary"),
       },
-      focus: "var(--regista-focus)",
+      reggie: {
+        DEFAULT: rgbVar("reggie"),
+        hover: rgbVar("reggie-hover"),
+        tint: rgbVar("reggie-tint"),
+        on: rgbVar("on-reggie"),
+      },
+      focus: rgbVar("focus"),
       status: {
-        todo: "var(--regista-status-todo)",
-        "todo-bg": "var(--regista-status-todo-bg)",
-        progress: "var(--regista-status-in-progress)",
-        "progress-bg": "var(--regista-status-in-progress-bg)",
-        review: "var(--regista-status-in-review)",
-        "review-bg": "var(--regista-status-in-review-bg)",
-        done: "var(--regista-status-done)",
-        "done-bg": "var(--regista-status-done-bg)",
-        closed: "var(--regista-status-closed)",
-        "closed-bg": "var(--regista-status-closed-bg)",
+        todo: rgbVar("status-todo"),
+        "todo-bg": rgbVar("status-todo-bg"),
+        progress: rgbVar("status-in-progress"),
+        "progress-bg": rgbVar("status-in-progress-bg"),
+        review: rgbVar("status-in-review"),
+        "review-bg": rgbVar("status-in-review-bg"),
+        done: rgbVar("status-done"),
+        "done-bg": rgbVar("status-done-bg"),
+        closed: rgbVar("status-closed"),
+        "closed-bg": rgbVar("status-closed-bg"),
       },
       danger: {
-        DEFAULT: "var(--regista-danger)",
-        bg: "var(--regista-danger-bg)",
+        DEFAULT: rgbVar("danger"),
+        bg: rgbVar("danger-bg"),
+        on: rgbVar("on-danger"),
       },
       caution: {
-        DEFAULT: "var(--regista-caution)",
-        bg: "var(--regista-caution-bg)",
+        DEFAULT: rgbVar("caution"),
+        bg: rgbVar("caution-bg"),
       },
       success: {
-        DEFAULT: "var(--regista-success)",
-        bg: "var(--regista-success-bg)",
+        DEFAULT: rgbVar("success"),
+        bg: rgbVar("success-bg"),
       },
       info: {
-        DEFAULT: "var(--regista-info)",
-        bg: "var(--regista-info-bg)",
+        DEFAULT: rgbVar("info"),
+        bg: rgbVar("info-bg"),
+      },
+      accent: {
+        teal: rgbVar("accent-teal"),
+        coral: rgbVar("accent-coral"),
+        on: rgbVar("on-accent"),
       },
 
       // Compatibility mappings for reused starter Radix primitives
@@ -169,39 +184,58 @@ module.exports = {
       transparent: "transparent",
     },
     fontFamily: {
-      sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-      mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-      // Compatibility aliases
-      "primary-light": ["Inter", "system-ui", "sans-serif"],
-      primary: ["Inter", "system-ui", "sans-serif"],
-      "primary-bold": ["Inter", "system-ui", "sans-serif"],
-      "primary-black": ["Inter", "system-ui", "sans-serif"],
+      sans: [
+        "'Space Grotesk'",
+        "system-ui",
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "sans-serif",
+      ],
+      mono: [
+        "'JetBrains Mono'",
+        "ui-monospace",
+        "SFMono-Regular",
+        "Menlo",
+        "monospace",
+      ],
+      // Compatibility aliases pointing to unified Space Grotesk
+      "primary-light": ["'Space Grotesk'", "system-ui", "sans-serif"],
+      primary: ["'Space Grotesk'", "system-ui", "sans-serif"],
+      "primary-bold": ["'Space Grotesk'", "system-ui", "sans-serif"],
+      "primary-black": ["'Space Grotesk'", "system-ui", "sans-serif"],
     },
     boxShadow: {
       none: "none",
       popover: "var(--regista-shadow-popover)",
       dialog: "var(--regista-shadow-dialog)",
       overlay: "var(--regista-shadow-popover)",
-      sm: "0 1px 2px rgba(32, 44, 43, 0.06)",
+      sm: "0 1px 2px rgba(23, 23, 38, 0.08)",
     },
     borderRadius: {
       none: "0px",
-      sm: "4px",
-      DEFAULT: "6px",
-      md: "6px",
-      lg: "10px",
-      xl: "16px",
+      sm: "2px",
+      DEFAULT: "4px",
+      md: "4px",
+      lg: "6px",
+      xl: "8px",
       full: "9999px",
     },
     extend: {
       fontSize: {
-        meta: ["0.75rem", { lineHeight: "1.35" }], // 12px
-        table: ["0.8125rem", { lineHeight: "1.4" }], // 13px
-        body: ["0.875rem", { lineHeight: "1.5" }], // 14px
-        section: ["1.0625rem", { lineHeight: "1.35" }], // 17px
-        page: ["1.625rem", { lineHeight: "1.25", letterSpacing: "-0.02em" }], // 26px
+        meta: ["0.75rem", { lineHeight: "1rem" }], // 12/16px
+        table: ["0.8125rem", { lineHeight: "1.1875rem" }], // 13/19px
+        body: ["0.875rem", { lineHeight: "1.3125rem" }], // 14/21px
+        card: ["1rem", { lineHeight: "1.5rem" }], // 16/24px
+        section: [
+          "1.25rem",
+          { lineHeight: "1.75rem", letterSpacing: "-0.015em" },
+        ], // 20/28px
+        page: [
+          "2rem",
+          { lineHeight: "2.5rem", letterSpacing: "-0.02em" },
+        ], // 32/40px
         "2xs": ["0.75rem", "1rem"],
-        xs: ["0.8125rem", "1rem"],
+        xs: ["0.8125rem", "1.1875rem"],
       },
     },
   },

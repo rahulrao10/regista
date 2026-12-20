@@ -315,8 +315,8 @@ export default function IssueDetailRoute() {
           </Link>
           <span className="text-muted">/</span>
           <TypeIcon type={issue.type} showLabel />
-          <span className="font-mono font-semibold text-ink">{issue.key}</span>
-          <span className="font-mono text-meta text-muted">v{issue.version}</span>
+          <span className="font-sans font-semibold text-ink tabular-nums">{issue.key}</span>
+          <span className="font-sans text-meta text-muted tabular-nums">v{issue.version}</span>
           {issue.isBlocked ? (
             <BlockedBadge blockerKeys={issue.unresolvedBlockerKeys} />
           ) : null}
@@ -374,7 +374,7 @@ export default function IssueDetailRoute() {
 
       {isArchivedIssue ? (
         <div className="mt-4 rounded-lg border border-line-strong bg-status-closed-bg px-4 py-3 text-body text-status-closed">
-          This issue is archived (key <span className="font-mono font-semibold">{issue.key}</span> is permanently reserved). Restore it to resume editing.
+          This issue is archived (key <span className="font-sans font-semibold tabular-nums">{issue.key}</span> is permanently reserved). Restore it to resume editing.
         </div>
       ) : null}
 
@@ -473,13 +473,13 @@ export default function IssueDetailRoute() {
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-2 text-table text-muted">
                 <span>Source:</span>
-                <span className="font-mono font-semibold text-ink">
+                <span className="font-sans font-semibold text-ink">
                   {issue.provenance.kind}
                 </span>
                 {issue.provenance.runId ? (
                   <Link
                     to={`/w/${workspaceKey}/p/${projectKey}/planner/${issue.provenance.runId}`}
-                    className="rounded bg-info-bg px-2 py-0.5 font-mono text-meta font-semibold text-info hover:underline"
+                    className="rounded bg-info-bg px-2 py-0.5 font-sans text-meta font-semibold text-info tabular-nums hover:underline"
                   >
                     Plan run {issue.provenance.runId}
                   </Link>
@@ -488,7 +488,7 @@ export default function IssueDetailRoute() {
                   <Link
                     key={reqId}
                     to={`/w/${workspaceKey}/p/${projectKey}/requirements`}
-                    className="rounded border border-line bg-surface-subtle px-2 py-0.5 font-mono text-meta font-medium text-ink hover:border-brand"
+                    className="rounded border border-line bg-surface-subtle px-2 py-0.5 font-sans text-meta font-medium text-ink tabular-nums hover:border-brand"
                   >
                     {reqId}
                   </Link>
@@ -511,7 +511,7 @@ export default function IssueDetailRoute() {
                   className="mt-1 inline-flex items-center gap-2 rounded border border-line bg-surface-subtle px-3 py-1.5 text-table hover:border-brand"
                 >
                   <TypeIcon type={parent.type} />
-                  <span className="font-mono font-semibold text-brand">{parent.key}</span>
+                  <span className="font-sans font-semibold text-brand tabular-nums">{parent.key}</span>
                   <span className="text-ink">{parent.title}</span>
                   <StatusBadge status={parent.status} />
                 </Link>
@@ -532,7 +532,7 @@ export default function IssueDetailRoute() {
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <TypeIcon type={child.type} />
-                        <span className="font-mono text-meta font-semibold text-brand">
+                        <span className="font-sans text-meta font-semibold text-brand tabular-nums">
                           {child.key}
                         </span>
                         <span className="truncate text-table text-ink">{child.title}</span>
@@ -568,7 +568,7 @@ export default function IssueDetailRoute() {
                         className="flex items-center justify-between gap-2 rounded border border-line px-3 py-2 hover:bg-surface-subtle"
                       >
                         <span className="flex min-w-0 items-center gap-2">
-                          <span className="font-mono text-meta font-semibold text-brand">
+                          <span className="font-sans text-meta font-semibold text-brand tabular-nums">
                             {b.key}
                           </span>
                           <span className="truncate text-table text-ink">{b.title}</span>
@@ -640,7 +640,7 @@ export default function IssueDetailRoute() {
                       to={`/w/${workspaceKey}/p/${projectKey}/issues/${d.key}`}
                       className="inline-flex items-center gap-1.5 rounded border border-line bg-surface-subtle px-2.5 py-1 text-meta hover:border-brand"
                     >
-                      <span className="font-mono font-semibold text-brand">{d.key}</span>
+                      <span className="font-sans font-semibold text-brand tabular-nums">{d.key}</span>
                       <span className="text-ink">{d.title}</span>
                     </Link>
                   ))}
@@ -672,13 +672,13 @@ export default function IssueDetailRoute() {
                           <MemberAvatar
                             initials={cmt.authorInitials ?? "?"}
                             name={cmt.authorName ?? "Member"}
-                            color={cmt.authorColor ?? "#006B5D"}
+                            color={cmt.authorColor ?? ""}
                             size="xs"
                           />
                           <span className="text-table font-semibold text-ink">
                             {cmt.authorName}
                           </span>
-                          <span className="font-mono text-[11px] text-muted tabular-nums">
+                          <span className="font-sans text-[11px] text-muted tabular-nums">
                             {cmt.createdAt.slice(0, 16).replace("T", " ")} UTC
                           </span>
                           {cmt.editedAt ? (
@@ -804,7 +804,7 @@ export default function IssueDetailRoute() {
                           {ev.action.toLowerCase().replace(/_/g, " ")}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-muted tabular-nums">
+                      <span className="font-sans text-[11px] text-muted tabular-nums">
                         {ev.createdAt.slice(0, 16).replace("T", " ")} UTC
                       </span>
                     </div>
@@ -812,7 +812,7 @@ export default function IssueDetailRoute() {
                       <div className="mt-1 space-y-0.5 text-meta text-muted">
                         {ev.diffs.map((d, idx) => (
                           <div key={idx}>
-                            <span className="font-mono text-ink">{d.field}</span>:{" "}
+                            <span className="font-sans font-medium text-ink">{d.field}</span>:{" "}
                             {d.before ?? "none"} →{" "}
                             <span className="font-medium text-ink">{d.after ?? "none"}</span>
                           </div>
@@ -950,7 +950,7 @@ export default function IssueDetailRoute() {
                   name="storyPoints"
                   defaultValue={issue.storyPoints ?? ""}
                   disabled={!canEditPlanning}
-                  className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-mono text-table text-ink disabled:bg-surface-subtle"
+                  className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-sans text-table text-ink tabular-nums disabled:bg-surface-subtle"
                 >
                   <option value="">Unestimated (—)</option>
                   {STORY_POINT_SCALE.map((pt) => (
@@ -1012,7 +1012,7 @@ export default function IssueDetailRoute() {
                     type="date"
                     defaultValue={issue.startDate ?? ""}
                     disabled={!canEditPlanning}
-                    className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1.5 font-mono text-meta text-ink disabled:bg-surface-subtle"
+                    className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1.5 font-sans text-meta text-ink tabular-nums disabled:bg-surface-subtle"
                   />
                 </div>
                 <div>
@@ -1025,7 +1025,7 @@ export default function IssueDetailRoute() {
                     type="date"
                     defaultValue={issue.dueDate ?? ""}
                     disabled={!canEditPlanning}
-                    className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1.5 font-mono text-meta text-ink disabled:bg-surface-subtle"
+                    className="mt-1 w-full rounded border border-line-strong bg-surface px-2 py-1.5 font-sans text-meta text-ink tabular-nums disabled:bg-surface-subtle"
                   />
                 </div>
               </div>
@@ -1047,17 +1047,17 @@ export default function IssueDetailRoute() {
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Resolution</dt>
-                <dd className="font-mono text-ink">{issue.resolution ?? "Unresolved"}</dd>
+                <dd className="font-sans text-ink">{issue.resolution ?? "Unresolved"}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Created</dt>
-                <dd className="font-mono text-muted tabular-nums">
+                <dd className="font-sans text-muted tabular-nums">
                   {issue.createdAt.slice(0, 10)}
                 </dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Updated</dt>
-                <dd className="font-mono text-muted tabular-nums">
+                <dd className="font-sans text-muted tabular-nums">
                   {issue.updatedAt.slice(0, 10)}
                 </dd>
               </div>

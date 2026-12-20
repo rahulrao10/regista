@@ -12,6 +12,7 @@ Initial ADR series for Regista, 19 December 2026.
 | [0006](0006-capacity-aware-allocation.md) | Explicit skill and capacity constraints with deterministic allocation | Proposed (G3) |
 | [0007](0007-durable-jobs-and-events.md) | Durable Mongo jobs, idempotent publication and event outbox | Accepted (2026-12-20) |
 | [0008](0008-conversational-planning.md) | Saved planning conversations with user-confirmed projects and issues | Proposed |
+| [0009](0009-ui-v2-logo-led-design-system.md) | UI v2 logo-led refined geometric neobrutalism design system & Space Grotesk | Accepted (2026-12-20) |
 
 ## ADR lifecycle
 

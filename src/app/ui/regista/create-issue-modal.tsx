@@ -242,7 +242,7 @@ export function CreateIssueModal({
                 name="storyPoints"
                 value={storyPoints}
                 onChange={(e) => setStoryPoints(e.target.value)}
-                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-mono text-body text-ink tabular-nums"
+                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-sans text-body text-ink tabular-nums"
               >
                 <option value="">Unestimated (—)</option>
                 {STORY_POINT_SCALE.map((pt) => (
@@ -318,7 +318,7 @@ export function CreateIssueModal({
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-mono text-table text-ink"
+                      className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-sans text-table text-ink tabular-nums"
                     />
                   </div>
 
@@ -332,7 +332,7 @@ export function CreateIssueModal({
                       type="date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-mono text-table text-ink"
+                      className="mt-1 w-full rounded border border-line-strong bg-surface px-2.5 py-1.5 font-sans text-table text-ink tabular-nums"
                     />
                   </div>
                 </div>

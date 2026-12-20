@@ -1,8 +1,12 @@
 import type { Preview } from "@storybook/react";
-
 import { withThemeByClassName } from "@storybook/addon-styling";
 
-/* TODO: update import to your tailwind styles file. If you're using Angular, inject this through your angular.json config instead */
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/600.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
 import "../src/app/styles/app-compiled.css";
 
 const preview: Preview = {
@@ -15,26 +19,22 @@ const preview: Preview = {
       },
     },
     backgrounds: {
-      default: "surface",
+      default: "canvas",
       values: [
-        { name: "surface", value: "var(--color-elevation-surface)" },
-        { name: "overlay", value: "var(--color-elevation-surface-overlay)" },
-        { name: "raised", value: "var(--color-elevation-surface-raised)" },
-        { name: "sunken", value: "var(--color-elevation-surface-sunken)" },
+        { name: "canvas", value: "var(--regista-canvas)" },
+        { name: "surface", value: "var(--regista-surface)" },
+        { name: "subtle", value: "var(--regista-surface-subtle)" },
+        { name: "rail", value: "var(--regista-rail-bg)" },
       ],
     },
   },
 
   decorators: [
-    // Adds theme switching support.
-    // NOTE: requires setting "darkMode" to "class" in your tailwind config
     // @ts-ignore
     withThemeByClassName({
       themes: {
         light: "light",
         dark: "dark",
-        lava: "lava",
-        lime: "lime",
       },
       defaultTheme: "light",
     }),

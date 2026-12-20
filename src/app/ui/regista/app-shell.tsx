@@ -98,7 +98,10 @@ export function AppShell({
   }, [searchOpen, searchQuery, wsKey]);
 
   const railNav = (
-    <div className="flex h-full flex-col justify-between bg-rail text-rail-fg">
+    <div
+      data-regista-rail=""
+      className="flex h-full flex-col justify-between bg-rail text-rail-fg"
+    >
       <div>
         <div
           className={cx(
@@ -203,7 +206,7 @@ export function AppShell({
                         : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg"
                     )}
                   >
-                    <span className="rounded bg-rail-border px-1.5 py-0.5 font-mono text-[11px] text-rail-fg">
+                    <span className="rounded bg-rail-border px-1.5 py-0.5 font-sans text-[11px] font-semibold tabular-nums text-rail-fg">
                       {proj.key}
                     </span>
                     <span className="truncate">{proj.name}</span>
@@ -332,7 +335,7 @@ export function AppShell({
                 <FiSearch size={14} aria-hidden="true" />
                 <span className="truncate">Search issues, keys, or projects...</span>
               </span>
-              <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[11px] text-muted md:inline">
+              <kbd className="hidden rounded border border-line bg-surface px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted md:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -395,7 +398,7 @@ export function AppShell({
               >
                 <FiBell size={17} />
                 {unreadCount > 0 ? (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 font-mono text-[10px] font-bold text-white tabular-nums">
+                  <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-danger px-1 font-sans text-[10px] font-bold text-danger-on tabular-nums">
                     {unreadCount}
                   </span>
                 ) : null}
@@ -595,7 +598,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => setSearchOpen(false)}
-                className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-muted hover:text-ink"
+                className="rounded border border-line px-1.5 py-0.5 font-sans text-[11px] font-medium text-muted hover:text-ink"
               >
                 Esc
               </button>
@@ -620,7 +623,7 @@ export function AppShell({
                             className="flex w-full items-center justify-between rounded px-2.5 py-2 text-left hover:bg-surface-subtle"
                           >
                             <span className="flex items-center gap-2">
-                              <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-meta font-semibold text-ink">
+                              <span className="rounded bg-surface-subtle px-1.5 py-0.5 font-sans text-meta font-semibold tabular-nums text-ink">
                                 {p.key}
                               </span>
                               <span className="text-body font-medium text-ink">
@@ -660,7 +663,7 @@ export function AppShell({
                           >
                             <span className="flex min-w-0 items-center gap-2">
                               <TypeIcon type={issue.type} />
-                              <span className="font-mono text-meta text-muted">
+                              <span className="font-sans text-meta font-semibold tabular-nums text-muted">
                                 {issue.key}
                               </span>
                               <span className="truncate text-body text-ink">
