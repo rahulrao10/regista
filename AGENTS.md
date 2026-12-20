@@ -19,19 +19,19 @@ Regista is an AI-assisted project planning and assignment workspace built with a
 3. **Shared pure domain rules:** Status state machine, blocked-dependency checks, parent/child & DAG cycle validation, leaf workload calculations, and RBAC permission checks MUST live in `shared/domain/` and be reused identically across UI, fixture adapter, and Express services.
 4. **No fake features or production demo auth:** Do not expose dead/placeholder nav links (Timeline/Forms remain deferred to G4). G1 fixture role switching MUST be explicitly labeled development-only and disabled in G2 live mode.
 
-## Design System & Typography Rules (Locked v1.0)
+## Design System & Typography Rules (Locked v2.0 — ADR-0009)
 
-Follow [docs/specs/03_UI_UX_SPECIFICATION.md](docs/specs/03_UI_UX_SPECIFICATION.md) Section 3 strictly:
+Follow [docs/specs/08_UI_V2_IMPLEMENTATION_SPECIFICATION.md](docs/specs/08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) §2 and [docs/specs/03_UI_UX_SPECIFICATION.md](docs/specs/03_UI_UX_SPECIFICATION.md) Section 3 strictly:
 
-- **Semantic tokens only:** Use Regista semantic CSS variables (`--regista-*`) and their mapped Tailwind utility classes (`bg-canvas`, `bg-surface`, `bg-rail`, `text-ink`, `text-muted`, `border-line`, `bg-brand`, etc.). Do NOT introduce raw hex color literals or legacy Atlassian/Jira Blue classes in feature components.
-- **Identity & themes:** Support **Light (default)**, **Dark**, and **System** themes only. Never reintroduce upstream `"Jira Clone"` strings, external upstream links, or novelty themes (`barbie`, `lava`, `lime`).
+- **Aesthetic & semantic tokens only:** Follow **refined geometric neobrutalism** using the logo-derived semantic palette (`--regista-*`) and mapped Tailwind classes (`bg-canvas`, `bg-surface`, `bg-rail`, `text-ink`, `text-muted`, `border-line`, `bg-brand`, `bg-reggie`, `bg-status-*`, `text-danger-on`, etc.). Royal blue (`#203FAD`/`#8DA9FF`) is product primary; violet (`#6D28DB`/`#B79BFF`) is reserved for Reggie/Planner AI surfaces; turquoise (`#076C72`/`#64DDE0`) is In Progress/highlights; coral (`#9A441F`/`#FFA98E`) is In Review/attention. Do NOT introduce raw hex color literals, legacy v1 sage-green shades, or Atlassian/Jira Blue classes in feature components.
+- **Identity & themes:** Support **Light (default)**, **Dark**, and **System** themes only (`color-scheme` set per theme). Never reintroduce upstream `"Jira Clone"` strings, external upstream links, or novelty themes (`barbie`, `lava`, `lime`).
 - **Typography:**
-  - Primary UI font: self-hosted `Inter` (`font-sans`, fallback `system-ui, -apple-system, sans-serif`).
-  - Monospace font: self-hosted `JetBrains Mono` (`font-mono`, fallback `ui-monospace, monospace`) for issue keys (`REG-12`), story-point chips (`5 pts` / `—`), and code/markdown literals.
-  - Always apply `tabular-nums` to KPI counters, story points, percentages, dates, and workload tables.
-  - Type scale: Page titles `24–28px` semibold (`-0.02em`), section headers `16–18px` semibold, body `14px`, dense tables `13–14px`, metadata/badges `12px` (never use `12px` for primary KPI values).
-- **Spacing, radii & elevation:** Use the `4/8/12/16/20/24/32px` spacing scale; `6px` inputs/buttons/pills, `10px` cards/panels, `16px` dialogs/drawers; border-first surfaces with shadows reserved for popovers, menus, and dialogs.
-- **Accessibility (WCAG 2.2 AA):** Never communicate status or priority by color alone (always include text + distinct icon/weight); provide keyboard alternatives to every drag-and-drop action; preserve visible `2px` focus rings (`--regista-focus`); return focus when closing dialogs/drawers; respect `prefers-reduced-motion`.
+  - Single primary UI font: self-hosted **`Space Grotesk`** (`font-sans`, weights 400/500/600/700, fallback `system-ui, -apple-system, sans-serif`) used across all UI text, issue keys (`REG-12`), story-point chips (`5 pts` / `—`), role pills, badges, and dates.
+  - Monospace font: self-hosted **`JetBrains Mono`** (`font-mono`, fallback `ui-monospace, monospace`) reserved strictly for genuine code and Markdown literals.
+  - Always apply `tabular-nums` to KPI counters, issue keys, story points, percentages, dates, and workload tables.
+  - Type scale: Page titles `32/40px` (`28/36px` mobile) bold (`-0.02em`), section headers `20/28px` bold, card titles `16/24px` semibold, body `14/21px`, nav/CTA `14/20px` semibold, dense tables `13/19px`, metadata/badges `12/16px` (never use `12px` for primary KPI values).
+- **Spacing, radii & elevation:** Use the `4/8/12/16/20/24/32px` spacing scale; geometric radii `0px` (`none`), `2px` (`sm`), `4px` (`DEFAULT`/`md`), `6px` (`lg`), `8px` (`xl`), `full` for avatars/dots/pills only; border-first surfaces (`1px` semantic borders, `2px` focus ring & key emphasis) with ink-tuned shadows reserved strictly for popovers and dialogs.
+- **Accessibility (WCAG 2.2 AA):** Never communicate status or priority by color alone (always include text + distinct icon/weight); provide keyboard alternatives to every drag-and-drop action; preserve visible `2px` focus rings (`--regista-focus` on canvas, `--regista-rail-focus` `#91ABFF` on dark rail); return focus when closing dialogs/drawers; respect `prefers-reduced-motion`.
 
 ## Domain Invariants (Never Violate)
 

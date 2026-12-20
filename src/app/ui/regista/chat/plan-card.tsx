@@ -115,7 +115,7 @@ export function PlanCard({ part, plan, project, workspace, busy, onSave, onPubli
                 <span className={cx("min-w-0 break-words text-body text-ink", !leaf && "font-semibold")}>{item.title}</span>
               </button>
               <div className="flex min-h-[1.625rem] items-center gap-2 pl-6 sm:pl-0">
-                {issueKey && project && <Link to={`/w/${workspace}/p/${project.key}/issues/${issueKey}`} className="font-mono text-meta text-link underline">{issueKey}</Link>}
+                {issueKey && project && <Link to={`/w/${workspace}/p/${project.key}/issues/${issueKey}`} className="font-sans text-meta text-link tabular-nums underline">{issueKey}</Link>}
                 {leaf && <PointsChip points={item.storyPoints} />}
                 {leaf && (person
                   ? <span className="inline-flex items-center gap-1.5 text-meta text-ink"><MemberAvatar initials={person.initials} name={person.userName} color={person.avatarColor} size="xs" />{person.userName.split(" ")[0]}</span>

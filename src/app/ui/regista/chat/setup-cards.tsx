@@ -97,7 +97,7 @@ export function ProjectSetup({ part, workspace, userId, busy, onConfirm }: Setup
     return (
       <section aria-label={`Project ${card.name}`} className={cx(cardClass, "p-4 sm:p-5")}>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded bg-brand-tint px-2 py-0.5 font-mono text-meta font-semibold text-brand">{card.createdKey}</span>
+          <span className="rounded bg-brand-tint px-2 py-0.5 font-sans text-meta font-semibold text-brand tabular-nums">{card.createdKey}</span>
           <h3 className="text-section font-semibold text-ink">{card.name}</h3>
           <span className="ml-auto inline-flex items-center gap-1.5 text-meta font-medium text-success"><FiCheckCircle size={14} aria-hidden="true" /> Created</span>
         </div>
@@ -140,7 +140,7 @@ export function ProjectSetup({ part, workspace, userId, busy, onConfirm }: Setup
         <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-6 sm:p-5">
           <label className="grid min-w-0 gap-1.5 text-table font-medium text-ink col-span-2 sm:col-span-4">Project name<input required maxLength={100} {...text("name")} /></label>
           <label className="grid min-w-0 gap-1.5 text-table font-medium text-ink col-span-2">Key
-            <input required maxLength={10} pattern="[A-Za-z][A-Za-z0-9]{1,9}" title="Use 2–10 letters or numbers, starting with a letter." {...text("key")} className={cx(field, "font-mono uppercase")} />
+            <input required maxLength={10} pattern="[A-Za-z][A-Za-z0-9]{1,9}" title="Use 2–10 letters or numbers, starting with a letter." {...text("key")} className={cx(field, "font-sans uppercase tabular-nums")} />
           </label>
           <label className="grid min-w-0 gap-1.5 text-table font-medium text-ink col-span-2 sm:col-span-6">Goal<textarea rows={2} maxLength={400} {...text("objective")} /></label>
           <label className="grid min-w-0 gap-1.5 text-table font-medium text-ink sm:col-span-2">Plan from<input type="date" required {...text("windowStart")} /></label>

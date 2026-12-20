@@ -27,3 +27,8 @@ pnpm-debug.log*
 
 # OS metadata
 .DS_Store
+
+# Local agent skills (local use only)
+.agents/
+.claude/
+skills-lock.json

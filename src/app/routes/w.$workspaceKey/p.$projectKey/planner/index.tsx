@@ -155,7 +155,7 @@ function FixturePlanner() {
             <h1 className="text-section font-semibold text-ink">
               Approval-First Planner
             </h1>
-            <span className="rounded bg-caution-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-caution">
+            <span className="rounded bg-caution-bg px-2 py-0.5 font-sans text-[11px] font-semibold text-caution">
               G1 Simulated Fixture Mode
             </span>
           </div>
@@ -186,7 +186,7 @@ function FixturePlanner() {
               {documents.map((doc) => (
                 <div key={doc.id} className="flex items-center justify-between">
                   <span className="font-medium text-ink">{doc.title}</span>
-                  <span className="font-mono text-meta text-muted">
+                  <span className="font-sans text-meta text-muted tabular-nums">
                     rev {doc.currentRevision.revision} ·{" "}
                     {doc.currentRevision.requirementRefs.length} REQ refs
                   </span>
@@ -345,11 +345,11 @@ function FixturePlanner() {
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-3 text-meta text-muted tabular-nums">
                       <span>Requested by {run.requestedByName}</span>
-                      <span className="font-mono">
+                      <span className="font-sans tabular-nums">
                         Window {run.windowStart} → {run.windowEnd}
                       </span>
                       {latestRev ? (
-                        <span className="font-mono">
+                        <span className="font-sans tabular-nums">
                           Rev {latestRev.revision} · {latestRev.items.length} draft items
                         </span>
                       ) : null}

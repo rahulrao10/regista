@@ -15,6 +15,7 @@ Regista is the working name, taken from the supplied workspace examples. This sp
 | 5 | [05_TECHNICAL_ARCHITECTURE.md](05_TECHNICAL_ARCHITECTURE.md) | MERN migration, APIs, data, reliability and security | Full stack |
 | 6 | [06_IMPLEMENTATION_PLAN.md](06_IMPLEMENTATION_PLAN.md) | UI-first sequence, upstream inventory, tasks and test gates | Engineering, QA |
 | 7 | [07_MERN_PORT_PLAN.md](07_MERN_PORT_PLAN.md) | Confirmed port decisions and acceptance checks | Engineering, QA |
+| 8 | [08_UI_V2_IMPLEMENTATION_SPECIFICATION.md](08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) | UI v2 logo-led design tokens, Space Grotesk typography, and screen-by-screen redesign contract | Frontend, design |
 
 Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; Layer 3 owns presentation. Layer 4 specializes orchestrator behavior; Layer 5 owns service contracts. Layer 6 sequences delivery, not scope. If a document conflicts with another, resolve the inconsistency in a tracked decision before implementing it. Every story should cite a functional requirement ID, UI screen (if any), and an acceptance test.
 
@@ -62,4 +63,4 @@ Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; 
 | D6 | Scrum/sprints vs Kanban? | Kanban first; sprint management later. |
 | D7 | What is required to close an issue? | Lead can close after Done, with reopen reason. |
 | D8 | Real-time delivery requirement? | SSE after durable commits; polling fallback. |
-| D9 | Product name and palette? | **Closed (2026-12-20):** Regista identity locked; warm neutral + dark ink rail + teal/copper tokens, Light/Dark/System themes, and self-hosted `Inter` + `JetBrains Mono` in Layer 3. |
+| D9 | Product name and palette? | **Closed (v2.0, 2026-12-20, ADR-0009):** Regista UI v2 logo-led refined geometric neobrutalism (royal blue/violet/turquoise/coral + cool neutral canvas & dark ink rail), Light/Dark/System themes, and self-hosted `Space Grotesk` (with `JetBrains Mono` reserved strictly for code/Markdown literals). |

@@ -20,6 +20,7 @@ Follow the [root setup instructions](../README.md) and run `npm run dev` from th
 | [Technical architecture](specs/05_TECHNICAL_ARCHITECTURE.md) | Migration, services, collections, typed API contracts |
 | [Implementation plan](specs/06_IMPLEMENTATION_PLAN.md) | Sequenced tickets, acceptance tests and quality gates |
 | [MERN port plan](specs/07_MERN_PORT_PLAN.md) | Confirmed port decisions, delivery sequence and validation |
+| [UI v2 implementation spec](specs/08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) | Logo-led refined geometric neobrutalism tokens, Space Grotesk typography, screen-by-screen redesign plan |
 | [Jira clone baseline](BASELINE.md) | Reference behavior map, dependencies and smoke-test results |
 
 ## Architecture decision records

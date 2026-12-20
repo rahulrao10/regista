@@ -30,11 +30,11 @@ export function DeleteProject({ project, error }: { project: Project; error?: st
             <Form method="post" className="mt-5">
               <input type="hidden" name="_intent" value="delete" />
               <label htmlFor="delete-key" className="block text-table font-medium">
-                Type <span className="font-mono font-semibold">{project.key}</span> to confirm
+                Type <span className="font-sans font-semibold tabular-nums">{project.key}</span> to confirm
               </label>
               <input id="delete-key" name="confirmKey" value={typed} onChange={(event) => setTyped(event.target.value)}
                 autoComplete="off" spellCheck={false} disabled={deleting}
-                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-mono text-body text-ink" />
+                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-sans text-body text-ink tabular-nums" />
               {error && <p role="alert" className="mt-2 text-table text-danger">{error}</p>}
               <div className="mt-6 flex justify-end gap-2">
                 <AlertDialog.Cancel disabled={deleting} className="rounded border border-line-strong px-4 py-2 text-body font-medium hover:bg-surface-subtle">Cancel</AlertDialog.Cancel>

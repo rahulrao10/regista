@@ -57,7 +57,7 @@ export function StartChat({ workspace, projectKey, title, description, placehold
                 <li key={entry.id}>
                   <Link to={conversationUrl(workspace, entry)} className="flex items-center justify-between gap-4 px-1 py-3 text-body text-ink hover:text-brand">
                     <span className="min-w-0 truncate">{entry.title}</span>
-                    {entry.project && <span className="shrink-0 rounded bg-brand-tint px-2 py-0.5 font-mono text-meta font-semibold text-brand">{entry.project.key}</span>}
+                    {entry.project && <span className="shrink-0 rounded bg-brand-tint px-2 py-0.5 font-sans text-meta font-semibold text-brand tabular-nums">{entry.project.key}</span>}
                   </Link>
                 </li>
               ))}

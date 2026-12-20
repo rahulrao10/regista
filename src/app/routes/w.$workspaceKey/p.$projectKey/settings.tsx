@@ -111,7 +111,7 @@ export default function ProjectSettingsRoute() {
               <div className="text-meta font-semibold text-muted">
                 Immutable key
               </div>
-              <div className="mt-1 rounded border border-line bg-surface-subtle px-3 py-2 font-mono text-body font-semibold text-muted">
+              <div className="mt-1 rounded border border-line bg-surface-subtle px-3 py-2 font-sans text-body font-semibold text-muted tabular-nums">
                 {project.key}
               </div>
             </div>
@@ -154,7 +154,7 @@ export default function ProjectSettingsRoute() {
                 name="timezone"
                 defaultValue={project.timezone}
                 disabled={!canManage || isArchived}
-                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-mono text-table text-ink disabled:bg-surface-subtle"
+                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-sans text-table text-ink disabled:bg-surface-subtle"
               />
             </div>
             <div>
@@ -167,14 +167,14 @@ export default function ProjectSettingsRoute() {
                 type="date"
                 defaultValue={project.targetDate ?? ""}
                 disabled={!canManage || isArchived}
-                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-mono text-table text-ink disabled:bg-surface-subtle"
+                className="mt-1 w-full rounded border border-line-strong bg-surface px-3 py-2 font-sans text-table text-ink tabular-nums disabled:bg-surface-subtle"
               />
             </div>
             <div>
               <div className="text-meta font-semibold text-muted">
                 Story-point scale (beta default)
               </div>
-              <div className="mt-1 rounded border border-line bg-surface-subtle px-3 py-2 font-mono text-table text-muted">
+              <div className="mt-1 rounded border border-line bg-surface-subtle px-3 py-2 font-sans text-table text-muted tabular-nums">
                 {project.pointScale.join(", ")}
               </div>
             </div>

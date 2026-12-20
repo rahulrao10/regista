@@ -1,4 +1,4 @@
-import { CSSProperties, useEffect } from "react";
+import { useEffect } from "react";
 import type { LoaderFunction, V2_MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import {
@@ -12,13 +12,12 @@ import {
   useLoaderData,
 } from "@remix-run/react";
 import cx from "classix";
-import inter400 from "@fontsource/inter/400.css";
-import inter500 from "@fontsource/inter/500.css";
-import inter600 from "@fontsource/inter/600.css";
-import inter700 from "@fontsource/inter/700.css";
+import spaceGrotesk400 from "@fontsource/space-grotesk/400.css";
+import spaceGrotesk500 from "@fontsource/space-grotesk/500.css";
+import spaceGrotesk600 from "@fontsource/space-grotesk/600.css";
+import spaceGrotesk700 from "@fontsource/space-grotesk/700.css";
 import jetbrains400 from "@fontsource/jetbrains-mono/400.css";
 import jetbrains500 from "@fontsource/jetbrains-mono/500.css";
-import jetbrains600 from "@fontsource/jetbrains-mono/600.css";
 import toastifyCss from "react-toastify/dist/ReactToastify.css";
 import {
   Theme,
@@ -34,13 +33,12 @@ import styles from "./styles/app-compiled.css";
 
 export const links = () => {
   return [
-    { rel: "stylesheet", href: inter400 },
-    { rel: "stylesheet", href: inter500 },
-    { rel: "stylesheet", href: inter600 },
-    { rel: "stylesheet", href: inter700 },
+    { rel: "stylesheet", href: spaceGrotesk400 },
+    { rel: "stylesheet", href: spaceGrotesk500 },
+    { rel: "stylesheet", href: spaceGrotesk600 },
+    { rel: "stylesheet", href: spaceGrotesk700 },
     { rel: "stylesheet", href: jetbrains400 },
     { rel: "stylesheet", href: jetbrains500 },
-    { rel: "stylesheet", href: jetbrains600 },
     { rel: "stylesheet", href: styles },
     { rel: "stylesheet", href: toastifyCss },
     { rel: "icon", type: "image/svg+xml", href: "/images/regista.svg" },
@@ -116,29 +114,25 @@ const App = (): JSX.Element => {
   );
 };
 
-const errorComponentStyle: CSSProperties = {
-  maxWidth: "520px",
-  width: "85%",
-  margin: "4rem auto",
-  textAlign: "center",
-  color: "#202C2B",
-  fontFamily: "Inter, system-ui, sans-serif",
-};
-
 export function ErrorBoundary({ error }: { error: Error }) {
   console.error(error);
   return (
-    <html lang="en">
+    <html lang="en" className="h-full light">
       <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Regista — Unexpected Error</title>
+        <Meta />
+        <Links />
       </head>
-      <body style={{ backgroundColor: "#F7F7F3" }}>
-        <div style={errorComponentStyle}>
+      <body className="flex min-h-full items-center justify-center bg-canvas p-6 font-sans text-body text-ink antialiased">
+        <div className="w-full max-w-lg">
           <Error500
             message="An unexpected error occurred in Regista. Return to your workspace and retry."
             href="/"
           />
         </div>
+        <Scripts />
       </body>
     </html>
   );
@@ -146,19 +140,22 @@ export function ErrorBoundary({ error }: { error: Error }) {
 
 export function CatchBoundary() {
   return (
-    <html lang="en">
+    <html lang="en" className="h-full light">
       <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
         <title>Regista — Page Not Found</title>
         <Meta />
         <Links />
       </head>
-      <body className="bg-canvas text-ink">
-        <div style={errorComponentStyle}>
+      <body className="flex min-h-full items-center justify-center bg-canvas p-6 font-sans text-body text-ink antialiased">
+        <div className="w-full max-w-lg">
           <Error404
             message="The workspace or page you requested could not be found."
             href="/"
           />
         </div>
+        <Scripts />
       </body>
     </html>
   );

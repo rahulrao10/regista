@@ -123,7 +123,7 @@ export default function WorkspaceSettingsRoute() {
           </div>
           <div>
             <div className="text-meta font-semibold text-muted">Workspace key</div>
-            <div className="mt-1 rounded border border-line bg-surface-subtle px-3 py-2 font-mono text-body text-muted">
+            <div className="mt-1 rounded border border-line bg-surface-subtle px-3 py-2 font-sans text-body text-muted tabular-nums">
               {workspace.key}
             </div>
           </div>
@@ -259,10 +259,10 @@ export default function WorkspaceSettingsRoute() {
                 <span className="font-semibold text-ink">{ev.actorName}</span>{" "}
                 <span className="text-muted">{ev.action.toLowerCase().replace(/_/g, " ")}</span>{" "}
                 {ev.issueKey ? (
-                  <span className="font-mono font-medium text-brand">{ev.issueKey}</span>
+                  <span className="font-sans font-medium text-brand tabular-nums">{ev.issueKey}</span>
                 ) : null}
               </div>
-              <span className="font-mono text-meta text-muted tabular-nums">
+              <span className="font-sans text-meta text-muted tabular-nums">
                 {ev.createdAt.slice(0, 16).replace("T", " ")} UTC
               </span>
             </div>

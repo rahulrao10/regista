@@ -233,12 +233,12 @@ export default function BoardRoute() {
                     <h2 className="text-table font-semibold text-ink">
                       {ISSUE_STATUS_LABELS[status]}
                     </h2>
-                    <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[11px] font-semibold text-muted tabular-nums">
+                    <span className="rounded bg-surface px-1.5 py-0.5 font-sans text-[11px] font-semibold text-muted tabular-nums">
                       {laneItems.length}
                     </span>
                   </div>
                   <span
-                    className="font-mono text-[11px] text-muted tabular-nums"
+                    className="font-sans text-[11px] text-muted tabular-nums"
                     title="Executable leaf story points in this column"
                   >
                     {lanePoints} pts
@@ -286,7 +286,7 @@ export default function BoardRoute() {
                               <TypeIcon type={issue.type} />
                               <Link
                                 to={`/w/${workspaceKey}/p/${projectKey}/issues/${issue.key}`}
-                                className="font-mono text-meta font-semibold text-brand hover:underline"
+                                className="font-sans text-meta font-semibold text-brand tabular-nums hover:underline"
                               >
                                 {issue.key}
                               </Link>
@@ -321,7 +321,7 @@ export default function BoardRoute() {
                             <div className="flex items-center gap-2">
                               <PointsChip points={issue.storyPoints} />
                               {issue.dueDate ? (
-                                <span className="font-mono text-[11px] text-muted tabular-nums">
+                                <span className="font-sans text-[11px] text-muted tabular-nums">
                                   {issue.dueDate}
                                 </span>
                               ) : null}
