@@ -55,7 +55,7 @@ export function TypeIcon({
   const cfg = iconMap[type];
   return (
     <span
-      className={cx("inline-flex items-center gap-1.5", cfg.color, className)}
+      className={cx("relative inline-flex items-center gap-1.5", cfg.color, className)}
       title={ISSUE_TYPE_LABELS[type]}
     >
       {cfg.icon}

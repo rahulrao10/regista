@@ -24,10 +24,8 @@ import {
 import { parseIssueFilterParams } from "@app/lib/filter-params";
 import {
   ISSUE_GROUP_BY,
-  ISSUE_PRIORITIES,
   ISSUE_PRIORITY_LABELS,
   ISSUE_SORT_FIELDS,
-  ISSUE_STATUSES,
   ISSUE_STATUS_LABELS,
   ISSUE_TYPE_LABELS,
   STORY_POINT_SCALE,
@@ -46,14 +44,15 @@ import type {
 import { canPerform } from "@shared/domain";
 import { FilterBar } from "@app/ui/regista/filter-bar";
 import {
+  AssigneeCellControl,
+  PriorityCellControl,
+  StatusCellControl,
+} from "@app/ui/regista/list-controls";
+import {
   BlockedBadge,
   EmptyState,
   ErrorBanner,
-  MemberAvatar,
   PointsChip,
-  PriorityBadge,
-  ProvenanceBadge,
-  StatusBadge,
   TypeIcon,
 } from "@app/ui/regista/primitives";
 
@@ -274,12 +273,12 @@ export default function ListRoute() {
       <tr
         key={issue.id}
         className={cx(
-          "border-b border-line transition-colors hover:bg-surface-subtle/70",
+          "group border-b border-line transition-colors hover:bg-surface-subtle/70",
           isContextualAncestor && "bg-surface-subtle/40 opacity-75"
         )}
       >
         {/* Sticky Work Key + Tree Title */}
-        <td className="sticky left-0 z-10 min-w-[320px] max-w-[460px] bg-surface px-3 py-2.5">
+        <td className="sticky left-0 z-10 min-w-[240px] max-w-[360px] bg-surface px-3 py-2.5 transition-colors group-hover:bg-surface-subtle">
           <div
             className="flex items-center gap-1.5"
             style={{ paddingLeft: `${depth * 20}px` }}
@@ -316,71 +315,40 @@ export default function ListRoute() {
             {isContextualAncestor ? (
               <span className="shrink-0 text-[11px] italic text-muted">(context)</span>
             ) : null}
-            <ProvenanceBadge runId={issue.provenance.runId} />
           </div>
         </td>
 
         {visibleCols.assignee ? (
-          <td className="whitespace-nowrap px-3 py-2">
-            {canEditPlanning ? (
-              <select
-                aria-label={`Assignee for ${issue.key}`}
-                value={issue.assigneeId ?? ""}
-                onChange={(e) => submitInline(issue, "assigneeId", e.target.value)}
-                className="rounded border border-transparent bg-transparent px-1.5 py-1 text-table text-ink hover:border-line-strong focus:border-brand"
-              >
-                <option value="">Unassigned</option>
-                {eligibleMembers.map((m) => (
-                  <option key={m.userId} value={m.userId}>
-                    {m.user.name}
-                  </option>
-                ))}
-              </select>
-            ) : owner ? (
-              <span className="inline-flex items-center gap-1.5 text-table text-ink">
-                <MemberAvatar
-                  initials={owner.initials}
-                  name={owner.name}
-                  color={owner.avatarColor}
-                  size="xs"
-                />
-                {owner.name}
-              </span>
-            ) : (
-              <span className="text-meta text-muted">Unassigned</span>
-            )}
+          <td className="whitespace-nowrap px-2 py-2">
+            <AssigneeCellControl
+              issueKey={issue.key}
+              owner={owner}
+              eligibleMembers={eligibleMembers}
+              canEdit={canEditPlanning}
+              onChange={(userId) => submitInline(issue, "assigneeId", userId)}
+            />
           </td>
         ) : null}
 
         {visibleCols.priority ? (
-          <td className="whitespace-nowrap px-3 py-2">
-            {canEditPlanning ? (
-              <select
-                aria-label={`Priority for ${issue.key}`}
-                value={issue.priority}
-                onChange={(e) => submitInline(issue, "priority", e.target.value)}
-                className="rounded border border-transparent bg-transparent px-1.5 py-1 text-table text-ink hover:border-line-strong focus:border-brand"
-              >
-                {ISSUE_PRIORITIES.map((p) => (
-                  <option key={p} value={p}>
-                    {ISSUE_PRIORITY_LABELS[p]}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <PriorityBadge priority={issue.priority} />
-            )}
+          <td className="whitespace-nowrap px-2 py-2">
+            <PriorityCellControl
+              issueKey={issue.key}
+              priority={issue.priority}
+              canEdit={canEditPlanning}
+              onChange={(next) => submitInline(issue, "priority", next)}
+            />
           </td>
         ) : null}
 
         {visibleCols.storyPoints ? (
-          <td className="whitespace-nowrap px-3 py-2">
+          <td className="whitespace-nowrap px-2 py-2">
             {canEditPlanning ? (
               <select
                 aria-label={`Story points for ${issue.key}`}
                 value={issue.storyPoints ?? ""}
                 onChange={(e) => submitInline(issue, "storyPoints", e.target.value)}
-                className="rounded border border-transparent bg-transparent px-1.5 py-1 font-sans text-meta text-ink tabular-nums hover:border-line-strong focus:border-brand"
+                className="rounded border border-transparent bg-transparent px-1 py-1 font-sans text-meta text-ink tabular-nums hover:border-line-strong focus:border-brand"
               >
                 <option value="">—</option>
                 {STORY_POINT_SCALE.map((pt) => (
@@ -396,34 +364,24 @@ export default function ListRoute() {
         ) : null}
 
         {visibleCols.status ? (
-          <td className="whitespace-nowrap px-3 py-2">
-            {canEditStatus ? (
-              <select
-                aria-label={`Status for ${issue.key}`}
-                value={issue.status}
-                onChange={(e) => submitInline(issue, "status", e.target.value)}
-                className="rounded border border-transparent bg-transparent px-1.5 py-1 text-meta font-medium text-ink hover:border-line-strong focus:border-brand"
-              >
-                {ISSUE_STATUSES.map((st) => (
-                  <option key={st} value={st}>
-                    {ISSUE_STATUS_LABELS[st]}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <StatusBadge status={issue.status} />
-            )}
+          <td className="whitespace-nowrap px-2 py-2">
+            <StatusCellControl
+              issueKey={issue.key}
+              status={issue.status}
+              canEdit={canEditStatus}
+              onChange={(next) => submitInline(issue, "status", next)}
+            />
           </td>
         ) : null}
 
         {visibleCols.dueDate ? (
-          <td className="whitespace-nowrap px-3 py-2 font-sans text-meta text-muted tabular-nums">
+          <td className="whitespace-nowrap px-2 py-2 font-sans text-meta text-muted tabular-nums">
             {issue.dueDate ?? "—"}
           </td>
         ) : null}
 
         {visibleCols.blocked ? (
-          <td className="whitespace-nowrap px-3 py-2">
+          <td className="whitespace-nowrap px-2.5 py-2">
             {issue.isBlocked ? (
               <BlockedBadge blockerKeys={issue.unresolvedBlockerKeys} />
             ) : (
@@ -566,12 +524,12 @@ export default function ListRoute() {
                   <th className="sticky left-0 z-20 bg-surface-subtle px-3 py-2.5">
                     Work item ({page.total})
                   </th>
-                  {visibleCols.assignee ? <th className="px-3 py-2.5">Assignee</th> : null}
-                  {visibleCols.priority ? <th className="px-3 py-2.5">Priority</th> : null}
-                  {visibleCols.storyPoints ? <th className="px-3 py-2.5">Points</th> : null}
-                  {visibleCols.status ? <th className="px-3 py-2.5">Status</th> : null}
-                  {visibleCols.dueDate ? <th className="px-3 py-2.5">Due</th> : null}
-                  {visibleCols.blocked ? <th className="px-3 py-2.5">Blocked</th> : null}
+                  {visibleCols.assignee ? <th className="px-2 py-2.5">Assignee</th> : null}
+                  {visibleCols.priority ? <th className="px-2 py-2.5">Priority</th> : null}
+                  {visibleCols.storyPoints ? <th className="px-2 py-2.5">Points</th> : null}
+                  {visibleCols.status ? <th className="px-2 py-2.5">Status</th> : null}
+                  {visibleCols.dueDate ? <th className="px-2 py-2.5">Due</th> : null}
+                  {visibleCols.blocked ? <th className="px-2.5 py-2.5">Blocked</th> : null}
                   {visibleCols.resolution ? <th className="px-3 py-2.5">Resolution</th> : null}
                   {visibleCols.updatedAt ? <th className="px-3 py-2.5">Updated</th> : null}
                 </tr>

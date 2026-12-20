@@ -152,7 +152,7 @@ export default function BoardRoute() {
   };
 
   return (
-    <div className="flex h-full flex-col px-4 py-5 sm:px-6 lg:px-8">
+    <div className="flex min-h-full min-w-0 flex-col px-4 py-5 sm:px-6 lg:px-8">
       <FilterBar
         members={members}
         currentUserId={session.user.id}
@@ -340,7 +340,7 @@ export default function BoardRoute() {
 
                           {/* Accessible keyboard status-move alternative to drag/drop */}
                           {canMove ? (
-                            <div className="mt-2">
+                            <div className="relative mt-2">
                               <label htmlFor={`move-${issue.id}`} className="sr-only">
                                 Move {issue.key} to status
                               </label>
