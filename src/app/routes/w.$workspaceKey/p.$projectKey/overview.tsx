@@ -67,18 +67,7 @@ const PRIORITY_BAR_COLORS: Record<IssuePriority, string> = {
 };
 
 const TONES = {
-  green: { box: "border-success/30 bg-success-bg", hover: "hover:border-success", text: "text-success" },
-  teal: {
-    box: "border-status-progress/30 bg-status-progress-bg",
-    hover: "hover:border-status-progress",
-    text: "text-status-progress",
-  },
   blue: { box: "border-brand/30 bg-brand-tint", hover: "hover:border-brand", text: "text-brand" },
-  coral: {
-    box: "border-status-review/30 bg-status-review-bg",
-    hover: "hover:border-status-review",
-    text: "text-status-review",
-  },
   red: { box: "border-danger/30 bg-danger-bg", hover: "hover:border-danger", text: "text-danger" },
   amber: { box: "border-caution/30 bg-caution-bg", hover: "hover:border-caution", text: "text-caution" },
   violet: { box: "border-reggie/30 bg-reggie-tint", hover: "hover:border-reggie", text: "text-reggie" },
@@ -145,7 +134,7 @@ export default function OverviewRoute() {
           value={metrics.counters.completedLast7d}
           subtitle={`Ref date ${metrics.windowReferenceDate}`}
           to={`${base}/list?status=DONE`}
-          tone="green"
+          accent="text-success"
         />
         <KpiCard
           label="Updated (last 7d)"
@@ -153,7 +142,6 @@ export default function OverviewRoute() {
           value={metrics.counters.updatedLast7d}
           subtitle="Unique edited items"
           to={`${base}/list?sort=updatedAt&sortDir=desc`}
-          tone="teal"
         />
         <KpiCard
           label="Created (last 7d)"
@@ -161,7 +149,6 @@ export default function OverviewRoute() {
           value={metrics.counters.createdLast7d}
           subtitle="All in-scope types"
           to={`${base}/list?sort=createdAt&sortDir=desc`}
-          tone="blue"
         />
         <KpiCard
           label="Due next 7d"
@@ -177,7 +164,7 @@ export default function OverviewRoute() {
               ? `${base}/list?overdue=true`
               : `${base}/list?sort=dueDate`
           }
-          tone={metrics.counters.overdueCount > 0 ? "red" : "coral"}
+          accent={metrics.counters.overdueCount > 0 ? "text-danger" : undefined}
         />
       </div>
 
@@ -628,23 +615,23 @@ function KpiCard({
   value,
   subtitle,
   to,
-  tone,
+  accent,
 }: {
   label: string;
   icon: "completed" | "updated" | "created" | "due-next-7d";
   value: number;
   subtitle: string;
   to: string;
-  tone: Tone;
+  accent?: string;
 }) {
   return (
     <Link
       to={to}
-      className={`flex items-start justify-between gap-2 rounded-lg border p-4 transition-colors ${TONES[tone].box} ${TONES[tone].hover}`}
+      className="flex items-start justify-between gap-2 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand"
     >
       <div>
         <div className="text-meta font-medium text-muted">{label}</div>
-        <div className={`mt-1 text-page font-semibold tabular-nums ${TONES[tone].text}`}>
+        <div className={`mt-1 text-page font-semibold tabular-nums ${accent ?? "text-ink"}`}>
           {value}
         </div>
         <div className="mt-1 text-meta text-muted">{subtitle}</div>
