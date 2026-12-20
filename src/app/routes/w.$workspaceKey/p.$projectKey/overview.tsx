@@ -3,7 +3,7 @@ import type { LoaderFunction, V2_MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Link, useLoaderData, useOutletContext, useParams } from "@remix-run/react";
 import invariant from "tiny-invariant";
-import { FiAlertTriangle, FiArrowRight, FiCpu } from "react-icons/fi";
+import { FiAlertTriangle, FiArrowRight, FiCpu, FiPlus } from "react-icons/fi";
 import {
   requireAuthenticatedApi,
   throwLoaderApiError,
@@ -353,9 +353,16 @@ export default function OverviewRoute() {
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 truncate">
                       <span className="font-semibold text-ink">{ev.actorName}</span>{" "}
-                      <span className="text-muted">
-                        {ev.action.toLowerCase().replace(/_/g, " ")}
-                      </span>{" "}
+                      {ev.action === "ISSUE_CREATED" ? (
+                        <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-brand-tint px-2 py-0.5 text-meta font-semibold text-brand">
+                          <FiPlus size={11} aria-hidden="true" />
+                          Created
+                        </span>
+                      ) : (
+                        <span className="text-muted">
+                          {ev.action.toLowerCase().replace(/_/g, " ")}
+                        </span>
+                      )}{" "}
                       {ev.issueKey ? (
                         <Link
                           to={`${base}/issues/${ev.issueKey}`}
@@ -369,7 +376,7 @@ export default function OverviewRoute() {
                       {ev.createdAt.slice(0, 10)}
                     </span>
                   </div>
-                  {ev.diffs[0]?.field === "status" ? (
+                  {ev.action === "ISSUE_CREATED" ? null : ev.diffs[0]?.field === "status" ? (
                     <div className="mt-1 flex items-center gap-1.5 text-muted">
                       <StatusValue value={ev.diffs[0].before} />
                       <FiArrowRight size={12} aria-label="to" />
