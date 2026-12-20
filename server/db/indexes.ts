@@ -19,6 +19,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db
       .collection("workspaceMembers")
       .createIndex({ workspaceId: 1, userId: 1 }, { unique: true }),
+    db.collection("workspaceMembers").createIndex({ userId: 1 }),
 
     db.collection("projects").createIndex({ workspaceId: 1, key: 1 }, { unique: true }),
     db.collection("projects").createIndex({ id: 1 }, { unique: true }),
@@ -32,6 +33,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
     ),
     db.collection("conversationSources").createIndex({ conversationId: 1 }),
     db.collection("planRevisions").createIndex({ conversationId: 1, revision: 1 }, { unique: true }),
+    db.collection("planRevisions").createIndex({ projectId: 1 }),
 
     db
       .collection("projectMembers")
@@ -65,6 +67,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db
       .collection("docRevisions")
       .createIndex({ documentId: 1, revision: 1 }, { unique: true }),
+    db.collection("docRevisions").createIndex({ projectId: 1 }),
 
     db.collection("activityEvents").createIndex({ eventId: 1 }, { unique: true }),
     db.collection("activityEvents").createIndex({ projectId: 1, createdAt: -1 }),
@@ -79,6 +82,7 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db
       .collection("notifications")
       .createIndex({ recipientId: 1, readAt: 1, createdAt: -1 }),
+    db.collection("notifications").createIndex({ workspaceId: 1, recipientId: 1, createdAt: -1 }),
 
     db
       .collection("idempotencyKeys")

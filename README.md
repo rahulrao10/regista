@@ -25,7 +25,7 @@ In-memory fixture edits can reset when a rebuild restarts the server.
 
 ## Deploy on Vercel
 
-The whole app runs as one Express function. `npm run build` bundles the server to `dist/server.js`, because Vercel doesn't resolve `@shared/*` imports, and the root `index.js` starts it. `vercel.json` sets a 300-second limit.
+The whole app runs as one Express function. `npm run build` bundles the server to `dist/server.js`, because Vercel doesn't resolve `@shared/*` imports, and the root `index.js` starts it. `vercel.json` sets a 300-second limit and runs the app in Mumbai (`bom1`), next to the Atlas cluster. If you move the database, change `regions` too: one page makes many queries in a row, so distance adds up quickly.
 
 1. Link the project with `vercel link`. Keep Fluid compute and system environment variables turned on.
 2. Set `MONGODB_URI`, `MONGODB_DB_NAME`, `SESSION_SECRET`, `GEMINI_API_KEY` and `GEMINI_MODEL` in Vercel. Use a separate database for Preview. The SMTP settings in `.env.example` are needed only for emailed invites. Set `APP_ORIGIN` only if you want to accept changes from one domain.
