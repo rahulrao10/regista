@@ -3,6 +3,7 @@ import type {
   CapacityWindow,
   EpicProgressRow,
   Issue,
+  IssueSummary,
   OverviewMetrics,
   PlanRun,
   User,
@@ -19,7 +20,7 @@ import { getUnresolvedBlockers } from "./transitions";
  * Executable leaves: non-archived, non-Epic issues that do NOT have active child subtasks.
  * Guarantees Epics and parent stories with subtasks are never double-counted (FR-032 / ADR-0004).
  */
-export function getExecutableLeaves(projectIssues: Issue[]): Issue[] {
+export function getExecutableLeaves<T extends IssueSummary>(projectIssues: T[]): T[] {
   const active = projectIssues.filter((i) => !i.archivedAt);
   const parentIdsWithActiveChildren = new Set<string>();
   for (const item of active) {

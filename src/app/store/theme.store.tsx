@@ -3,10 +3,8 @@ import {
   useContext,
   useState,
   useEffect,
-  useRef,
   useCallback,
 } from "react";
-import { useFetcher } from "@remix-run/react";
 
 export enum Theme {
   LIGHT = "light",
@@ -35,6 +33,14 @@ const prefersLightMQ = "(prefers-color-scheme: light)";
 export const getSystemTheme = (): Theme =>
   window.matchMedia(prefersLightMQ).matches ? Theme.LIGHT : Theme.DARK;
 
+/** Saved for the next page load. A Remix submission would reload all the data on the page. */
+export function saveTheme(theme: Theme, preference: Preference): void {
+  void fetch("/action/set-theme?_data=routes%2Faction%2Fset-theme", {
+    method: "POST",
+    body: new URLSearchParams({ theme, preference }),
+  }).catch(() => undefined);
+}
+
 export const ThemeProvider = ({
   children,
   specifiedTheme,
@@ -54,12 +60,6 @@ export const ThemeProvider = ({
     return DEFAULT_PREFERENCE;
   });
 
-  const persistTheme = useFetcher();
-  const persistThemeRef = useRef(persistTheme);
-  useEffect(() => {
-    persistThemeRef.current = persistTheme;
-  }, [persistTheme]);
-
   useEffect(() => {
     const mediaQuery = window.matchMedia(prefersLightMQ);
     const handleChange = () => {
@@ -72,10 +72,7 @@ export const ThemeProvider = ({
 
   const setTheme = useCallback(
     (newTheme: Theme, newPreference: Preference = Preference.SELECTED) => {
-      persistThemeRef.current.submit(
-        { theme: newTheme, preference: newPreference },
-        { action: "/action/set-theme", method: "post" }
-      );
+      saveTheme(newTheme, newPreference);
       setThemeState(newTheme);
       setPreference(newPreference);
     },

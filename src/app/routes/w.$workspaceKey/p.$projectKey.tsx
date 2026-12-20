@@ -32,12 +32,13 @@ import {
 import { pageInfo } from "@app/lib/page-info";
 import type {
   EffectiveRole,
-  Issue,
+  IssueSummary,
   Project,
   ProjectMemberDetail,
+  ProjectVersion,
   SessionContext,
 } from "@shared/contracts";
-import { canPerform } from "@shared/domain";
+import { canPerform, toIssueSummary } from "@shared/domain";
 import { ErrorBanner, RolePill } from "@app/ui/regista/primitives";
 import { CreateIssueModal } from "@app/ui/regista/create-issue-modal";
 import { RouteSkeleton } from "@app/ui/regista/page-skeletons";
@@ -47,9 +48,11 @@ export type ProjectLayoutLoaderData = {
   project: Project;
   role: EffectiveRole;
   members: ProjectMemberDetail[];
-  projectIssues: Issue[];
+  projectIssues: IssueSummary[];
   pollForUpdates: boolean;
 };
+
+export { ignoreFilterChanges as shouldRevalidate } from "@app/lib/should-revalidate";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.workspaceKey, "workspaceKey is required");
@@ -76,7 +79,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       project,
       role,
       members,
-      projectIssues: issuePage.items,
+      projectIssues: issuePage.items.map(toIssueSummary),
       pollForUpdates: process.env.VERCEL === "1",
     });
   } catch (err) {
@@ -111,6 +114,8 @@ export default function ProjectLayoutRoute() {
   const revalidator = useRevalidator();
   const latestRevalidator = useRef(revalidator);
   latestRevalidator.current = revalidator;
+  const loadedVersion = useRef(project.contextVersion);
+  loadedVersion.current = project.contextVersion;
 
   // Scoped SSE subscription in Gate G2 live mode (BE-205)
   useEffect(() => {
@@ -121,12 +126,29 @@ export default function ProjectLayoutRoute() {
       if (latestRevalidator.current.state === "idle") latestRevalidator.current.revalidate();
     };
 
-    // ponytail: Vercel instances do not share the local SSE bus. Revalidate visible tabs until there's a shared event transport.
+    // Vercel instances don't share live events, so visible tabs ask whether anything changed and reload only then.
     if (pollForUpdates) {
-      const timer = window.setInterval(() => {
-        if (document.visibilityState === "visible") refresh();
-      }, 30_000);
-      return () => window.clearInterval(timer);
+      let seenEvent: string | null | undefined;
+      let stopped = false;
+      const check = async () => {
+        if (document.visibilityState !== "visible") return;
+        const response = await fetch(`/api/v1/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(project.key)}/version`).catch(() => null);
+        if (!response || stopped) return;
+        // Signed out, removed from the project, or it was deleted: reloading shows the right page.
+        if ([401, 403, 404].includes(response.status)) return refresh();
+        if (!response.ok) return;
+        const { data } = await response.json() as { data: ProjectVersion };
+        if (stopped) return;
+        const changed = data.contextVersion !== loadedVersion.current || (seenEvent !== undefined && data.lastEventId !== seenEvent);
+        seenEvent = data.lastEventId;
+        if (changed) refresh();
+      };
+      void check();
+      const timer = window.setInterval(() => void check(), 30_000);
+      return () => {
+        stopped = true;
+        window.clearInterval(timer);
+      };
     }
 
     const url = `/api/v1/workspaces/${encodeURIComponent(workspaceKey)}/events?project=${encodeURIComponent(project.key)}`;

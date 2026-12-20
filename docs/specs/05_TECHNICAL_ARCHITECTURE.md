@@ -89,6 +89,7 @@ All paths below prefixed /api/v1. JSON camelCase, enums machine readable, timest
 | POST .../conversations/:id/messages, /stop, /retry | Send a message (202; the reply continues in the background), stop or retry a reply |
 | POST .../conversations/:id/project, /plan, /publish | Confirm project setup, save plan edits, create the approved issues |
 | GET .../conversations/:id/events | Live steps and replies (SSE) |
+| GET /workspaces/:w/projects/:p/version | Cheap change check for open pages when live events are unavailable |
 | DELETE /workspaces/:w/projects/:p | Permanently delete a project and its data (204); Lead/Admin |
 | GET/POST /workspaces/:w/projects/:p/members; PATCH/DELETE .../members/:user | Roster |
 | GET/PUT /workspaces/:w/capacity/:user | Authorized planning-window capacity |

@@ -9,6 +9,7 @@ import type {
   CapacityWindow,
   Issue,
   Project,
+  ProjectVersion,
   ProjectMember,
   ProjectMemberDetail,
   ProjectRole,
@@ -17,7 +18,7 @@ import type {
 import { canPerform, currentOrNextWindow, getExecutableLeaves, isOpenStatus } from "@shared/domain";
 import { getDb, withTransaction } from "../../db/client";
 import { deleteProject } from "./delete-project";
-import { sseBus } from "../../lib/outbox";
+import { sseBus, type OutboxRecord } from "../../lib/outbox";
 import { createProject } from "./create-project";
 import { makeId } from "../../lib/crypto";
 import {
@@ -92,6 +93,22 @@ projectRouter.get(
       }),
     ]);
     res.status(200).json({ data: { ...p, memberCount, openIssueCount } });
+  })
+);
+
+/** A cheap check for open pages. Comments don't change contextVersion, so the last event is included. */
+projectRouter.get(
+  "/workspaces/:workspaceKey/projects/:projectKey/version",
+  requireWorkspaceAccess,
+  requireProjectAccess,
+  asyncHandler(async (req, res) => {
+    const db = await getDb();
+    const { id, workspaceId, contextVersion } = req.projectDoc!;
+    const last = await db.collection<OutboxRecord>("outbox")
+      .findOne({ workspaceId, projectId: id }, { sort: { seq: -1 }, projection: { eventId: 1 } });
+    const version: ProjectVersion = { contextVersion, lastEventId: last?.eventId ?? null };
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(200).json({ data: version });
   })
 );
 

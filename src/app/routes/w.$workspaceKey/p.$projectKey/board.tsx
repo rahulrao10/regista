@@ -27,6 +27,7 @@ import { ISSUE_STATUSES, ISSUE_STATUS_LABELS } from "@shared/contracts";
 import type {
   EffectiveRole,
   Issue,
+  IssueSummary,
   IssueStatus,
   Project,
   ProjectMemberDetail,
@@ -110,7 +111,7 @@ export default function BoardRoute() {
     project: Project;
     role: EffectiveRole;
     members: ProjectMemberDetail[];
-    projectIssues: Issue[];
+    projectIssues: IssueSummary[];
     openCreateIssue: () => void;
   }>();
 
