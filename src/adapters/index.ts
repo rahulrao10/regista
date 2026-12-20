@@ -19,7 +19,7 @@ export function getDataMode(): "fixture" | "http" {
   if (raw === "fixture") return "fixture";
   if (raw === "http") return "http";
   // Default to http when MONGODB_URI is configured, otherwise fixture for zero-config G1 dev
-  return process.env.MONGODB_URI?.trim() ? "http" : "fixture";
+  return process.env.VERCEL === "1" || process.env.MONGODB_URI?.trim() ? "http" : "fixture";
 }
 
 export function createWorkspaceApi(opts?: {

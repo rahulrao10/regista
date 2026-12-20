@@ -44,7 +44,8 @@ export function csrfOriginMiddleware(
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
     return next();
   }
-  const allowedOrigin = process.env.APP_ORIGIN?.trim();
+  const allowedOrigin = process.env.APP_ORIGIN?.trim() ||
+    (process.env.VERCEL === "1" ? `${req.protocol}://${req.get("host")}` : undefined);
   const origin = req.headers.origin;
   if (allowedOrigin && origin && origin !== allowedOrigin) {
     return next(

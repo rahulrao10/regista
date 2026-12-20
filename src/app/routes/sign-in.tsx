@@ -60,9 +60,10 @@ export const action: ActionFunction = async ({ request }) => {
     const token = (formData.get("token") as string) || "";
     const name = (formData.get("name") as string) || "";
     const password = (formData.get("password") as string) || "";
+    const cookie = request.headers.get("Cookie");
     const res = await fetch(`${url.origin}/api/v1/auth/accept-invite`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(cookie ? { Cookie: cookie } : {}) },
       body: JSON.stringify({ token, name, password }),
     });
     const payload = await res.json().catch(() => null);
