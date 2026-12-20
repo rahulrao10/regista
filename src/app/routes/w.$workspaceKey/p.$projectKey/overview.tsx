@@ -11,10 +11,10 @@ import {
 import {
   ISSUE_PRIORITY_LABELS,
   ISSUE_STATUS_LABELS,
-  ISSUE_TYPE_LABELS,
 } from "@shared/contracts";
 import type {
   EffectiveRole,
+  IssuePriority,
   IssueStatus,
   OverviewMetrics,
   Project,
@@ -24,6 +24,8 @@ import {
   EmptyState,
   MemberAvatar,
   PlanStatusBadge,
+  StatusBadge,
+  TypeIcon,
 } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [{ title: "Regista · Project Overview" }];
@@ -41,12 +43,48 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 const STATUS_BAR_COLORS: Record<IssueStatus, string> = {
-  TODO: "bg-status-todo",
-  IN_PROGRESS: "bg-status-progress",
-  IN_REVIEW: "bg-status-review",
+  TODO: "bg-line-strong",
+  IN_PROGRESS: "bg-accent-teal",
+  IN_REVIEW: "bg-accent-coral",
   DONE: "bg-status-done",
   CLOSED: "bg-status-closed",
 };
+
+const STATUS_TILE_COLORS: Record<IssueStatus, string> = {
+  TODO: "border-line bg-status-todo-bg hover:border-status-todo",
+  IN_PROGRESS: "border-status-progress/30 bg-status-progress-bg hover:border-status-progress",
+  IN_REVIEW: "border-status-review/30 bg-status-review-bg hover:border-status-review",
+  DONE: "border-status-done/30 bg-status-done-bg hover:border-status-done",
+  CLOSED: "border-line bg-status-closed-bg hover:border-status-closed",
+};
+
+const PRIORITY_BAR_COLORS: Record<IssuePriority, string> = {
+  HIGHEST: "bg-danger",
+  HIGH: "bg-accent-coral",
+  MEDIUM: "bg-[var(--regista-prio-medium-border)]",
+  LOW: "bg-brand",
+  LOWEST: "bg-line-strong",
+};
+
+const TONES = {
+  green: { box: "border-success/30 bg-success-bg", hover: "hover:border-success", text: "text-success" },
+  teal: {
+    box: "border-status-progress/30 bg-status-progress-bg",
+    hover: "hover:border-status-progress",
+    text: "text-status-progress",
+  },
+  blue: { box: "border-brand/30 bg-brand-tint", hover: "hover:border-brand", text: "text-brand" },
+  coral: {
+    box: "border-status-review/30 bg-status-review-bg",
+    hover: "hover:border-status-review",
+    text: "text-status-review",
+  },
+  red: { box: "border-danger/30 bg-danger-bg", hover: "hover:border-danger", text: "text-danger" },
+  amber: { box: "border-caution/30 bg-caution-bg", hover: "hover:border-caution", text: "text-caution" },
+  violet: { box: "border-reggie/30 bg-reggie-tint", hover: "hover:border-reggie", text: "text-reggie" },
+  neutral: { box: "border-line bg-surface-subtle", hover: "hover:border-brand", text: "text-ink" },
+};
+type Tone = keyof typeof TONES;
 
 export default function OverviewRoute() {
   const { workspaceKey, projectKey } = useParams();
@@ -61,6 +99,9 @@ export default function OverviewRoute() {
   const canLeadPlan = canPerform(role, "PLANNER_RUN_AND_PUBLISH");
   const canSeeCapacity = canPerform(role, "CAPACITY_VIEW_DETAILED");
   const base = `/w/${workspaceKey}/p/${projectKey}`;
+  const workloadOf = (row: OverviewMetrics["workload"][number]) =>
+    workloadMode === "points" ? row.estimatedPoints : row.openLeafCount;
+  const maxWorkload = Math.max(1, ...metrics.workload.map(workloadOf));
 
   if (metrics.totalInScope === 0) {
     return (
@@ -95,7 +136,7 @@ export default function OverviewRoute() {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-6 lg:px-8">
       {/* 4 Rolling 7d Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard
@@ -104,7 +145,7 @@ export default function OverviewRoute() {
           value={metrics.counters.completedLast7d}
           subtitle={`Ref date ${metrics.windowReferenceDate}`}
           to={`${base}/list?status=DONE`}
-          accent="text-success"
+          tone="green"
         />
         <KpiCard
           label="Updated (last 7d)"
@@ -112,6 +153,7 @@ export default function OverviewRoute() {
           value={metrics.counters.updatedLast7d}
           subtitle="Unique edited items"
           to={`${base}/list?sort=updatedAt&sortDir=desc`}
+          tone="teal"
         />
         <KpiCard
           label="Created (last 7d)"
@@ -119,6 +161,7 @@ export default function OverviewRoute() {
           value={metrics.counters.createdLast7d}
           subtitle="All in-scope types"
           to={`${base}/list?sort=createdAt&sortDir=desc`}
+          tone="blue"
         />
         <KpiCard
           label="Due next 7d"
@@ -134,13 +177,13 @@ export default function OverviewRoute() {
               ? `${base}/list?overdue=true`
               : `${base}/list?sort=dueDate`
           }
-          accent={metrics.counters.overdueCount > 0 ? "text-danger" : undefined}
+          tone={metrics.counters.overdueCount > 0 ? "red" : "coral"}
         />
       </div>
 
       {/* Row 2: Delivery Status (7 cols) + Planning Attention (5 cols) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <section className="flex flex-col rounded-lg border border-line bg-surface p-5 lg:col-span-7">
           <div className="flex items-center justify-between">
             <h2 className="text-section font-semibold text-ink">Delivery status</h2>
             <span className="font-sans text-meta text-muted tabular-nums">
@@ -149,8 +192,8 @@ export default function OverviewRoute() {
           </div>
 
           <div
-            className="mt-4 flex h-4 overflow-hidden rounded-full bg-surface-subtle"
-            role="img"
+            className="mt-4 flex h-10 gap-0.5 overflow-hidden rounded"
+            role="group"
             aria-label="Status distribution bar"
           >
             {metrics.statusDistribution.map((seg) =>
@@ -158,28 +201,28 @@ export default function OverviewRoute() {
                 <Link
                   key={seg.status}
                   to={`${base}/list?status=${seg.status}`}
-                  style={{ width: `${seg.percent}%` }}
-                  className={`${STATUS_BAR_COLORS[seg.status]} transition-opacity hover:opacity-80`}
+                  style={{ flexGrow: seg.count }}
+                  aria-label={`${ISSUE_STATUS_LABELS[seg.status]}: ${seg.count} (${seg.percent}%)`}
+                  className={`basis-0 ${STATUS_BAR_COLORS[seg.status]} transition-opacity hover:opacity-80`}
                   title={`${ISSUE_STATUS_LABELS[seg.status]}: ${seg.count} (${seg.percent}%)`}
                 />
               ) : null
             )}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="mt-3 grid flex-1 grid-cols-2 gap-3 sm:grid-cols-5">
             {metrics.statusDistribution.map((seg) => (
               <Link
                 key={seg.status}
                 to={`${base}/list?status=${seg.status}`}
-                className="rounded border border-line bg-surface-subtle p-2.5 hover:border-brand"
+                className={`flex flex-col justify-between gap-3 rounded border p-3 transition-colors last:col-span-2 sm:last:col-span-1 ${
+                  STATUS_TILE_COLORS[seg.status]
+                }`}
               >
-                <div className="flex items-center gap-1.5 text-meta font-medium text-muted">
-                  <span className={`h-2.5 w-2.5 rounded-full ${STATUS_BAR_COLORS[seg.status]}`} />
-                  <span className="truncate">{ISSUE_STATUS_LABELS[seg.status]}</span>
-                </div>
-                <div className="mt-1 flex items-baseline justify-between font-sans tabular-nums">
-                  <span className="text-section font-semibold text-ink">{seg.count}</span>
-                  <span className="text-meta text-muted">{seg.percent}%</span>
+                <StatusBadge status={seg.status} className="!bg-transparent !px-0" />
+                <div className="tabular-nums">
+                  <div className="text-page font-semibold text-ink">{seg.count}</div>
+                  <div className="text-meta text-muted">{seg.percent}% of work</div>
                 </div>
               </Link>
             ))}
@@ -190,10 +233,10 @@ export default function OverviewRoute() {
         <section className="flex flex-col justify-between rounded-lg border border-line bg-surface p-5 lg:col-span-5">
           <div>
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-section font-semibold text-ink">
-                <FiCpu size={17} className="text-brand" />
+              <h2 className="flex items-center gap-2 text-section font-semibold text-ink">
+                <FiCpu size={17} className="text-reggie" aria-hidden="true" />
                 Planning attention
-              </div>
+              </h2>
               {metrics.planningAttention.latestRunStatus ? (
                 <PlanStatusBadge status={metrics.planningAttention.latestRunStatus} />
               ) : null}
@@ -212,37 +255,29 @@ export default function OverviewRoute() {
               </p>
             )}
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5 text-table tabular-nums">
-              <Link
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <AttentionTile
+                label="Blocked leaves"
+                value={metrics.planningAttention.blockedLeafCount}
+                tone="red"
                 to={`${base}/list?blocked=true`}
-                className="rounded border border-line bg-surface-subtle px-3 py-2 hover:border-danger"
-              >
-                <div className="text-meta text-muted">Blocked leaves</div>
-                <div className="font-sans text-section font-semibold text-danger tabular-nums">
-                  {metrics.planningAttention.blockedLeafCount}
-                </div>
-              </Link>
-              <Link
+              />
+              <AttentionTile
+                label="Unassigned leaves"
+                value={metrics.planningAttention.unassignedLeafCount}
+                tone="amber"
                 to={`${base}/list?assignee=__UNASSIGNED__`}
-                className="rounded border border-line bg-surface-subtle px-3 py-2 hover:border-caution"
-              >
-                <div className="text-meta text-muted">Unassigned leaves</div>
-                <div className="font-sans text-section font-semibold text-caution tabular-nums">
-                  {metrics.planningAttention.unassignedLeafCount}
-                </div>
-              </Link>
-              <div className="rounded border border-line bg-surface-subtle px-3 py-2">
-                <div className="text-meta text-muted">Unestimated leaves</div>
-                <div className="font-sans text-section font-semibold text-ink tabular-nums">
-                  {metrics.planningAttention.unestimatedLeafCount}
-                </div>
-              </div>
-              <div className="rounded border border-line bg-surface-subtle px-3 py-2">
-                <div className="text-meta text-muted">Blocking gaps</div>
-                <div className="font-sans text-section font-semibold text-ink tabular-nums">
-                  {metrics.planningAttention.pendingBlockersCount}
-                </div>
-              </div>
+              />
+              <AttentionTile
+                label="Unestimated leaves"
+                value={metrics.planningAttention.unestimatedLeafCount}
+                tone="blue"
+              />
+              <AttentionTile
+                label="Blocking gaps"
+                value={metrics.planningAttention.pendingBlockersCount}
+                tone="violet"
+              />
             </div>
           </div>
 
@@ -273,8 +308,8 @@ export default function OverviewRoute() {
       </div>
 
       {/* Row 3: Priority + Type Distribution (6 cols) + Recent Activity (6 cols) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="space-y-5 rounded-lg border border-line bg-surface p-5 lg:col-span-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <section className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 lg:col-span-6">
           <div>
             <h2 className="text-section font-semibold text-ink">Priority distribution</h2>
             <div className="mt-3 space-y-2">
@@ -289,7 +324,7 @@ export default function OverviewRoute() {
                   </span>
                   <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-subtle">
                     <div
-                      className="h-full rounded-full bg-brand"
+                      className={`h-full rounded-full ${PRIORITY_BAR_COLORS[row.priority]}`}
                       style={{ width: `${row.percent}%` }}
                     />
                   </div>
@@ -301,18 +336,16 @@ export default function OverviewRoute() {
             </div>
           </div>
 
-          <div className="border-t border-line pt-4">
+          <div className="flex flex-1 flex-col border-t border-line pt-4">
             <h2 className="text-section font-semibold text-ink">Work item types</h2>
-            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="mt-3 grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
               {metrics.typeDistribution.map((row) => (
                 <Link
                   key={row.type}
                   to={`${base}/list?type=${row.type}`}
                   className="flex items-center justify-between rounded border border-line bg-surface-subtle px-3 py-2 text-meta hover:border-brand"
                 >
-                  <span className="font-medium text-ink">
-                    {ISSUE_TYPE_LABELS[row.type]}
-                  </span>
+                  <TypeIcon type={row.type} showLabel />
                   <span className="font-sans text-muted tabular-nums">
                     {row.count} ({row.percent}%)
                   </span>
@@ -349,7 +382,13 @@ export default function OverviewRoute() {
                       {ev.createdAt.slice(0, 10)}
                     </span>
                   </div>
-                  {ev.diffs[0] ? (
+                  {ev.diffs[0]?.field === "status" ? (
+                    <div className="mt-1 flex items-center gap-1.5 text-muted">
+                      <StatusValue value={ev.diffs[0].before} />
+                      <FiArrowRight size={12} aria-label="to" />
+                      <StatusValue value={ev.diffs[0].after} />
+                    </div>
+                  ) : ev.diffs[0] ? (
                     <p className="mt-0.5 truncate text-meta text-muted">
                       {ev.diffs[0].field}: {ev.diffs[0].before ?? "none"} →{" "}
                       {ev.diffs[0].after ?? "none"}
@@ -363,16 +402,16 @@ export default function OverviewRoute() {
       </div>
 
       {/* Row 4: Team Workload (7 cols) + Epic Progress (5 cols) */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <section className="rounded-lg border border-line bg-surface p-5 lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
+          <div className="flex flex-col items-start justify-between gap-3 sm:flex-row">
+            <div className="min-w-0">
               <h2 className="text-section font-semibold text-ink">Team workload</h2>
               <p className="text-meta text-muted">
                 Open executable leaves only (Epics & parent stories with subtasks excluded from double-counting).
               </p>
             </div>
-            <div className="inline-flex rounded border border-line bg-surface-subtle p-0.5 text-meta">
+            <div className="inline-flex shrink-0 rounded border border-line bg-surface-subtle p-0.5 text-meta">
               <button
                 type="button"
                 onClick={() => setWorkloadMode("points")}
@@ -406,7 +445,7 @@ export default function OverviewRoute() {
               >
                 <Link
                   to={`${base}/list?assignee=${row.userId ?? "__UNASSIGNED__"}`}
-                  className="flex items-center gap-2.5 hover:text-brand"
+                  className="flex items-center gap-2.5 hover:text-brand sm:w-44"
                 >
                   <MemberAvatar
                     initials={row.initials}
@@ -417,7 +456,24 @@ export default function OverviewRoute() {
                   <span className="font-medium text-ink">{row.name}</span>
                 </Link>
 
-                <div className="flex flex-wrap items-center gap-3 font-sans text-meta tabular-nums">
+                {/* Same number as the text beside it, drawn relative to the largest row */}
+                <div
+                  className="hidden h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-subtle sm:block"
+                  aria-hidden="true"
+                >
+                  <div
+                    className={`h-full rounded-full ${
+                      canSeeCapacity && row.capacityStatus === "OVERLOADED"
+                        ? "bg-danger"
+                        : row.userId === null
+                        ? "bg-line-strong"
+                        : "bg-accent-teal"
+                    }`}
+                    style={{ width: `${(workloadOf(row) / maxWorkload) * 100}%` }}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 font-sans text-meta tabular-nums sm:w-48 sm:justify-end">
                   {workloadMode === "points" ? (
                     <span className="font-semibold text-ink">
                       {row.estimatedPoints} pts
@@ -464,12 +520,12 @@ export default function OverviewRoute() {
             Completed executable leaves / active descendants (cancelled shown separately).
           </p>
 
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 space-y-3">
             {metrics.epicProgress.length === 0 ? (
               <p className="py-6 text-center text-meta text-muted">No epics defined yet.</p>
             ) : (
               metrics.epicProgress.map((ep) => (
-                <div key={ep.epicId} className="space-y-1.5">
+                <div key={ep.epicId} className="space-y-2 rounded border border-line p-3">
                   <div className="flex items-center justify-between gap-2 text-table">
                     <Link
                       to={`${base}/issues/${ep.epicKey}`}
@@ -486,15 +542,25 @@ export default function OverviewRoute() {
                         : `${ep.completedLeaves}/${ep.activeLeaves} (${ep.percentComplete}%)`}
                     </span>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-surface-subtle">
-                    <div
-                      className="h-full rounded-full bg-status-done"
-                      style={{ width: `${ep.percentComplete}%` }}
-                    />
+                  <div
+                    className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-surface-subtle"
+                    aria-hidden="true"
+                  >
+                    {ep.completedLeaves > 0 ? (
+                      <div className="basis-0 bg-status-done" style={{ flexGrow: ep.completedLeaves }} />
+                    ) : null}
+                    {ep.inProgressLeaves > 0 ? (
+                      <div className="basis-0 bg-accent-teal" style={{ flexGrow: ep.inProgressLeaves }} />
+                    ) : null}
+                    {ep.todoLeaves > 0 ? (
+                      <div className="basis-0" style={{ flexGrow: ep.todoLeaves }} />
+                    ) : null}
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-muted tabular-nums">
-                    <span>
-                      {ep.inProgressLeaves} active · {ep.todoLeaves} to do
+                    <span className="flex flex-wrap gap-x-3">
+                      <LegendItem color="bg-status-done" text={`${ep.completedLeaves} done`} />
+                      <LegendItem color="bg-accent-teal" text={`${ep.inProgressLeaves} active`} />
+                      <LegendItem color="bg-line" text={`${ep.todoLeaves} to do`} />
                     </span>
                     {ep.cancelledLeaves > 0 ? (
                       <span>{ep.cancelledLeaves} cancelled (excl.)</span>
@@ -510,29 +576,75 @@ export default function OverviewRoute() {
   );
 }
 
+function StatusValue({ value }: { value: string | null | undefined }) {
+  return value && value in ISSUE_STATUS_LABELS ? (
+    <StatusBadge status={value as IssueStatus} />
+  ) : (
+    <span className="text-meta">{value ?? "none"}</span>
+  );
+}
+
+function LegendItem({ color, text }: { color: string; text: string }) {
+  return (
+    <span className="inline-flex items-center gap-1">
+      <span className={`h-2 w-2 rounded-full ${color}`} aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
+/** Coloured only when there is something to act on. */
+function AttentionTile({
+  label,
+  value,
+  tone,
+  to,
+}: {
+  label: string;
+  value: number;
+  tone: Tone;
+  to?: string;
+}) {
+  const colors = TONES[value > 0 ? tone : "neutral"];
+  const className = `block rounded border px-3 py-2 transition-colors ${colors.box}`;
+  const content = (
+    <>
+      <div className="text-meta text-muted">{label}</div>
+      <div className={`text-section font-semibold tabular-nums ${colors.text}`}>{value}</div>
+    </>
+  );
+  return to ? (
+    <Link to={to} className={`${className} ${colors.hover}`}>
+      {content}
+    </Link>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
+
 function KpiCard({
   label,
   icon,
   value,
   subtitle,
   to,
-  accent,
+  tone,
 }: {
   label: string;
   icon: "completed" | "updated" | "created" | "due-next-7d";
   value: number;
   subtitle: string;
   to: string;
-  accent?: string;
+  tone: Tone;
 }) {
   return (
     <Link
       to={to}
-      className="flex items-start justify-between gap-2 rounded-lg border border-line bg-surface p-4 transition-colors hover:border-brand"
+      className={`flex items-start justify-between gap-2 rounded-lg border p-4 transition-colors ${TONES[tone].box} ${TONES[tone].hover}`}
     >
       <div>
         <div className="text-meta font-medium text-muted">{label}</div>
-        <div className={`mt-1 text-page font-semibold tabular-nums ${accent ?? "text-ink"}`}>
+        <div className={`mt-1 text-page font-semibold tabular-nums ${TONES[tone].text}`}>
           {value}
         </div>
         <div className="mt-1 text-meta text-muted">{subtitle}</div>
