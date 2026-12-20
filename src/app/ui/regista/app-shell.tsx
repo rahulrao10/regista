@@ -264,7 +264,7 @@ export function AppShell({
   );
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-canvas text-ink">
+    <div className="relative flex h-full w-full overflow-hidden bg-canvas text-ink">
       {/* Desktop persistent left rail (224px expanded / 64px collapsed) */}
       <aside
         className={cx(
@@ -579,7 +579,7 @@ export function AppShell({
 
         {/* Scrollable page canvas */}
         <div className="flex min-h-0 flex-1">
-          <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+          <main className="relative min-w-0 flex-1 overflow-y-auto">{children}</main>
           <ReggiePanel
             key={JSON.stringify([session.user.id, wsKey])}
             open={reggieOpen}

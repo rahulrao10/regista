@@ -217,7 +217,7 @@ export default function ProjectLayoutRoute() {
       ) : null}
 
       {/* The planner chat fills the page, so its composer stays at the bottom. */}
-      <div className={cx("flex-1", /\/planner\/?$/.test(pathname) && "flex flex-col")}>
+      <div className={cx("min-w-0 flex-1", /\/planner\/?$/.test(pathname) && "flex flex-col")}>
         <Outlet
           context={{
             session,
