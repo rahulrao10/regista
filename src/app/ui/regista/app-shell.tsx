@@ -5,6 +5,7 @@ import cx from "classix";
 import {
   FiBell,
   FiCheckSquare,
+  FiCheck,
   FiChevronDown,
   FiChevronLeft,
   FiChevronRight,
@@ -79,6 +80,7 @@ export function AppShell({
   const currentProject = projects.find(
     (p) => p.key.toUpperCase() === (projectKey ?? "").toUpperCase()
   );
+  const isWorkspaceSettings = location.pathname.replace(/\/$/, "") === `/w/${wsKey}/settings`;
   const selectedProject = currentProject?.active && !currentProject.archivedAt ? currentProject : undefined;
 
   const nextPath =
@@ -327,8 +329,8 @@ export function AppShell({
               <FiMenu size={18} />
             </button>
 
-            {/* Project switcher */}
-            <Select.Root
+            {/* Project switcher: workspace settings aren't about a project */}
+            {!isWorkspaceSettings && <Select.Root
               value={selectedProject?.key ?? ""}
               onValueChange={(key) => navigate(`/w/${wsKey}/p/${key}/overview`)}
               disabled={activeProjects.length === 0}
@@ -353,17 +355,29 @@ export function AppShell({
                   <Select.Viewport className="max-h-[min(18rem,var(--radix-select-content-available-height))] p-1">
                     {activeProjects.map((project) => (
                       <Select.Item key={project.id} value={project.key} textValue={project.key}
-                        className="cursor-pointer select-none rounded px-2 py-1.5 text-table text-ink outline-none data-[highlighted]:bg-surface-subtle data-[state=checked]:font-semibold">
-                        <Select.ItemText className="flex items-center gap-2">
-                          <span className={projectKeyPill}>{project.key}</span>
-                          <span className="truncate">{project.name}</span>
-                        </Select.ItemText>
+                        className="flex cursor-pointer select-none items-center justify-between gap-3 rounded px-2 py-2 text-table text-ink outline-none data-[highlighted]:bg-surface-subtle data-[state=checked]:font-semibold">
+                        {/* ItemText ignores className, so the layout lives on the spans around it */}
+                        <span className="min-w-0 flex-1">
+                          <Select.ItemText>
+                            <span className="flex items-center gap-3">
+                              <span className="flex min-w-[3rem] shrink-0">
+                                <span className={projectKeyPill}>{project.key}</span>
+                              </span>
+                              <span className="truncate">{project.name}</span>
+                            </span>
+                          </Select.ItemText>
+                        </span>
+                        <span className="flex w-4 shrink-0 justify-end text-brand">
+                          <Select.ItemIndicator>
+                            <FiCheck size={16} aria-hidden="true" />
+                          </Select.ItemIndicator>
+                        </span>
                       </Select.Item>
                     ))}
                   </Select.Viewport>
                 </Select.Content>
               </Select.Portal>
-            </Select.Root>
+            </Select.Root>}
 
             {/* Command Search trigger */}
             <button
