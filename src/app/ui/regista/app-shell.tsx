@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Form, Link, NavLink, useFetcher, useNavigate, useParams } from "@remix-run/react";
+import { Form, Link, NavLink, useFetcher, useLocation, useNavigate, useParams } from "@remix-run/react";
 import cx from "classix";
 import {
   FiBell,
@@ -9,6 +9,7 @@ import {
   FiFolder,
   FiLogOut,
   FiMenu,
+  FiMessageSquare,
   FiMoon,
   FiPlus,
   FiRefreshCw,
@@ -27,6 +28,8 @@ import type {
 import { Preference, Theme, useTheme } from "@app/store/theme.store";
 import { MemberAvatar, RolePill, StatusBadge, TypeIcon } from "./primitives";
 import { CreateIssueModal } from "./create-issue-modal";
+import { ReggiePanel } from "./reggie-panel";
+import { useProjectDraft } from "./project-draft";
 
 export interface AppShellProps {
   session: SessionContext;
@@ -43,8 +46,12 @@ export function AppShell({
   fixtureUsers,
   children,
 }: AppShellProps) {
-  const { workspaceKey, projectKey } = useParams();
+  const { workspaceKey, projectKey, issueKey } = useParams();
+  const { pathname } = useLocation();
   const wsKey = workspaceKey || session.workspace.key;
+  const newProject = pathname.replace(/\/$/, "").endsWith("/new-project");
+  const projectDraft = useProjectDraft();
+  const canCreateProject = session.workspaceRole === "ADMIN" || Object.values(session.projectRoles).includes("LEAD");
   const navigate = useNavigate();
   const { theme, setTheme } = useTheme();
 
@@ -54,17 +61,25 @@ export function AppShell({
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [reggieOpen, setReggieOpen] = useState(false);
+  const handoffKey = projectDraft.completed?.key;
+  const isReggieOpen = newProject ? projectDraft.sidebarOpen && projectDraft.view !== "chat" : reggieOpen;
 
   const [searchQuery, setSearchQuery] = useState("");
   const searchFetcher = useFetcher<SearchResult>();
   const notifFetcher = useFetcher();
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const reggieTriggerRef = useRef<HTMLButtonElement>(null);
 
   const unreadCount = notifications.filter((n) => !n.readAt).length;
   const activeProjects = projects.filter((p) => p.active && !p.archivedAt);
   const currentProject = projects.find(
     (p) => p.key.toUpperCase() === (projectKey ?? "").toUpperCase()
   );
+
+  useEffect(() => {
+    if (handoffKey && handoffKey === projectKey) setReggieOpen(true);
+  }, [handoffKey, projectKey]);
 
   // Keyboard shortcut Ctrl+K / Cmd+K for Command Search
   useEffect(() => {
@@ -95,7 +110,12 @@ export function AppShell({
   const railNav = (
     <div className="flex h-full flex-col justify-between bg-rail text-rail-fg">
       <div>
-        <div className="flex items-center justify-between border-b border-rail-border px-4 py-4">
+        <div
+          className={cx(
+            "flex items-center justify-between border-b border-rail-border p-4",
+            railCollapsed && "lg:flex-col lg:gap-2 lg:px-2"
+          )}
+        >
           <Link
             to={`/w/${wsKey}/projects`}
             className="flex items-center gap-2.5 overflow-hidden"
@@ -103,8 +123,8 @@ export function AppShell({
           >
             <img
               src="/images/regista.svg"
-              width={26}
-              height={26}
+              width={32}
+              height={32}
               alt="Regista"
               className="shrink-0 rounded"
             />
@@ -152,6 +172,15 @@ export function AppShell({
             collapsed={railCollapsed}
             onClick={() => setMobileRailOpen(false)}
           />
+          {canCreateProject ? (
+            <RailNavLink
+              to={`/w/${wsKey}/new-project`}
+              icon={<FiPlus size={17} aria-hidden="true" />}
+              label="New project"
+              collapsed={railCollapsed}
+              onClick={() => setMobileRailOpen(false)}
+            />
+          ) : null}
           {session.workspaceRole === "ADMIN" ? (
             <RailNavLink
               to={`/w/${wsKey}/settings`}
@@ -320,6 +349,18 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2">
+            {(!newProject || projectDraft.view !== "chat") && <button
+              ref={reggieTriggerRef}
+              type="button"
+              onClick={() => newProject ? projectDraft.setSidebarOpen(!isReggieOpen) : setReggieOpen(!isReggieOpen)}
+              aria-label="Reggie"
+              aria-expanded={isReggieOpen}
+              className="inline-flex items-center gap-1.5 rounded border border-line px-2.5 py-1.5 text-table font-medium text-brand hover:bg-brand-tint"
+            >
+              <FiMessageSquare size={15} aria-hidden="true" />
+              <span className="hidden sm:inline">Reggie</span>
+            </button>}
+
             {/* Primary New Issue button */}
             {activeProjects.length > 0 ? (
               <button
@@ -525,7 +566,20 @@ export function AppShell({
         </header>
 
         {/* Scrollable page canvas */}
-        <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
+        <div className="flex min-h-0 flex-1">
+          <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+          <ReggiePanel
+            key={JSON.stringify([session.user.id, wsKey, projectKey, newProject])}
+            open={isReggieOpen}
+            onClose={() => newProject ? projectDraft.setSidebarOpen(false) : setReggieOpen(false)}
+            triggerRef={reggieTriggerRef}
+            workspace={wsKey}
+            project={currentProject}
+            issue={issueKey}
+            newProject={newProject}
+            canCreateProject={canCreateProject}
+          />
+        </div>
       </div>
 
       {/* Command Search Palette */}

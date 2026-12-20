@@ -22,6 +22,9 @@ export async function ensureIndexes(db: Db): Promise<void> {
 
     db.collection("projects").createIndex({ workspaceId: 1, key: 1 }, { unique: true }),
     db.collection("projects").createIndex({ id: 1 }, { unique: true }),
+    db.collection("projectDrafts").createIndex({ workspaceId: 1, userId: 1, updatedAt: -1 }),
+    db.collection("projectDraftItems").createIndex({ draftId: 1, id: 1 }, { unique: true }),
+    db.collection("projectDraftTeam").createIndex({ draftId: 1, id: 1 }, { unique: true }),
 
     db
       .collection("projectMembers")

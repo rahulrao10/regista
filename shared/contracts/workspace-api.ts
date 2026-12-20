@@ -32,6 +32,7 @@ import type {
   WorkspaceMember,
 } from "./dto";
 import type { ProjectRole, WorkspaceRole } from "./enums";
+import type { ProjectDraftSummary, ProjectDraftVersion, ReviewProjectDraft, SaveProjectBrief, SavedProjectDraft } from "./project-draft";
 
 export interface SignInInput {
   email?: string;
@@ -212,6 +213,11 @@ export interface WorkspaceApi {
   ): Promise<DocumentRevision>;
 
   // Planner
+  listProjectDrafts?(workspaceKey: string): Promise<ProjectDraftSummary[]>;
+  getProjectDraft?(workspaceKey: string, id: string): Promise<SavedProjectDraft>;
+  saveProjectBrief?(workspaceKey: string, input: SaveProjectBrief): Promise<SavedProjectDraft>;
+  draftProjectPlan?(workspaceKey: string, input: ProjectDraftVersion): Promise<SavedProjectDraft>;
+  reviewProjectDraft?(workspaceKey: string, input: ReviewProjectDraft): Promise<SavedProjectDraft>;
   listPlanRuns(workspaceKey: string, projectKey: string): Promise<PlanRun[]>;
   startPlanRun(
     workspaceKey: string,

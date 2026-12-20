@@ -1,4 +1,5 @@
 import { WorkspaceApiError } from "@shared/contracts";
+import type { ProjectDraftSummary, ProjectDraftVersion, ReviewProjectDraft, SaveProjectBrief, SavedProjectDraft } from "@shared/contracts/project-draft";
 import type {
   ApiErrorCode,
   CapacityWindow,
@@ -451,6 +452,29 @@ export class HttpWorkspaceApi implements WorkspaceApi {
   ): Promise<PlanRun[]> {
     return this.request<PlanRun[]>(
       `/workspaces/${encodeURIComponent(workspaceKey)}/projects/${encodeURIComponent(projectKey)}/plan-runs`
+    );
+  }
+
+  listProjectDrafts(workspaceKey: string): Promise<ProjectDraftSummary[]> {
+    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts`);
+  }
+
+  getProjectDraft(workspaceKey: string, id: string): Promise<SavedProjectDraft> {
+    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/${encodeURIComponent(id)}`);
+  }
+
+  saveProjectBrief(workspaceKey: string, input: SaveProjectBrief): Promise<SavedProjectDraft> {
+    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/brief`, { method: "POST", body: JSON.stringify(input) });
+  }
+
+  reviewProjectDraft(workspaceKey: string, input: ReviewProjectDraft): Promise<SavedProjectDraft> {
+    return this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/review`, { method: "POST", body: JSON.stringify(input) });
+  }
+
+  draftProjectPlan(workspaceKey: string, input: ProjectDraftVersion): Promise<SavedProjectDraft> {
+    return this.request(
+      `/workspaces/${encodeURIComponent(workspaceKey)}/project-drafts/plan`,
+      { method: "POST", body: JSON.stringify(input) }
     );
   }
 

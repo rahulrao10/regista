@@ -82,6 +82,8 @@ All paths below prefixed /api/v1. JSON camelCase, enums machine readable, timest
 | GET/POST /workspaces; GET/PATCH /workspaces/:w | Workspace |
 | GET/POST /workspaces/:w/invites; PATCH /workspaces/:w/members/:user | Invite/activity/role |
 | GET/POST /workspaces/:w/projects; GET/PATCH /workspaces/:w/projects/:p | Projects and settings |
+| GET /workspaces/:w/project-drafts; GET /workspaces/:w/project-drafts/:id | List and reopen the current user's Reggie drafts |
+| POST /workspaces/:w/project-drafts/brief, /plan, /review | Accept a brief, generate a plan from the saved revision, or save review edits |
 | GET/POST /workspaces/:w/projects/:p/members; PATCH/DELETE .../members/:user | Roster |
 | GET/PUT /workspaces/:w/capacity/:user | Authorized planning-window capacity |
 | GET /workspaces/:w/my-work; GET /workspaces/:w/search?q= | Authorized aggregate search |
@@ -104,6 +106,8 @@ All paths below prefixed /api/v1. JSON camelCase, enums machine readable, timest
 | GET/PUT /workspaces/:w/preferences | Per-user prefs |
 
 Ellipsis = preceding project path in respective group; fully expand in OpenAPI before G2. All issues IDs canonical internal IDs on API, frontend key routes resolve within project. Filters: q, assigneeIds (incl unassigned), statuses, priorities, types, parentId, dueFrom/To, completion/created/updated windows, blocked, planRunId, archived, sort, group, limit/cursor. Same filter semantics in overview/list/board. Typed port operations include listProjects, search, listIssues, getIssue, createIssue, updateIssue, moveIssue, getOverview, listMembers, getWorkload, listDocuments, saveDocument, startPlan, getRun, submitAnswers, savePlanRevision, validatePlan, publishPlan; adapt to fixture and real implementations.
+
+Reggie-assisted creation stores the accepted brief and input context in `projectDrafts`, its proposed epics, stories, and tasks in `projectDraftItems`, and its recommended team in `projectDraftTeam`. The Express persistence tool scopes each draft to its workspace and owner. MongoDB transactions update the normalized rows with the draft revision. Regista validates Gemini output and determines assignments before saving. These records are pre-publication state.
 
 Example create:
 ```json

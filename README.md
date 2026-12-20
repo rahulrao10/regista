@@ -14,13 +14,22 @@ Built on a single-origin **MERN + Remix** architecture:
    ```sh
    npm run seed:mongo
    ```
-3. Build and start the single-origin Express + Remix server:
+3. Start the Express + Remix development server with automatic rebuilds and browser updates:
    ```sh
    npm run dev
    ```
 4. Open `http://127.0.0.1:3000` and sign in (e.g., `maya@studio.example` / `Password123!`).
 
 To run in **G1 in-memory fixture mode** without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`.
+In-memory fixture edits can reset when a rebuild restarts the server.
+
+## Reggie project drafts
+
+Open **New project → Create with Reggie**. In HTTP mode, choose **Accept and save brief** to store the title, brief, and input context in MongoDB. Reopen it from **Saved Reggie drafts** on the New project page. With `GEMINI_API_KEY` and `GEMINI_MODEL` configured, **Draft plan** sends the saved context to Gemini and saves the result. Regista assigns tasks using the authorized workspace roster, skills, and capacity. **Mark draft reviewed** saves title edits and review status. Publishing still requires a separate approval flow. Fixture mode uses sample workspace data in memory.
+
+Server features can call `generateGeminiJson` from `server/lib/gemini.ts` with their own prompt and optional provider schema. Reggie requests JSON and validates it locally before saving. The server-side `projectDraftStore` reads and writes scoped draft contracts and their normalized work items and team records.
+
+If a draft fails, match the request ID shown in Reggie with `[Regista] Gemini draft failed` in the development terminal. The log identifies the failure stage and any available provider status without printing prompts, attachments, or API keys.
 
 ## Validation commands
 
