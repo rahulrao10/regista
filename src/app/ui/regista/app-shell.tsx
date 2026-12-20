@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Form, Link, NavLink, useFetcher, useNavigate, useParams } from "@remix-run/react";
+import { Form, Link, NavLink, useFetcher, useLocation, useNavigate, useNavigation, useParams } from "@remix-run/react";
 import * as Select from "@radix-ui/react-select";
 import cx from "classix";
 import {
@@ -27,10 +27,13 @@ import type {
   SessionContext,
   User,
 } from "@shared/contracts";
+import { pageInfo } from "@app/lib/page-info";
 import { Preference, Theme, useTheme } from "@app/store/theme.store";
 import { MemberAvatar, RolePill, StatusBadge, TypeIcon } from "./primitives";
 import { CreateIssueModal } from "./create-issue-modal";
+import { RouteSkeleton, SearchResultsSkeleton } from "./page-skeletons";
 import { ReggiePanel } from "./reggie-panel";
+import { useDelayedLoading } from "./skeleton";
 
 const projectKeyPill = "shrink-0 rounded bg-brand px-1.5 py-0.5 text-meta font-semibold text-brand-on tabular-nums";
 
@@ -53,6 +56,8 @@ export function AppShell({
   const wsKey = workspaceKey || session.workspace.key;
   const canCreateProject = session.workspaceRole === "ADMIN" || Object.values(session.projectRoles).includes("LEAD");
   const navigate = useNavigate();
+  const location = useLocation();
+  const navigation = useNavigation();
   const { theme, setTheme } = useTheme();
 
   const [railCollapsed, setRailCollapsed] = useState(false);
@@ -75,6 +80,26 @@ export function AppShell({
     (p) => p.key.toUpperCase() === (projectKey ?? "").toUpperCase()
   );
   const selectedProject = currentProject?.active && !currentProject.archivedAt ? currentProject : undefined;
+
+  const nextPath =
+    navigation.state === "loading" ? navigation.location?.pathname ?? null : null;
+  const currentInfo = pageInfo(location.pathname);
+  const nextInfo = nextPath ? pageInfo(nextPath) : null;
+  const isSameProject = Boolean(
+    currentInfo.projectKey &&
+      nextInfo?.projectKey &&
+      currentInfo.projectKey === nextInfo.projectKey
+  );
+  const showShellSkeleton = useDelayedLoading(
+    Boolean(nextPath && nextPath !== location.pathname && !isSameProject),
+    120
+  );
+  const isSearchRefreshing = useDelayedLoading(
+    searchOpen && searchFetcher.state === "loading" && Boolean(searchFetcher.data),
+    150
+  );
+  const showSearchSkeleton =
+    !searchFetcher.data || isSearchRefreshing;
 
   // Keyboard shortcut Ctrl+K / Cmd+K for Command Search
   useEffect(() => {
@@ -579,7 +604,16 @@ export function AppShell({
 
         {/* Scrollable page canvas */}
         <div className="flex min-h-0 flex-1">
-          <main className="relative min-w-0 flex-1 overflow-y-auto">{children}</main>
+          <main className="relative min-w-0 flex-1 overflow-y-auto">
+            {showShellSkeleton && nextPath ? (
+              <RouteSkeleton
+                pathname={nextPath}
+                includeMasthead={Boolean(nextInfo?.projectKey)}
+              />
+            ) : (
+              children
+            )}
+          </main>
           <ReggiePanel
             key={JSON.stringify([session.user.id, wsKey])}
             open={reggieOpen}
@@ -620,7 +654,9 @@ export function AppShell({
               </button>
             </div>
             <div className="max-h-96 overflow-y-auto p-3">
-              {searchFetcher.data ? (
+              {showSearchSkeleton ? (
+                <SearchResultsSkeleton />
+              ) : searchFetcher.data ? (
                 <div className="space-y-4">
                   {searchFetcher.data.projects.length > 0 ? (
                     <div>
@@ -694,7 +730,7 @@ export function AppShell({
                   </div>
                 </div>
               ) : (
-                <p className="px-2.5 py-4 text-meta text-muted">Searching...</p>
+                <SearchResultsSkeleton />
               )}
             </div>
           </div>
@@ -729,12 +765,14 @@ function RailNavLink({
     <NavLink
       to={to}
       onClick={onClick}
-      className={({ isActive }) =>
+      className={({ isActive, isPending }) =>
         cx(
           "flex items-center gap-3 rounded px-2.5 py-2 text-table font-medium transition-colors",
           isActive
             ? "bg-rail-active text-rail-fg"
-            : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg",
+            : isPending
+              ? "bg-rail-active/50 text-rail-fg"
+              : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg",
           collapsed && "justify-center px-0"
         )
       }

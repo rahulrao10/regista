@@ -9,6 +9,7 @@ import { ChatMessage } from "./chat/message";
 import { useFollow } from "./chat/reggie-chat";
 import { Working } from "./chat/thinking";
 import { loadConversation, newMessage, pendingMessage, runAction, useConversation } from "./chat/use-conversation";
+import { ChatThreadSkeleton } from "./page-skeletons";
 
 type Props = {
   open: boolean;
@@ -138,7 +139,7 @@ function PanelChat({ workspace, userId, page, path, conversation, onConversation
     return () => { active = false; };
   }, [storageKey, workspace]);
 
-  if (loading) return <p role="status" className="flex-1 px-4 py-5 text-table text-muted">Opening your conversation…</p>;
+  if (loading) return <ChatThreadSkeleton />;
   if (conversation) return <OpenChat key={conversation.id} workspace={workspace} page={page} path={path} initial={conversation} />;
   return <NewChat workspace={workspace} page={page} path={path} onStarted={(detail) => {
     sessionStorage.setItem(storageKey, detail.id);

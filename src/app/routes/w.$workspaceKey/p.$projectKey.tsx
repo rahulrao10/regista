@@ -7,6 +7,7 @@ import {
   useCatch,
   useLoaderData,
   useLocation,
+  useNavigation,
   useOutletContext,
   useParams,
   useRevalidator,
@@ -28,6 +29,7 @@ import {
   requireAuthenticatedApi,
   throwLoaderApiError,
 } from "@app/lib/regista-session.server";
+import { pageInfo } from "@app/lib/page-info";
 import type {
   EffectiveRole,
   Issue,
@@ -38,6 +40,8 @@ import type {
 import { canPerform } from "@shared/domain";
 import { ErrorBanner, RolePill } from "@app/ui/regista/primitives";
 import { CreateIssueModal } from "@app/ui/regista/create-issue-modal";
+import { RouteSkeleton } from "@app/ui/regista/page-skeletons";
+import { useDelayedLoading } from "@app/ui/regista/skeleton";
 
 export type ProjectLayoutLoaderData = {
   project: Project;
@@ -94,6 +98,7 @@ export function CatchBoundary() {
 export default function ProjectLayoutRoute() {
   const { workspaceKey } = useParams();
   const { pathname } = useLocation();
+  const navigation = useNavigation();
   const { session, projects } = useOutletContext<{
     session: SessionContext;
     projects: Project[];
@@ -133,6 +138,16 @@ export default function ProjectLayoutRoute() {
   const isArchived = !project.active || Boolean(project.archivedAt);
   const canCreate = !isArchived && canPerform(role, "ISSUE_CREATE");
   const base = `/w/${workspaceKey}/p/${project.key}`;
+
+  const nextPath =
+    navigation.state === "loading" ? navigation.location?.pathname ?? null : null;
+  const nextInfo = nextPath ? pageInfo(nextPath) : null;
+  const isIntraProjectLoading = Boolean(
+    nextPath &&
+      nextPath !== pathname &&
+      nextInfo?.projectKey === project.key.toUpperCase()
+  );
+  const showTabSkeleton = useDelayedLoading(isIntraProjectLoading, 120);
 
   const tabs = [
     { to: `${base}/overview`, label: "Overview", icon: <FiBarChart2 size={15} /> },
@@ -192,14 +207,16 @@ export default function ProjectLayoutRoute() {
             <NavLink
               key={tab.to}
               to={tab.to}
-              className={({ isActive }) =>
+              className={({ isActive, isPending }) =>
                 cx(
                   "inline-flex shrink-0 items-center gap-1.5 rounded px-3 py-1.5 text-table font-medium transition-colors",
                   isActive
                     ? "bg-brand-tint font-semibold text-brand"
-                    : tab.accent
-                      ? "text-ink hover:bg-brand-tint/50 hover:text-brand"
-                      : "text-muted hover:bg-surface-subtle hover:text-ink"
+                    : isPending
+                      ? "bg-brand-tint/60 font-medium text-brand"
+                      : tab.accent
+                        ? "text-ink hover:bg-brand-tint/50 hover:text-brand"
+                        : "text-muted hover:bg-surface-subtle hover:text-ink"
                 )
               }
             >
@@ -217,18 +234,22 @@ export default function ProjectLayoutRoute() {
       ) : null}
 
       {/* The planner chat fills the page, so its composer stays at the bottom. */}
-      <div className={cx("min-w-0 flex-1", /\/planner\/?$/.test(pathname) && "flex flex-col")}>
-        <Outlet
-          context={{
-            session,
-            projects,
-            project,
-            role,
-            members,
-            projectIssues,
-            openCreateIssue: () => setCreateOpen(true),
-          }}
-        />
+      <div className={cx("min-w-0 flex-1", /\/planner\/?$/.test(nextPath ?? pathname) && "flex flex-col")}>
+        {showTabSkeleton && nextPath ? (
+          <RouteSkeleton pathname={nextPath} includeMasthead={false} />
+        ) : (
+          <Outlet
+            context={{
+              session,
+              projects,
+              project,
+              role,
+              members,
+              projectIssues,
+              openCreateIssue: () => setCreateOpen(true),
+            }}
+          />
+        )}
       </div>
 
       <CreateIssueModal

@@ -9,6 +9,8 @@ import {
   Link,
   useFetcher,
   useLoaderData,
+  useLocation,
+  useNavigation,
   useOutletContext,
   useParams,
   useSearchParams,
@@ -48,6 +50,8 @@ import {
   PriorityCellControl,
   StatusCellControl,
 } from "@app/ui/regista/list-controls";
+import { WorkListTableRowsSkeleton } from "@app/ui/regista/page-skeletons";
+import { useDelayedLoading } from "@app/ui/regista/skeleton";
 import {
   BlockedBadge,
   EmptyState,
@@ -190,7 +194,19 @@ export default function ListRoute() {
   }>();
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigation = useNavigation();
   const inlineFetcher = useFetcher<{ ok?: boolean; error?: { message: string } }>();
+  const isFiltering =
+    navigation.state === "loading" &&
+    !navigation.formMethod &&
+    navigation.location?.pathname === location.pathname &&
+    navigation.location?.search !== location.search;
+  const showFilterSkeleton = useDelayedLoading(isFiltering, 120);
+  const pendingIssueId =
+    inlineFetcher.state !== "idle"
+      ? (inlineFetcher.formData?.get("issueId") as string | null)
+      : null;
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [showColumnsMenu, setShowColumnsMenu] = useState(false);
   const [visibleCols, setVisibleCols] = useState({
@@ -274,7 +290,8 @@ export default function ListRoute() {
         key={issue.id}
         className={cx(
           "group border-b border-line transition-colors hover:bg-surface-subtle/70",
-          isContextualAncestor && "bg-surface-subtle/40 opacity-75"
+          isContextualAncestor && "bg-surface-subtle/40 opacity-75",
+          pendingIssueId === issue.id && "opacity-60"
         )}
       >
         {/* Sticky Work Key + Tree Title */}
@@ -497,7 +514,7 @@ export default function ListRoute() {
         </p>
       ) : null}
 
-      {page.items.length === 0 ? (
+      {page.items.length === 0 && !showFilterSkeleton ? (
         <div className="mt-6">
           <EmptyState
             title="No matching work items"
@@ -516,7 +533,15 @@ export default function ListRoute() {
           />
         </div>
       ) : (
-        <div className="mt-4 overflow-hidden rounded-lg border border-line bg-surface">
+        <div
+          aria-busy={showFilterSkeleton || undefined}
+          className="relative mt-4 overflow-hidden rounded-lg border border-line bg-surface"
+        >
+          {showFilterSkeleton ? (
+            <span role="status" className="sr-only">
+              Updating work list...
+            </span>
+          ) : null}
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead className="sticky top-0 z-20 border-b border-line bg-surface-subtle text-meta font-semibold text-muted">
@@ -535,7 +560,9 @@ export default function ListRoute() {
                 </tr>
               </thead>
               <tbody>
-                {isGrouped
+                {showFilterSkeleton ? (
+                  <WorkListTableRowsSkeleton rows={8} visibleCols={visibleCols} />
+                ) : isGrouped
                   ? groupedBuckets.map((bucket) => (
                       <React.Fragment key={bucket.label}>
                         <tr className="border-b border-line bg-surface-subtle/70">
