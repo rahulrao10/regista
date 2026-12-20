@@ -549,3 +549,144 @@
     background-position: -200% 0;
   }
 }
+
+/* Scoped dark enterprise authentication palette (Regista sign-in) */
+.regista-auth-shell {
+  color-scheme: dark;
+  --regista-auth-bg: #0b1120;
+  --regista-auth-surface: #0f172a;
+  --regista-auth-input: #131c31;
+  --regista-auth-input-hover: #17223a;
+  --regista-auth-brand-from: #0f172a;
+  --regista-auth-brand-via: #16183a;
+  --regista-auth-brand-to: #1e1b4b;
+  --regista-auth-border: #1e293b;
+  --regista-auth-border-strong: #334155;
+  --regista-auth-accent: #6366f1;
+  --regista-auth-accent-btn: #4f46e5;
+  --regista-auth-accent-btn-hover: #5b5fef;
+  --regista-auth-fg: #f8fafc;
+  --regista-auth-muted: #94a3b8;
+  --regista-auth-subtle: #8b9ab0;
+  --regista-auth-danger: #fca5a5;
+  --regista-auth-danger-border: rgba(248, 113, 113, 0.35);
+  --regista-auth-danger-bg: rgba(127, 29, 29, 0.28);
+
+  background-color: var(--regista-auth-bg);
+  color: var(--regista-auth-fg);
+}
+
+.regista-auth-brand-panel {
+  background-color: var(--regista-auth-brand-to);
+  background-image:
+    radial-gradient(ellipse 90% 70% at 18% 12%, rgba(99, 102, 241, 0.16), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 88% 88%, rgba(79, 70, 229, 0.18), transparent 62%),
+    linear-gradient(148deg, var(--regista-auth-brand-from) 0%, var(--regista-auth-brand-via) 52%, var(--regista-auth-brand-to) 100%);
+  border-color: var(--regista-auth-border);
+}
+
+.regista-auth-form-panel {
+  background-color: var(--regista-auth-bg);
+}
+
+.regista-auth-input {
+  background-color: var(--regista-auth-input);
+  border-color: var(--regista-auth-border-strong);
+  color: var(--regista-auth-fg);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.regista-auth-input::placeholder {
+  color: var(--regista-auth-subtle);
+}
+
+.regista-auth-input:hover:not(:disabled):not(:focus) {
+  background-color: var(--regista-auth-input-hover);
+  border-color: #475569;
+}
+
+.regista-auth-input:focus {
+  outline: none;
+  background-color: var(--regista-auth-input);
+  border-color: var(--regista-auth-accent);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+}
+
+.regista-auth-input[aria-invalid="true"] {
+  border-color: rgba(248, 113, 113, 0.65);
+}
+
+.regista-auth-input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.18);
+}
+
+/* Keep browser autofill consistent with the dark surface */
+.regista-auth-input:-webkit-autofill,
+.regista-auth-input:-webkit-autofill:hover,
+.regista-auth-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--regista-auth-fg);
+  -webkit-box-shadow: 0 0 0 1000px var(--regista-auth-input) inset;
+  box-shadow: 0 0 0 1000px var(--regista-auth-input) inset;
+  caret-color: var(--regista-auth-fg);
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.regista-auth-btn {
+  background-color: var(--regista-auth-accent-btn);
+  color: #ffffff;
+  transition: background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+
+.regista-auth-btn:hover:not(:disabled) {
+  background-color: var(--regista-auth-accent-btn-hover);
+}
+
+.regista-auth-btn:focus-visible {
+  outline: 2px solid var(--regista-auth-accent);
+  outline-offset: 2px;
+}
+
+.regista-auth-shell *:focus-visible {
+  outline-color: var(--regista-auth-accent);
+}
+
+.regista-auth-error {
+  background-color: var(--regista-auth-danger-bg);
+  border-color: var(--regista-auth-danger-border);
+  color: var(--regista-auth-danger);
+}
+
+.regista-auth-text-fg {
+  color: var(--regista-auth-fg);
+}
+
+.regista-auth-text-muted {
+  color: var(--regista-auth-muted);
+}
+
+.regista-auth-text-subtle {
+  color: var(--regista-auth-subtle);
+}
+
+.regista-auth-text-danger {
+  color: var(--regista-auth-danger);
+}
+
+.regista-auth-divider {
+  border-color: rgba(148, 163, 184, 0.14);
+}
+
+.regista-auth-icon-btn {
+  color: var(--regista-auth-muted);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.regista-auth-icon-btn:hover {
+  color: var(--regista-auth-fg);
+  background-color: rgba(148, 163, 184, 0.1);
+}
+
+.regista-auth-icon-btn:focus-visible {
+  outline: 2px solid var(--regista-auth-accent);
+  outline-offset: 1px;
+}

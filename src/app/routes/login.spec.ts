@@ -1,18 +1,27 @@
 import { test, expect } from "@playwright/test";
 
-test("AT-01: sign-in page renders Regista identity and redirects after role selection", async ({ page }) => {
+const TEST_EMAIL = process.env.TEST_EMAIL || "maya@studio.example";
+const TEST_PASSWORD = process.env.TEST_PASSWORD || "Password123!";
+
+test("AT-01: sign-in page renders Regista identity and redirects after authentication", async ({ page }) => {
   await page.goto("/sign-in");
   await expect(page).toHaveTitle("Regista · Sign in");
-  await expect(page.getByRole("heading", { name: /Sign in to Studio workspace/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByText("Plan with clarity. Execute with control.")).toBeVisible();
+  await expect(page.getByText("Need access? Contact your workspace administrator.")).toBeVisible();
 
-  await page.getByRole("button", { name: /Maya Chen/i }).click();
+  await page.getByLabel("Work email", { exact: true }).fill(TEST_EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/w\/studio\/projects/);
   await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
 });
 
 test("AT-02 & AT-04 & AT-05: cross-view consistency across Overview, List, Board, and Planner", async ({ page }) => {
   await page.goto("/sign-in");
-  await page.getByRole("button", { name: /Maya Chen/i }).click();
+  await page.getByLabel("Work email", { exact: true }).fill(TEST_EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(TEST_PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/w\/studio\/projects/);
 
   // Open REG project -> Overview
