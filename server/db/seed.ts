@@ -1,12 +1,16 @@
 import "dotenv/config";
 import { createSeedFixtureDatabase } from "../../src/adapters/fixture/seed";
-import { closeDb, getDb } from "./client";
+import { closeDb, getDb, getDbName } from "./client";
 import { ensureIndexes } from "./indexes";
 import { hashPassword } from "../lib/crypto";
 
 export const DEV_SEED_PASSWORD = "Password123!";
 
 export async function seedMongoDatabase(opts?: { reset?: boolean }): Promise<void> {
+  // A reset empties every collection, so it must never reach a database people use.
+  if (opts?.reset && !getDbName().endsWith("_test")) {
+    throw new Error(`Refusing to reset '${getDbName()}'. Only databases whose name ends in _test can be reset.`);
+  }
   const db = await getDb();
   await ensureIndexes(db);
 
