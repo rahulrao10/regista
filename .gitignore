@@ -11,6 +11,7 @@ pnpm-debug.log*
 # Remix, Vite, and TypeScript output
 /build/
 /dist/
+/.vercel/
 /public/build/
 /src/app/styles/app-compiled.css
 /src/infrastructure/db/*.sqlite*
@@ -32,3 +33,5 @@ pnpm-debug.log*
 .agents/
 .claude/
 skills-lock.json
+.vercel
+.env*

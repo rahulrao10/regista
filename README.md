@@ -23,6 +23,20 @@ Built on a single-origin **MERN + Remix** architecture:
 To run in **G1 in-memory fixture mode** without MongoDB, set `REGISTA_DATA_MODE=fixture` in `.env`.
 In-memory fixture edits can reset when a rebuild restarts the server.
 
+## Deploy on Vercel
+
+The whole app runs as one Express function. `npm run build` bundles the server to `dist/server.js`, because Vercel doesn't resolve `@shared/*` imports, and the root `index.js` starts it. `vercel.json` sets a 300-second limit.
+
+1. Link the project with `vercel link`. Keep Fluid compute and system environment variables turned on.
+2. Set `MONGODB_URI`, `MONGODB_DB_NAME`, `SESSION_SECRET`, `GEMINI_API_KEY` and `GEMINI_MODEL` in Vercel. Use a separate database for Preview. The SMTP settings in `.env.example` are needed only for emailed invites. Set `APP_ORIGIN` only if you want to accept changes from one domain.
+3. In Atlas, allow Vercel to connect under **Network Access**.
+4. Deploy with `vercel deploy`. **A new project's first deployment goes to production**, even without `--prod`. After that, `vercel deploy` makes a preview and `vercel deploy --prod` updates production.
+5. Open `/healthz` and `/readyz`, then sign in, create an issue and ask Reggie a question.
+
+**Never use seeded accounts on a public site.** `npm run seed:mongo` creates demo accounts whose password is in this repository. The server creates indexes only when started locally, so run it once against a new database.
+
+On Vercel, open project pages refresh every 30 seconds and Reggie's replies are polled. The local server uses live events.
+
 ## Plan with Reggie
 
 Reggie needs MongoDB, `GEMINI_API_KEY` and `GEMINI_MODEL`. Admins and Project Leads can use it.
