@@ -9,6 +9,8 @@ import {
   Link,
   useFetcher,
   useLoaderData,
+  useLocation,
+  useNavigation,
   useOutletContext,
   useParams,
 } from "@remix-run/react";
@@ -32,6 +34,7 @@ import type {
 } from "@shared/contracts";
 import { canPerform, getAllowedNextStatuses, getExecutableLeaves } from "@shared/domain";
 import { FilterBar } from "@app/ui/regista/filter-bar";
+import { useDelayedLoading } from "@app/ui/regista/skeleton";
 import {
   BlockedBadge,
   EmptyState,
@@ -112,6 +115,15 @@ export default function BoardRoute() {
   }>();
 
   const moveFetcher = useFetcher<{ ok?: boolean; error?: { message: string } }>();
+  const location = useLocation();
+  const navigation = useNavigation();
+  const showFilterPending = useDelayedLoading(
+    navigation.state === "loading" &&
+      !navigation.formMethod &&
+      navigation.location?.pathname === location.pathname &&
+      navigation.location?.search !== location.search,
+    120
+  );
   const [dragIssueId, setDragIssueId] = useState<string | null>(null);
   const [dragOverStatus, setDragOverStatus] = useState<IssueStatus | null>(null);
   const [dismissedError, setDismissedError] = useState<string | null>(null);
@@ -188,7 +200,13 @@ export default function BoardRoute() {
           />
         </div>
       ) : (
-        <div className="mt-5 flex flex-1 gap-3 overflow-x-auto pb-4">
+        <div
+          aria-busy={showFilterPending || undefined}
+          className={cx(
+            "mt-5 flex flex-1 gap-3 overflow-x-auto pb-4 transition-opacity",
+            showFilterPending && "opacity-60"
+          )}
+        >
           {ISSUE_STATUSES.map((status) => {
             const laneItems = items
               .filter((i) => i.status === status)

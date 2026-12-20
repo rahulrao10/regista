@@ -5,7 +5,7 @@ import type {
   V2_MetaFunction,
 } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Link, useActionData, useFetcher, useLoaderData, useParams, useSearchParams } from "@remix-run/react";
+import { Link, useActionData, useFetcher, useLoaderData, useLocation, useNavigation, useParams, useSearchParams } from "@remix-run/react";
 import invariant from "tiny-invariant";
 import {
   apiErrorToResponse,
@@ -14,6 +14,8 @@ import {
 } from "@app/lib/regista-session.server";
 import { ISSUE_STATUSES, ISSUE_STATUS_LABELS } from "@shared/contracts";
 import type { Issue, IssueStatus, MyWorkResponse, SessionContext } from "@shared/contracts";
+import { MyWorkListRowsSkeleton } from "@app/ui/regista/page-skeletons";
+import { useDelayedLoading } from "@app/ui/regista/skeleton";
 import {
   BlockedBadge,
   EmptyState,
@@ -68,7 +70,16 @@ export default function MyWorkRoute() {
   const { session, myWork } = useLoaderData<LoaderData>();
   const actionData = useActionData<{ error?: { message: string } }>();
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const navigation = useNavigation();
   const q = searchParams.get("q") || "";
+  const showFilterSkeleton = useDelayedLoading(
+    navigation.state === "loading" &&
+      !navigation.formMethod &&
+      navigation.location?.pathname === location.pathname &&
+      navigation.location?.search !== location.search,
+    120
+  );
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
@@ -111,7 +122,16 @@ export default function MyWorkRoute() {
         </div>
       ) : null}
 
-      {myWork.counts.totalOpen === 0 ? (
+      {showFilterSkeleton ? (
+        <div
+          role="status"
+          aria-busy="true"
+          className="relative mt-6 rounded-lg border border-line bg-surface"
+        >
+          <span className="sr-only">Filtering my work...</span>
+          <MyWorkListRowsSkeleton rows={5} />
+        </div>
+      ) : myWork.counts.totalOpen === 0 ? (
         <div className="mt-8">
           <EmptyState
             title="All caught up"
