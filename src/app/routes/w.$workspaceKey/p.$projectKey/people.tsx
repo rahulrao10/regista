@@ -21,7 +21,8 @@ import type {
   ProjectRole,
 } from "@shared/contracts";
 import { canPerform } from "@shared/domain";
-import { ErrorBanner, MemberAvatar, RolePill } from "@app/ui/regista/primitives";
+import { MemberLink } from "@app/ui/regista/member-link";
+import { ErrorBanner, RolePill } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [
   { title: "Regista · People & Capacity" },
@@ -131,17 +132,9 @@ export default function PeopleRoute() {
             >
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <MemberAvatar
-                    initials={m.user.initials}
-                    name={m.user.name}
-                    color={m.user.avatarColor}
-                    size="md"
-                  />
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-section font-semibold text-ink">
-                        {m.user.name}
-                      </span>
+                      <MemberLink person={m.user} size="md" className="gap-3" nameClassName="text-section font-semibold text-ink" />
                       <RolePill role={m.role} />
                     </div>
                     <div className="text-meta text-muted">{m.user.email}</div>

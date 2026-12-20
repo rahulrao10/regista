@@ -18,8 +18,10 @@ import type {
   IssueStatus,
   OverviewMetrics,
   Project,
+  ProjectMemberDetail,
 } from "@shared/contracts";
 import { canPerform } from "@shared/domain";
+import { MemberLink } from "@app/ui/regista/member-link";
 import {
   EmptyState,
   MemberAvatar,
@@ -78,9 +80,10 @@ type Tone = keyof typeof TONES;
 export default function OverviewRoute() {
   const { workspaceKey, projectKey } = useParams();
   const metrics = useLoaderData<OverviewMetrics>();
-  const { project, role, openCreateIssue } = useOutletContext<{
+  const { project, role, members, openCreateIssue } = useOutletContext<{
     project: Project;
     role: EffectiveRole;
+    members: ProjectMemberDetail[];
     openCreateIssue: () => void;
   }>();
 
@@ -90,6 +93,8 @@ export default function OverviewRoute() {
   const base = `/w/${workspaceKey}/p/${projectKey}`;
   const workloadOf = (row: OverviewMetrics["workload"][number]) =>
     workloadMode === "points" ? row.estimatedPoints : row.openLeafCount;
+  // Former members stay as plain names, because their profile may not be available.
+  const current = new Map(members.filter(({ active }) => active).map(({ userId, user }) => [userId, user]));
   const maxWorkload = Math.max(1, ...metrics.workload.map(workloadOf));
 
   if (metrics.totalInScope === 0) {
@@ -352,7 +357,7 @@ export default function OverviewRoute() {
                 <div key={ev.id} className="py-2.5 text-table">
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 truncate">
-                      <span className="font-semibold text-ink">{ev.actorName}</span>{" "}
+                      <ActorName id={ev.actorId} name={ev.actorName} people={current} />{" "}
                       {ev.action === "ISSUE_CREATED" ? (
                         <span className="mx-0.5 inline-flex items-center gap-1 rounded bg-brand-tint px-2 py-0.5 text-meta font-semibold text-brand">
                           <FiPlus size={11} aria-hidden="true" />
@@ -437,18 +442,14 @@ export default function OverviewRoute() {
                 key={row.userId ?? "unassigned"}
                 className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-table"
               >
-                <Link
-                  to={`${base}/list?assignee=${row.userId ?? "__UNASSIGNED__"}`}
-                  className="flex items-center gap-2.5 hover:text-brand sm:w-44"
-                >
-                  <MemberAvatar
-                    initials={row.initials}
-                    name={row.name}
-                    color={row.avatarColor}
-                    size="xs"
-                  />
-                  <span className="font-medium text-ink">{row.name}</span>
-                </Link>
+                {row.userId && current.has(row.userId) ? (
+                  <MemberLink person={{ ...row, id: row.userId }} className="gap-2.5 sm:w-44" />
+                ) : (
+                  <span className="flex min-w-0 items-center gap-2.5 sm:w-44">
+                    <MemberAvatar initials={row.initials} name={row.name} color={row.avatarColor} src={row.avatarUrl} size="xs" />
+                    <span className="truncate font-medium text-ink">{row.name}</span>
+                  </span>
+                )}
 
                 {/* Same number as the text beside it, drawn relative to the largest row */}
                 <div
@@ -468,15 +469,13 @@ export default function OverviewRoute() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 font-sans text-meta tabular-nums sm:w-48 sm:justify-end">
-                  {workloadMode === "points" ? (
-                    <span className="font-semibold text-ink">
-                      {row.estimatedPoints} pts
-                    </span>
-                  ) : (
-                    <span className="font-semibold text-ink">
-                      {row.openLeafCount} items
-                    </span>
-                  )}
+                  <Link
+                    to={`${base}/list?assignee=${row.userId ?? "__UNASSIGNED__"}`}
+                    aria-label={`${workloadMode === "points" ? `${row.estimatedPoints} pts` : `${row.openLeafCount} items`}, show work for ${row.name}`}
+                    className="font-semibold text-ink underline decoration-line-strong underline-offset-2 hover:text-brand"
+                  >
+                    {workloadMode === "points" ? `${row.estimatedPoints} pts` : `${row.openLeafCount} items`}
+                  </Link>
 
                   {row.unestimatedCount > 0 ? (
                     <span className="rounded bg-caution-bg px-1.5 py-0.5 text-[11px] font-medium text-caution">
@@ -568,6 +567,11 @@ export default function OverviewRoute() {
       </div>
     </div>
   );
+}
+
+function ActorName({ id, name, people }: { id: string; name: string; people: Map<string, ProjectMemberDetail["user"]> }) {
+  const person = people.get(id);
+  return person ? <MemberLink person={person} nameClassName="font-semibold text-ink" /> : <span className="font-semibold text-ink">{name}</span>;
 }
 
 function StatusValue({ value }: { value: string | null | undefined }) {

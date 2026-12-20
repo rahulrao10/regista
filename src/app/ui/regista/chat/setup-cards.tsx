@@ -103,7 +103,7 @@ export function ProjectSetup({ part, workspace, userId, busy, onConfirm }: Setup
         </div>
         {card.objective && <p className="mt-2 text-body text-muted">{card.objective}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-meta text-muted">
-          <span className="flex -space-x-1.5">{people.map((person) => <MemberAvatar key={person.userId} initials={person.initials} name={person.name} color={person.avatarColor} />)}</span>
+          <span className="flex -space-x-1.5">{people.map((person) => <MemberAvatar key={person.userId} initials={person.initials} name={person.name} color={person.avatarColor} src={person.avatarUrl} />)}</span>
           <span className="tabular-nums">{formatDate(card.windowStart)} – {formatDate(card.windowEnd)}</span>
           <Link to={`/w/${workspace}/p/${card.createdKey}/people`} className="text-link underline">Manage team</Link>
         </div>
@@ -162,7 +162,7 @@ export function ProjectSetup({ part, workspace, userId, busy, onConfirm }: Setup
                   <label className="flex min-w-0 flex-1 basis-52 cursor-pointer items-center gap-3">
                     <input type="checkbox" className="h-4 w-4 shrink-0 accent-brand" checked={person.included} disabled={you}
                       onChange={(event) => update(person.userId, { included: event.target.checked })} />
-                    <MemberAvatar initials={person.initials} name={person.name} color={person.avatarColor} size="md" />
+                    <MemberAvatar initials={person.initials} name={person.name} color={person.avatarColor} src={person.avatarUrl} size="md" />
                     <span className="min-w-0">
                       <span className="block truncate text-body font-medium text-ink">{person.name}{you && " (you)"}</span>
                       <span className="block text-meta text-muted">{person.skills.join(", ") || "No skills listed"}</span>

@@ -53,6 +53,7 @@ import type {
   StoryPointValue,
 } from "@shared/contracts";
 import { canPerform, getAllowedNextStatuses } from "@shared/domain";
+import { MemberLink } from "@app/ui/regista/member-link";
 import {
   BlockedBadge,
   ErrorBanner,
@@ -273,6 +274,14 @@ export default function IssueDetailRoute() {
   const canComment =
     !isArchivedProject && !isArchivedIssue && canPerform(role, "COMMENT_WRITE");
   const canModerate = !isArchivedProject && canPerform(role, "COMMENT_MODERATE");
+
+  // Former members stay as plain names, because their profile may not be available.
+  const current = new Map(members.filter((m) => m.active).map((m) => [m.userId, m.user]));
+  const personName = (id: string, name: string) => {
+    const person = current.get(id);
+    return person ? <MemberLink person={person} nameClassName="font-semibold text-ink" /> : <span className="font-semibold text-ink">{name}</span>;
+  };
+  const assignee = issue.assigneeId ? current.get(issue.assigneeId) : undefined;
 
   const allowedStatuses = getAllowedNextStatuses(issue, role, allProjectIssues);
   const eligibleMembers = members.filter((m) => m.active && m.role !== "VIEWER");
@@ -669,15 +678,15 @@ export default function IssueDetailRoute() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <MemberAvatar
-                            initials={cmt.authorInitials ?? "?"}
-                            name={cmt.authorName ?? "Member"}
-                            color={cmt.authorColor ?? ""}
-                            size="xs"
-                          />
-                          <span className="text-table font-semibold text-ink">
-                            {cmt.authorName}
-                          </span>
+                          {current.has(cmt.authorId) ? null : (
+                            <MemberAvatar
+                              initials={cmt.authorInitials ?? "?"}
+                              name={cmt.authorName ?? "Member"}
+                              color={cmt.authorColor ?? ""}
+                              size="xs"
+                            />
+                          )}
+                          <span className="min-w-0 text-table">{personName(cmt.authorId, cmt.authorName ?? "Member")}</span>
                           <span className="font-sans text-[11px] text-muted tabular-nums">
                             {cmt.createdAt.slice(0, 16).replace("T", " ")} UTC
                           </span>
@@ -799,7 +808,7 @@ export default function IssueDetailRoute() {
                   <div key={ev.id} className="py-2.5 text-table">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-semibold text-ink">{ev.actorName}</span>{" "}
+                        {personName(ev.actorId, ev.actorName)}{" "}
                         <span className="text-muted">
                           {ev.action.toLowerCase().replace(/_/g, " ")}
                         </span>
@@ -1042,8 +1051,12 @@ export default function IssueDetailRoute() {
 
             <dl className="mt-4 space-y-2 border-t border-line pt-3 text-meta">
               <div className="flex justify-between">
+                <dt className="text-muted">Assignee</dt>
+                <dd className="min-w-0">{assignee ? personName(assignee.id, assignee.name) : <span className="text-ink">{issue.assigneeId ? "Former member" : "Unassigned"}</span>}</dd>
+              </div>
+              <div className="flex justify-between">
                 <dt className="text-muted">Reporter</dt>
-                <dd className="font-medium text-ink">{reporter.name}</dd>
+                <dd className="min-w-0">{personName(reporter.id, reporter.name)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">Resolution</dt>
