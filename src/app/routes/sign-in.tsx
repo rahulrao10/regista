@@ -122,10 +122,10 @@ export default function SignInRoute() {
             <div className="flex items-center gap-3">
               <img
                 src="/images/regista.svg"
-                width={32}
-                height={32}
+                width={40}
+                height={40}
                 alt="Regista"
-                className="rounded"
+                className="shrink-0 rounded"
               />
               <span className="text-section font-semibold tracking-tight">
                 Regista

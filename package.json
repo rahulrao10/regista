@@ -4,8 +4,9 @@
   "scripts": {
     "build": "npm run build:css && remix build",
     "build:css": "tailwindcss -m -i ./src/app/styles/app.css -o ./src/app/styles/app-compiled.css",
-    "dev": "npm run build && npm start",
-    "dev:css": "tailwindcss -w -i ./src/app/styles/app.css -o ./src/app/styles/app-compiled.css",
+    "dev": "npm run build:css && concurrently --raw --kill-others npm:dev:css npm:dev:app",
+    "dev:app": "remix dev --command \"npm start\"",
+    "dev:css": "tailwindcss --minify --watch=always -i ./src/app/styles/app.css -o ./src/app/styles/app-compiled.css",
     "start": "cross-env HOST=127.0.0.1 tsx server/index.ts",
     "seed:mongo": "tsx server/db/seed.ts",
     "type-check": "tsc --pretty --noEmit -p tsconfig.json",

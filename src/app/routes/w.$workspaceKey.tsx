@@ -1,6 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Outlet, useCatch, useLoaderData } from "@remix-run/react";
+import { Outlet, useCatch, useLoaderData, useParams } from "@remix-run/react";
 import invariant from "tiny-invariant";
 import {
   requireAuthenticatedApi,
@@ -8,6 +8,7 @@ import {
 } from "@app/lib/regista-session.server";
 import type { Notification, Project, SessionContext, User } from "@shared/contracts";
 import { AppShell } from "@app/ui/regista/app-shell";
+import { ProjectDraftProvider } from "@app/ui/regista/project-draft";
 import { Error404 } from "@app/components/error-404";
 
 export type WorkspaceLayoutLoaderData = {
@@ -51,16 +52,19 @@ export function CatchBoundary() {
 }
 
 export default function WorkspaceLayoutRoute() {
+  const { workspaceKey } = useParams();
   const { session, projects, notifications, fixtureUsers } =
     useLoaderData<WorkspaceLayoutLoaderData>();
   return (
-    <AppShell
-      session={session}
-      projects={projects}
-      notifications={notifications}
-      fixtureUsers={fixtureUsers}
-    >
-      <Outlet context={{ session, projects }} />
-    </AppShell>
+    <ProjectDraftProvider key={JSON.stringify([session.user.id, workspaceKey])}>
+      <AppShell
+        session={session}
+        projects={projects}
+        notifications={notifications}
+        fixtureUsers={fixtureUsers}
+      >
+        <Outlet context={{ session, projects }} />
+      </AppShell>
+    </ProjectDraftProvider>
   );
 }

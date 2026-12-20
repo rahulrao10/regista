@@ -47,7 +47,6 @@ export const meta: V2_MetaFunction = () => [{ title: "Regista — Flow Board" }]
 
 type LoaderData = {
   items: Issue[];
-  allProjectIssues: Issue[];
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -60,20 +59,11 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
 
   try {
-    const [filtered, full] = await Promise.all([
-      api.listIssues(params.workspaceKey, params.projectKey, {
-        ...filters,
-        pageSize: 100,
-      }),
-      api.listIssues(params.workspaceKey, params.projectKey, {
-        includeEpics: true,
-        pageSize: 100,
-      }),
-    ]);
-    return json<LoaderData>({
-      items: filtered.items,
-      allProjectIssues: full.items,
+    const filtered = await api.listIssues(params.workspaceKey, params.projectKey, {
+      ...filters,
+      pageSize: 100,
     });
+    return json<LoaderData>({ items: filtered.items });
   } catch (err) {
     throwLoaderApiError(err);
   }
@@ -111,12 +101,13 @@ const LANE_ACCENT: Record<IssueStatus, string> = {
 
 export default function BoardRoute() {
   const { workspaceKey, projectKey } = useParams();
-  const { items, allProjectIssues } = useLoaderData<LoaderData>();
-  const { session, project, role, members, openCreateIssue } = useOutletContext<{
+  const { items } = useLoaderData<LoaderData>();
+  const { session, project, role, members, projectIssues: allProjectIssues, openCreateIssue } = useOutletContext<{
     session: SessionContext;
     project: Project;
     role: EffectiveRole;
     members: ProjectMemberDetail[];
+    projectIssues: Issue[];
     openCreateIssue: () => void;
   }>();
 
