@@ -1,22 +1,25 @@
 import { Router } from "express";
-import { ISSUE_PRIORITY_RANK, WorkspaceApiError } from "@shared/contracts";
+import { WorkspaceApiError } from "@shared/contracts";
 import type {
   ActivityEvent,
   CapacityWindow,
   Issue,
   Notification,
-  Project,
   ProjectMember,
   User,
 } from "@shared/contracts";
 import {
+  RECENT_CHANGES,
+  buildMyWork,
   canPerform,
   computeOverviewMetrics,
   currentOrNextWindow,
-  getUnresolvedBlockers,
-  isOpenStatus,
+  findDependents,
+  recentChanges,
+  resolveEffectiveRole,
 } from "@shared/domain";
 import { getDb } from "../../db/client";
+import { accessibleProjects } from "../../lib/accessible-projects";
 import {
   asyncHandler,
   requireProjectAccess,
@@ -24,15 +27,6 @@ import {
 } from "../../middleware";
 
 export const analyticsRouter = Router();
-
-function decorateIssue(issue: Issue, projectIssues: Issue[]): Issue {
-  const blockers = getUnresolvedBlockers(issue, projectIssues);
-  return {
-    ...issue,
-    isBlocked: blockers.length > 0,
-    unresolvedBlockerKeys: blockers.map((b) => b.key),
-  };
-}
 
 analyticsRouter.get(
   "/workspaces/:workspaceKey/projects/:projectKey/overview",
@@ -98,85 +92,47 @@ analyticsRouter.get(
   requireWorkspaceAccess,
   asyncHandler(async (req, res) => {
     const db = await getDb();
-    const ws = req.workspaceDoc!;
     const userId = req.authUser!.id;
-    const q = String(req.query.q || "").trim().toLowerCase();
-
-    let activeProjects = await db
-      .collection<Project>("projects")
-      .find({ workspaceId: ws.id, active: true, archivedAt: null })
-      .toArray();
-    if (req.workspaceRole !== "ADMIN") {
-      const memberships = await db
-        .collection<ProjectMember>("projectMembers")
-        .find({ workspaceId: ws.id, userId, active: true })
-        .toArray();
-      const allowedIds = new Set(memberships.map((m) => m.projectId));
-      activeProjects = activeProjects.filter((p) => allowedIds.has(p.id));
-    }
-
-    const projectIds = activeProjects.map((p) => p.id);
-    const allOpen = await db
-      .collection<Issue>("issues")
-      .find({ projectId: { $in: projectIds }, archivedAt: null })
-      .toArray();
-
-    const byProject = new Map<string, Issue[]>();
-    for (const item of allOpen) {
-      const list = byProject.get(item.projectId) ?? [];
-      list.push(item);
-      byProject.set(item.projectId, list);
-    }
-
-    const myOpen: Issue[] = [];
-    for (const item of allOpen) {
-      if (item.assigneeId !== userId || item.type === "EPIC" || !isOpenStatus(item.status)) {
-        continue;
-      }
-      if (q && !item.title.toLowerCase().includes(q) && !item.key.toLowerCase().includes(q)) {
-        continue;
-      }
-      myOpen.push(decorateIssue(item, byProject.get(item.projectId) ?? []));
-    }
-
-    const sorter = (a: Issue, b: Issue) => {
-      if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) {
-        return a.dueDate.localeCompare(b.dueDate);
-      }
-      if (a.dueDate && !b.dueDate) return -1;
-      if (!a.dueDate && b.dueDate) return 1;
-      const diff = ISSUE_PRIORITY_RANK[b.priority] - ISSUE_PRIORITY_RANK[a.priority];
-      return diff !== 0 ? diff : a.key.localeCompare(b.key);
-    };
-
-    const blocked = myOpen.filter((i) => i.isBlocked).sort(sorter);
-    const inProgress = myOpen
-      .filter((i) => !i.isBlocked && (i.status === "IN_PROGRESS" || i.status === "IN_REVIEW"))
-      .sort(sorter);
-    const readyToStart = myOpen
-      .filter((i) => !i.isBlocked && i.status === "TODO")
-      .sort(sorter);
-
-    const today = new Date().toISOString().slice(0, 10);
-    const plus7 = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-    const dueSoon = myOpen.filter(
-      (i) => i.dueDate !== null && i.dueDate >= today && i.dueDate <= plus7
-    ).length;
-
+    const projects = await accessibleProjects(req);
+    const projectIds = projects.map(({ id }) => id);
+    const [issues, memberships, me] = await Promise.all([
+      db.collection<Issue>("issues").find({ projectId: { $in: projectIds }, archivedAt: null }, { projection: { _id: 0 } }).toArray(),
+      db.collection<ProjectMember>("projectMembers").find({ workspaceId: req.workspaceDoc!.id, userId, active: true }).toArray(),
+      // "Today" follows the timezone the member chose.
+      db.collection("users").findOne({ id: userId }, { projection: { _id: 0, timezone: 1 } }),
+    ]);
+    const waitingOn = findDependents(userId, issues).flatMap(({ dependents }) => dependents.flatMap(({ assigneeId }) => assigneeId ?? []));
+    const people = waitingOn.length
+      ? await db.collection<User>("users").find({ id: { $in: [...new Set(waitingOn)] } }, { projection: { _id: 0, id: 1, name: 1, initials: 1, avatarColor: 1, avatarUrl: 1 } }).toArray()
+      : [];
+    const projectRoles = new Map(memberships.map(({ projectId, role }) => [projectId, role]));
+    const roles = new Map(projects.map(({ id, key }) => [key, resolveEffectiveRole(req.workspaceRole!, projectRoles.get(id) ?? null)]));
     res.status(200).json({
-      data: {
-        readyToStart,
-        inProgress,
-        blocked,
-        counts: {
-          totalOpen: myOpen.length,
-          readyToStart: readyToStart.length,
-          inProgress: inProgress.length,
-          blocked: blocked.length,
-          dueSoon,
-        },
-      },
+      data: buildMyWork({
+        userId, issues, q: String(req.query.q || ""), nowIso: new Date().toISOString(), timezone: me?.timezone ?? null,
+        roleFor: (projectKey) => roles.get(projectKey) ?? null,
+        people: new Map(people.map((person) => [person.id, person])),
+      }),
     });
+  })
+);
+
+// Separate from the queue, so a problem here can't take My Work down.
+analyticsRouter.get(
+  "/workspaces/:workspaceKey/my-work/changes",
+  requireWorkspaceAccess,
+  asyncHandler(async (req, res) => {
+    const db = await getDb();
+    const projectIds = (await accessibleProjects(req)).map(({ id }) => id);
+    const issues = await db.collection<Issue>("issues")
+      .find({ projectId: { $in: projectIds }, assigneeId: req.authUser!.id, archivedAt: null }, { projection: { _id: 0, id: 1 } })
+      .toArray();
+    const events = await db.collection<ActivityEvent>("activityEvents")
+      .find({ issueId: { $in: issues.map(({ id }) => id) } }, { projection: { _id: 0 } })
+      .sort({ createdAt: -1 })
+      .limit(RECENT_CHANGES * 4)
+      .toArray();
+    res.status(200).json({ data: recentChanges(events) });
   })
 );
 
@@ -185,21 +141,8 @@ analyticsRouter.get(
   requireWorkspaceAccess,
   asyncHandler(async (req, res) => {
     const db = await getDb();
-    const ws = req.workspaceDoc!;
     const q = String(req.query.q || "").trim().toLowerCase();
-
-    let projects = await db
-      .collection<Project>("projects")
-      .find({ workspaceId: ws.id })
-      .toArray();
-    if (req.workspaceRole !== "ADMIN") {
-      const memberships = await db
-        .collection<ProjectMember>("projectMembers")
-        .find({ workspaceId: ws.id, userId: req.authUser!.id, active: true })
-        .toArray();
-      const allowed = new Set(memberships.map((m) => m.projectId));
-      projects = projects.filter((p) => allowed.has(p.id));
-    }
+    const projects = await accessibleProjects(req, { includeArchived: true });
 
     const allowedProjectIds = projects.map((p) => p.id);
     const matchedProjects = projects.filter(

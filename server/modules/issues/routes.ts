@@ -25,6 +25,7 @@ import {
   validateStatusTransition,
 } from "@shared/domain";
 import { getDb, withTransaction } from "../../db/client";
+import { publicUser } from "../../lib/public-user";
 import { makeId, sanitizeText } from "../../lib/crypto";
 import { appendActivityAndOutbox, sseBus, type OutboxRecord } from "../../lib/outbox";
 import {
@@ -231,17 +232,7 @@ issuesRouter.get(
     ]);
 
     const userMap = new Map(
-      users.map((u) => [
-        u.id,
-        {
-          id: u.id,
-          email: u.email,
-          name: u.name,
-          initials: u.initials,
-          avatarColor: u.avatarColor,
-          active: u.active,
-        },
-      ])
+      users.map((u) => [u.id, publicUser(u)])
     );
 
     const parent = found.parentId

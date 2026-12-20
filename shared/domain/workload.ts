@@ -105,6 +105,7 @@ export function computeWorkloadRows(params: {
       name: user.name,
       initials: user.initials,
       avatarColor: user.avatarColor,
+      ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
       openLeafCount: stats.openLeafCount,
       estimatedPoints: stats.estimatedPoints,
       unestimatedCount: stats.unestimatedCount,

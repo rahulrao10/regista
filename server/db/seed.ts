@@ -61,6 +61,7 @@ export async function seedMongoDatabase(opts?: { reset?: boolean }): Promise<voi
   await db.collection("users").insertMany(
     seed.users.map((u) => ({
       ...u,
+      ...seed.profiles[u.id],
       email: u.email.toLowerCase(),
       passwordHash,
       createdAt: seed.workspace.createdAt,

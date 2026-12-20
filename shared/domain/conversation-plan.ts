@@ -128,7 +128,7 @@ export function evaluatePlan(input: DraftPlanItem[], team: TeamCandidate[]): Eva
   const ledger: PlanAllocationMemberRow[] = team.map((person) => {
     const residual = remaining(person);
     return {
-      userId: person.userId, userName: person.name, initials: person.initials, avatarColor: person.avatarColor,
+      userId: person.userId, userName: person.name, initials: person.initials, avatarColor: person.avatarColor, ...(person.avatarUrl ? { avatarUrl: person.avatarUrl } : {}),
       skills: person.skills, usableCapacity: person.usablePoints, baselineCommittedPoints: person.committedPoints,
       proposedPoints: proposed.get(person.userId) ?? 0, residualPoints: residual,
       unestimatedBaselineCount: person.unestimatedCount, overloaded: residual !== null && residual < 0,

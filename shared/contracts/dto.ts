@@ -36,6 +36,7 @@ export const UserSchema = z.object({
   name: z.string().min(1),
   initials: z.string().min(1).max(3),
   avatarColor: z.string(),
+  avatarUrl: z.string().optional(),
   active: z.boolean(),
 });
 export type User = z.infer<typeof UserSchema>;
@@ -331,6 +332,7 @@ export const PlanAllocationMemberRowSchema = z.object({
   userName: z.string(),
   initials: z.string(),
   avatarColor: z.string(),
+  avatarUrl: z.string().optional(),
   skills: z.array(z.string()),
   usableCapacity: z.number().int().nullable(),
   baselineCommittedPoints: z.number().int().nonnegative(),
@@ -434,6 +436,7 @@ export const WorkloadRowSchema = z.object({
   name: z.string(),
   initials: z.string(),
   avatarColor: z.string(),
+  avatarUrl: z.string().optional(),
   openLeafCount: z.number().int().nonnegative(),
   estimatedPoints: z.number().int().nonnegative(),
   unestimatedCount: z.number().int().nonnegative(),
@@ -643,6 +646,27 @@ export const SearchResultSchema = z.object({
 });
 export type SearchResult = z.infer<typeof SearchResultSchema>;
 
+export const MY_WORK_GROUPS = ["active", "ready", "blocked"] as const;
+export type MyWorkGroup = (typeof MY_WORK_GROUPS)[number];
+
+/** One of my open issues and the open issues that directly depend on it. */
+export const MyWorkWaitingSchema = z.object({
+  blockerId: z.string(),
+  blockerKey: z.string(),
+  blockerTitle: z.string(),
+  projectKey: z.string(),
+  dependents: z.array(
+    z.object({
+      id: z.string(),
+      key: z.string(),
+      title: z.string(),
+      status: IssueStatusSchema,
+      assignee: UserSchema.pick({ id: true, name: true, initials: true, avatarColor: true, avatarUrl: true }).nullable(),
+    })
+  ),
+});
+export type MyWorkWaiting = z.infer<typeof MyWorkWaitingSchema>;
+
 export const MyWorkResponseSchema = z.object({
   readyToStart: z.array(IssueSchema),
   inProgress: z.array(IssueSchema),
@@ -654,5 +678,12 @@ export const MyWorkResponseSchema = z.object({
     blocked: z.number().int().nonnegative(),
     dueSoon: z.number().int().nonnegative(),
   }),
+  /** Statuses this person can move each issue to, by issue ID. */
+  nextStatuses: z.record(z.array(IssueStatusSchema)),
+  /** Not affected by the search. */
+  waiting: z.array(MyWorkWaitingSchema),
+  /** The member's own timezone, if they chose one. */
+  timezone: z.string().nullable(),
+  asOf: IsoTimestampSchema,
 });
 export type MyWorkResponse = z.infer<typeof MyWorkResponseSchema>;

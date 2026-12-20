@@ -12,6 +12,7 @@ import type {
 } from "@shared/contracts";
 import { resolveEffectiveRole } from "@shared/domain";
 import { getDb, withTransaction } from "../../db/client";
+import { publicUser } from "../../lib/public-user";
 import {
   generateToken,
   hashPassword,
@@ -127,14 +128,7 @@ authRouter.post(
       });
     }
 
-    const user: User = {
-      id: userDoc.id,
-      email: userDoc.email,
-      name: userDoc.name,
-      initials: userDoc.initials,
-      avatarColor: userDoc.avatarColor,
-      active: true,
-    };
+    const user = publicUser(userDoc);
 
     const sessionCtx = await buildSessionContext(user);
     if (!sessionCtx) {

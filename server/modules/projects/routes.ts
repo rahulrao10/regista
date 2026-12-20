@@ -17,6 +17,7 @@ import type {
 } from "@shared/contracts";
 import { canPerform, currentOrNextWindow, getExecutableLeaves, isOpenStatus } from "@shared/domain";
 import { getDb, withTransaction } from "../../db/client";
+import { publicUser } from "../../lib/public-user";
 import { deleteProject } from "./delete-project";
 import { sseBus, type OutboxRecord } from "../../lib/outbox";
 import { createProject } from "./create-project";
@@ -278,17 +279,7 @@ projectRouter.get(
     ]);
 
     const userMap = new Map(
-      users.map((u) => [
-        u.id,
-        {
-          id: u.id,
-          email: u.email,
-          name: u.name,
-          initials: u.initials,
-          avatarColor: u.avatarColor,
-          active: u.active,
-        },
-      ])
+      users.map((u) => [u.id, publicUser(u)])
     );
     const today = new Date().toISOString().slice(0, 10);
     const capMap = new Map(userIds.map((id) => [id, currentOrNextWindow(caps.filter((c) => c.userId === id), today)]));

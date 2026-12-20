@@ -16,6 +16,7 @@ import { issuesRouter } from "./modules/issues/routes";
 import { docsRouter } from "./modules/docs/routes";
 import { analyticsRouter } from "./modules/analytics/routes";
 import { eventsRouter } from "./modules/events/routes";
+import { peopleRouter } from "./modules/people/routes";
 import { plansRouter } from "./modules/plans/routes";
 import { conversationRouter } from "./modules/conversations/routes";
 
@@ -59,6 +60,7 @@ export function createApiApp(app = express()): express.Express {
   apiRouter.use(issuesRouter);
   apiRouter.use(docsRouter);
   apiRouter.use(analyticsRouter);
+  apiRouter.use(peopleRouter);
   apiRouter.use(eventsRouter);
   apiRouter.use(plansRouter);
   apiRouter.use(conversationRouter);

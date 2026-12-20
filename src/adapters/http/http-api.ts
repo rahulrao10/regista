@@ -1,5 +1,6 @@
 import { WorkspaceApiError } from "@shared/contracts";
 import type {
+  ActivityEvent,
   ApiErrorCode,
   CapacityWindow,
   Comment,
@@ -13,11 +14,17 @@ import type {
   Issue,
   IssueDetail,
   IssueFilterParams,
+  MemberIssue,
+  MemberPreview,
+  MemberProfile,
   MoveIssueInput,
   MyWorkResponse,
   Notification,
   OverviewMetrics,
+  OwnProfile,
   PaginatedIssues,
+  PeopleDirectory,
+  PeopleFilters,
   PlanAnswerInput,
   PlanPublication,
   PlanRevision,
@@ -33,6 +40,7 @@ import type {
   SignInInput,
   StartPlanInput,
   UpdateIssueInput,
+  UpdateProfileInput,
   UpdateProjectInput,
   UpsertCapacityInput,
   Workspace,
@@ -211,6 +219,46 @@ export class HttpWorkspaceApi implements WorkspaceApi {
     return this.request<MyWorkResponse>(
       `/workspaces/${encodeURIComponent(workspaceKey)}/my-work${qs}`
     );
+  }
+
+  getMyRecentChanges(workspaceKey: string): Promise<ActivityEvent[]> {
+    return this.request<ActivityEvent[]>(`/workspaces/${encodeURIComponent(workspaceKey)}/my-work/changes`);
+  }
+
+  async listPeople(workspaceKey: string, filters: PeopleFilters = {}): Promise<PeopleDirectory> {
+    const query = new URLSearchParams();
+    for (const [name, value] of Object.entries(filters)) if (value) query.set(name, String(value));
+    return this.request<PeopleDirectory>(`/workspaces/${encodeURIComponent(workspaceKey)}/people?${query}`);
+  }
+
+  private personPath = (workspaceKey: string, userId: string) =>
+    `/workspaces/${encodeURIComponent(workspaceKey)}/people/${encodeURIComponent(userId)}`;
+
+  async getPerson(workspaceKey: string, userId: string): Promise<MemberProfile> {
+    return this.request<MemberProfile>(this.personPath(workspaceKey, userId));
+  }
+
+  async getPersonPreview(workspaceKey: string, userId: string): Promise<MemberPreview> {
+    return this.request<MemberPreview>(`${this.personPath(workspaceKey, userId)}/preview`);
+  }
+
+  async listPersonWork(workspaceKey: string, userId: string): Promise<MemberIssue[]> {
+    return this.request<MemberIssue[]>(`${this.personPath(workspaceKey, userId)}/work`);
+  }
+
+  async listPersonActivity(workspaceKey: string, userId: string): Promise<ActivityEvent[]> {
+    return this.request<ActivityEvent[]>(`${this.personPath(workspaceKey, userId)}/activity`);
+  }
+
+  async getMyProfile(workspaceKey: string): Promise<OwnProfile> {
+    return this.request<OwnProfile>(`/workspaces/${encodeURIComponent(workspaceKey)}/me/profile`);
+  }
+
+  async updateMyProfile(workspaceKey: string, input: UpdateProfileInput): Promise<OwnProfile> {
+    return this.request<OwnProfile>(`/workspaces/${encodeURIComponent(workspaceKey)}/me/profile`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
   }
 
   async searchWorkspace(
