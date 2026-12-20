@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("AT-01: sign-in page renders Regista identity and redirects after role selection", async ({ page }) => {
   await page.goto("/sign-in");
-  await expect(page).toHaveTitle(/Regista — Sign in/);
+  await expect(page).toHaveTitle("Regista · Sign in");
   await expect(page.getByRole("heading", { name: /Sign in to Studio workspace/i })).toBeVisible();
 
   await page.getByRole("button", { name: /Maya Chen/i }).click();

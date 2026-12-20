@@ -38,7 +38,7 @@ import {
   PlanStatusBadge,
 } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Planner" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Planner" }];
 
 type LoaderData = {
   runs: PlanRun[];

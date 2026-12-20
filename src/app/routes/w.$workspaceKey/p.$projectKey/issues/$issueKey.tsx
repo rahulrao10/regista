@@ -67,8 +67,8 @@ import {
 export const meta: V2_MetaFunction<typeof loader> = ({ data }) => [
   {
     title: data?.detail
-      ? `${data.detail.issue.key} — ${data.detail.issue.title} · Regista`
-      : "Regista — Issue Detail",
+      ? `${data.detail.issue.key} · ${data.detail.issue.title} · Regista`
+      : "Regista · Issue Detail",
   },
 ];
 

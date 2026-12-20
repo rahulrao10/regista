@@ -53,7 +53,7 @@ import {
 
 export const meta: V2_MetaFunction<typeof loader> = ({ data }) => [
   {
-    title: data?.title ? `${data.title} · Planner · Regista` : "Regista — Planner Run",
+    title: data?.title ? `${data.title} · Planner · Regista` : "Regista · Planner Run",
   },
 ];
 

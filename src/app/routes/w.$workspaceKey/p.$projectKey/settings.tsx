@@ -13,7 +13,7 @@ import { DeleteProject } from "@app/ui/regista/delete-project";
 import { ErrorBanner } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [
-  { title: "Regista — Project Settings" },
+  { title: "Regista · Project Settings" },
 ];
 
 export const action: ActionFunction = async ({ request, params }) => {

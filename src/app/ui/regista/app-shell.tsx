@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Form, Link, NavLink, useFetcher, useNavigate, useParams } from "@remix-run/react";
+import * as Select from "@radix-ui/react-select";
 import cx from "classix";
 import {
   FiBell,
   FiCheckSquare,
+  FiChevronDown,
   FiChevronLeft,
   FiChevronRight,
   FiFolder,
@@ -29,6 +31,8 @@ import { Preference, Theme, useTheme } from "@app/store/theme.store";
 import { MemberAvatar, RolePill, StatusBadge, TypeIcon } from "./primitives";
 import { CreateIssueModal } from "./create-issue-modal";
 import { ReggiePanel } from "./reggie-panel";
+
+const projectKeyPill = "shrink-0 rounded bg-brand px-1.5 py-0.5 text-meta font-semibold text-brand-on tabular-nums";
 
 export interface AppShellProps {
   session: SessionContext;
@@ -70,6 +74,7 @@ export function AppShell({
   const currentProject = projects.find(
     (p) => p.key.toUpperCase() === (projectKey ?? "").toUpperCase()
   );
+  const selectedProject = currentProject?.active && !currentProject.archivedAt ? currentProject : undefined;
 
   // Keyboard shortcut Ctrl+K / Cmd+K for Command Search
   useEffect(() => {
@@ -200,16 +205,13 @@ export function AppShell({
                     to={`/w/${wsKey}/p/${proj.key}/overview`}
                     onClick={() => setMobileRailOpen(false)}
                     className={cx(
-                      "flex items-center gap-2 rounded px-2.5 py-1.5 text-table transition-colors",
+                      "block truncate rounded px-2.5 py-1.5 text-table font-bold transition-colors",
                       isSelected
-                        ? "bg-rail-active font-semibold text-rail-fg"
+                        ? "bg-rail-active text-rail-fg"
                         : "text-rail-muted hover:bg-rail-active/60 hover:text-rail-fg"
                     )}
                   >
-                    <span className="rounded bg-rail-border px-1.5 py-0.5 font-sans text-[11px] font-semibold tabular-nums text-rail-fg">
-                      {proj.key}
-                    </span>
-                    <span className="truncate">{proj.name}</span>
+                    {proj.name}
                   </Link>
                 );
               })}
@@ -301,28 +303,42 @@ export function AppShell({
             </button>
 
             {/* Project switcher */}
-            <label htmlFor="global-project-switcher" className="sr-only">
-              Switch project
-            </label>
-            <select
-              id="global-project-switcher"
-              value={currentProject?.key ?? ""}
-              onChange={(e) => {
-                if (e.target.value) {
-                  navigate(`/w/${wsKey}/p/${e.target.value}/overview`);
-                }
-              }}
-              className="hidden max-w-[200px] truncate rounded border border-line-strong bg-surface px-2.5 py-1.5 text-table font-medium text-ink sm:block"
+            <Select.Root
+              value={selectedProject?.key ?? ""}
+              onValueChange={(key) => navigate(`/w/${wsKey}/p/${key}/overview`)}
+              disabled={activeProjects.length === 0}
             >
-              <option value="" disabled>
-                Jump to project...
-              </option>
-              {activeProjects.map((p) => (
-                <option key={p.id} value={p.key}>
-                  {p.key} — {p.name}
-                </option>
-              ))}
-            </select>
+              <Select.Trigger
+                aria-label="Switch project"
+                className="hidden min-w-0 max-w-[200px] items-center gap-2 rounded border border-line-strong bg-surface px-2.5 py-1.5 text-table font-medium text-ink disabled:opacity-50 sm:flex"
+              >
+                <span className="min-w-0">
+                  <Select.Value placeholder="Jump to project...">
+                    {selectedProject && <span className="flex items-center gap-2">
+                      <span className={projectKeyPill}>{selectedProject.key}</span>
+                      <span className="truncate">{selectedProject.name}</span>
+                    </span>}
+                  </Select.Value>
+                </span>
+                <Select.Icon asChild><FiChevronDown className="shrink-0 text-muted" aria-hidden="true" /></Select.Icon>
+              </Select.Trigger>
+              <Select.Portal>
+                <Select.Content position="popper" align="start" sideOffset={6}
+                  className="z-50 min-w-[var(--radix-select-trigger-width)] max-w-xs rounded-lg border border-line bg-surface shadow-dialog">
+                  <Select.Viewport className="max-h-[min(18rem,var(--radix-select-content-available-height))] p-1">
+                    {activeProjects.map((project) => (
+                      <Select.Item key={project.id} value={project.key} textValue={project.key}
+                        className="cursor-pointer select-none rounded px-2 py-1.5 text-table text-ink outline-none data-[highlighted]:bg-surface-subtle data-[state=checked]:font-semibold">
+                        <Select.ItemText className="flex items-center gap-2">
+                          <span className={projectKeyPill}>{project.key}</span>
+                          <span className="truncate">{project.name}</span>
+                        </Select.ItemText>
+                      </Select.Item>
+                    ))}
+                  </Select.Viewport>
+                </Select.Content>
+              </Select.Portal>
+            </Select.Root>
 
             {/* Command Search trigger */}
             <button

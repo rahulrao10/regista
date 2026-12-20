@@ -43,7 +43,7 @@ import {
   TypeIcon,
 } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Flow Board" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Flow Board" }];
 
 type LoaderData = {
   items: Issue[];

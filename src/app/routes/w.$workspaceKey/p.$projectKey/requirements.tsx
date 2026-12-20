@@ -28,7 +28,7 @@ import type {
 import { canPerform } from "@shared/domain";
 import { EmptyState, ErrorBanner } from "@app/ui/regista/primitives";
 
-export const meta: V2_MetaFunction = () => [{ title: "Regista — Requirements" }];
+export const meta: V2_MetaFunction = () => [{ title: "Regista · Requirements" }];
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   invariant(params.workspaceKey, "workspaceKey is required");
