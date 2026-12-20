@@ -7,6 +7,7 @@ import {
 } from "@shared/contracts";
 import { getDb } from "../../db/client";
 import { sseBus } from "../../lib/outbox";
+import { keepJobAlive } from "../../lib/background";
 import { asyncHandler, requireWorkspaceAccess, type AuthenticatedRequest } from "../../middleware";
 import { plannerScope, type PlannerScope } from "./access";
 import { confirmProject, publishPlan, savePlan } from "./actions";
@@ -37,8 +38,8 @@ function parse<T extends ZodTypeAny>(schema: T, value: unknown): output<T> {
 }
 
 /** The reply is saved as it progresses, so the request doesn't wait for it. */
-function runInBackground(scope: PlannerScope, turn: Turn | null, requestId: string, page?: PageContext) {
-  if (turn) void runTurn(scope, turn, requestId, page);
+async function runInBackground(scope: PlannerScope, turn: Turn | null, requestId: string, page?: PageContext) {
+  if (turn) await keepJobAlive(runTurn(scope, turn, requestId, page));
 }
 
 const handle = (status: number, run: (scope: PlannerScope, req: AuthenticatedRequest) => Promise<string>) =>
@@ -60,7 +61,7 @@ conversationRouter.post(base, requireWorkspaceAccess, turnLimiter, handle(202, a
   const { projectKey, message, kind } = parse(StartConversationInputSchema, req.body);
   const id = await createConversation(scope, projectKey, message.text || message.attachments[0].name, message.clientMessageId, kind);
   try {
-    runInBackground(scope, await beginTurn(scope, id, message), req.requestId, message.page);
+    await runInBackground(scope, await beginTurn(scope, id, message), req.requestId, message.page);
   } catch (error) {
     // Don't leave an empty conversation behind when the first message is rejected.
     await conversations(await getDb()).deleteOne({ _id: id, seq: 0 });
@@ -73,13 +74,13 @@ conversationRouter.get(`${base}/:id`, requireWorkspaceAccess, handle(200, async 
 
 conversationRouter.post(`${base}/:id/messages`, requireWorkspaceAccess, turnLimiter, handle(202, async (scope, req) => {
   const message = parse(SendMessageInputSchema, req.body);
-  runInBackground(scope, await beginTurn(scope, req.params.id, message), req.requestId, message.page);
+  await runInBackground(scope, await beginTurn(scope, req.params.id, message), req.requestId, message.page);
   return req.params.id;
 }));
 
 conversationRouter.post(`${base}/:id/retry`, requireWorkspaceAccess, turnLimiter, handle(202, async (scope, req) => {
   const { page } = parse(z.object({ page: PageContextSchema.optional() }), req.body ?? {});
-  runInBackground(scope, await beginTurn(scope, req.params.id, null, true), req.requestId, page);
+  await runInBackground(scope, await beginTurn(scope, req.params.id, null, true), req.requestId, page);
   return req.params.id;
 }));
 
@@ -97,7 +98,7 @@ conversationRouter.post(`${base}/:id/project`, requireWorkspaceAccess, handle(20
   if (await confirmProject(scope, id, parse(ConfirmProjectInputSchema, req.body))) {
     // The creator now leads this project, which the earlier role lookup doesn't include.
     const current = await plannerScope(req);
-    runInBackground(current, await beginTurn(current, id, null), req.requestId);
+    await runInBackground(current, await beginTurn(current, id, null), req.requestId);
   }
   return id;
 }));

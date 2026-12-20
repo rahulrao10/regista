@@ -136,6 +136,7 @@ export type ConversationSummary = {
 export type ConversationDetail = ConversationSummary & {
   messages: ConversationMessage[];
   plan: ConversationPlan | null;
+  pollForUpdates?: boolean;
 };
 
 export const SendMessageInputSchema = z.object({

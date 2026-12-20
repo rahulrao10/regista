@@ -109,7 +109,10 @@ export async function loadDetail(scope: PlannerScope, id: string): Promise<Conve
     latestPlan(db, id),
     doc.projectId ? db.collection<Project>("projects").findOne({ id: doc.projectId }) : null,
   ]);
-  return { ...summarize(doc, project ?? undefined), messages: rows.map(toMessage), plan: plan ? toPlan(plan) : null };
+  return {
+    ...summarize(doc, project ?? undefined), messages: rows.map(toMessage), plan: plan ? toPlan(plan) : null,
+    pollForUpdates: process.env.VERCEL === "1",
+  };
 }
 
 export async function latestPlan(db: Db, conversationId: string, session?: ClientSession): Promise<PlanDoc | null> {

@@ -56,7 +56,7 @@ const POLL_MS = 2500;
 export function useConversation(workspace: string, initial: ConversationDetail) {
   const [detail, setDetail] = useState(initial);
   const [pending, setPending] = useState<ConversationMessage>();
-  const { id, running } = detail;
+  const { id, running, pollForUpdates } = detail;
   const updates = useRef(0);
 
   useEffect(() => {
@@ -76,6 +76,10 @@ export function useConversation(workspace: string, initial: ConversationDetail) 
   useEffect(() => {
     if (!running) return;
     const reload = () => void refresh().catch(() => undefined);
+    if (pollForUpdates) {
+      const timer = setInterval(reload, POLL_MS);
+      return () => clearInterval(timer);
+    }
     let poll: ReturnType<typeof setInterval> | undefined;
     const startPolling = () => { poll ??= setInterval(reload, POLL_MS); };
     const events = new EventSource(`/api/v1/workspaces/${encodeURIComponent(workspace)}/conversations/${encodeURIComponent(id)}/events`);
@@ -99,7 +103,7 @@ export function useConversation(workspace: string, initial: ConversationDetail) 
       events.close();
       clearInterval(poll);
     };
-  }, [running, refresh, workspace, id]);
+  }, [running, refresh, workspace, id, pollForUpdates]);
 
   const act = useCallback(async (action: ConversationAction) => {
     const next = await runAction(workspace, action);

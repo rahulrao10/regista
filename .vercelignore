@@ -1,0 +1,7 @@
+.env
+.env.*
+/build/
+/dist/
+/public/build/
+/test-results/
+/.cache/
