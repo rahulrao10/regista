@@ -11,8 +11,10 @@ Normative wording: MUST = release requirement; SHOULD = proposed improvement. Al
 | FR-002 | Admin creates/renames workspace; invites users by email, changes workspace role and revokes members. | Duplicate active invites do not duplicate membership; revoked users lose access immediately. |
 | FR-003 | Lead/admin creates project with name, unique workspace-scoped key, objective, description and optional target date; archives without destroying issue history, or permanently deletes it. | Duplicate key yields field error; archived project is read-only and excluded from default active switcher. Deleting requires typing the project key and removes all project data in one transaction. |
 | FR-004 | Manage project membership and scoped roles; workspace admin can administer all projects. | Member in project A cannot read project B through a direct URL or API; Viewer mutations forbidden. |
-| FR-005 | My Work lists authenticated user's assigned nonterminal issues across authorized active projects, grouped by deadline then priority. | Assigning/unassigning or completing an issue changes results automatically; filters work; blocked work visibly marked. |
+| FR-005 | My Work lists authenticated user's assigned nonterminal issues across authorized active projects, sorted by deadline then priority. It is the default page after sign-in, and shows overdue and due-today work first, who is waiting on the user, and recent changes to their issues. | Assigning/unassigning or completing an issue changes results automatically; filters work; blocked work visibly marked; losing project access removes its issues, dependents and changes. |
 | FR-006 | Global search matches project-scoped authorized issue keys/titles and project names, with project switching and recent accessible projects. | Search never leaks unauthorized records; result opens correct project or issue. |
+| FR-007 | Workspace People directory and member profiles. Admins see all active members; everyone else sees themselves and people in an active project they can open. Skills, projects, work and activity come only from projects the viewer can open. | Hidden projects never affect results, counts or filter options; unknown and hidden people give the same "not available" answer; losing access takes effect on the next request; capacity, availability notes and time off are never included. |
+| FR-008 | Members edit their own display name, job title, bio, "Working with me" and timezone, upload or remove their photo, and choose their appearance. | The person always comes from the session; any other field or identity is rejected; a stale version gives a conflict and keeps the typed text; a save updates the header, directory, previews and profile. |
 
 ### Access matrix (server-enforced)
 Workspace Admin is full authority inside their workspace, not other tenants. Lead, Member and Viewer are project roles; nonmembers have no project access. Admin assigns lead role; lead may manage Members/Viewers but not grant Admin or revoke the last lead. Proposed MVP members can create/edit ordinary work content, move allowed statuses and comment, but not reassign or change priority/points/dependencies without Lead action.
@@ -29,6 +31,8 @@ Workspace Admin is full authority inside their workspace, not other tenants. Lea
 | Edit requirement docs, run, approve/publish plan | Yes | Yes | No | No |
 | Read published plan provenance | Yes | Yes | Yes | Yes |
 | View unapproved proposal and sensitive capacity details | Yes | Yes | No | No |
+| Find and view people (FR-007) | All members | People in shared projects | People in shared projects | People in shared projects |
+| Edit own profile and appearance (FR-008) | Own only | Own only | Own only | Own only |
 
 Self-service capacity/skills proposal can be added later; beta Lead/Admin maintains explicit roster entries and can discuss corrections. No individual worker scoring UI. For G1 use a named role fixture switch clearly marked development-only; for G2 remove production demo impersonation. All create/update/delete/restore actions are authorized server-side and audited as appropriate.
 

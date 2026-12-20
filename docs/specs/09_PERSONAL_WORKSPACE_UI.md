@@ -11,13 +11,13 @@
 | UI-PW-05 | Connect names and avatars to profiles | A user can preview a colleague, open their profile and return to the same issue or board position. |
 | UI-PW-06 | Separate personal preferences from administration | Members can manage their own profile and appearance without workspace administration rights. |
 
-**Status — Proposed follow-up to UI v2, 20 December 2026.** These are implementation tasks. The existing [UI v2 specification](08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) defers profiles in its redesign scope. This proposal introduces them as a separate feature with explicit permissions, data requirements and tests. It does not change an accepted ADR or expand existing access rights.
+**Status — P0 implemented, 20 December 2026.** P1 and P2 have not been started. The existing [UI v2 specification](08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) defers profiles in its redesign scope. This specification introduces them as a separate feature with explicit permissions, data requirements and tests. It does not change an accepted ADR or expand existing access rights.
 
 **Release goal.** An employee can open Regista, choose the next issue, discover who depends on it and contact that person. The entire flow must work with no third-party connections, no model access and no admin privileges.
 
 ## P0 interaction requirements
 
-All paths below are relative to `/w/:workspaceKey`. New routes and data fields are proposals. Keep the existing project routes, permission checks and approval flow.
+All paths below are relative to `/w/:workspaceKey`. Keep the existing project routes, permission checks and approval flow.
 
 ### UI-PW-01 · Shell and navigation
 
@@ -103,7 +103,8 @@ Add `/preferences` for the signed-in member. Both Edit profile and the account m
 | Section | Editable in P0 | Guardrail |
 | --- | --- | --- |
 | Profile | Display name, job title, short bio, Working with me and timezone | Use initials when an image is absent. Keep sign-in email, workspace role, project roles and planning capacity outside this form. |
-| Appearance | Light, Dark and System | Reuse the current theme store and persistence. The account shortcut and settings must agree after reload. |
+| Photo | Upload, change or remove | Cropped to a square in the browser and saved right away, apart from the profile form. Without a photo, initials are shown. |
+| Appearance | Light, Dark and System, as a three-position slider | Reuse the current theme store and persistence. The account shortcut and settings must agree after reload. |
 
 Use labelled controls, inline validation, Save changes and Cancel. Preserve unsaved input on errors, warn on navigation with dirty fields and announce success. A save refreshes the account header, directory, previews and profile together. The server derives the owner from the session and rejects attempts to modify another identity or inject privileged fields.
 
@@ -125,7 +126,7 @@ Preserve [FR-001, FR-002, FR-004–006, FR-031–032 and FR-036](02_FUNCTIONAL_R
 ### P0 release checklist
 
 - [ ] Extend [AT-03, AT-04 and AT-10](06_IMPLEMENTATION_PLAN.md) for reassignment, blocked deadlines, stale versions, completed work, duplicate dependencies and archived projects. Verify Board, List, Detail and My Work agree.
-- [ ] Test directory search, profile reads, previews and self-edits with fixture and HTTP adapters. Verify hidden memberships, counts and activity never appear in payloads. Repeat after access removal.
+- [x] Test directory search, profile reads, previews and self-edits with fixture and HTTP adapters. Verify hidden memberships, counts and activity never appear in payloads. Repeat after access removal.
 - [ ] Run AT-11 at 1440, 1280, 1024 and 390 px. Check expanded and collapsed navigation, drawer focus, long names, absent images, loading, errors, empty results and keyboard-only operation.
 - [ ] Check Light, Dark and System, visible 2 px focus rings, non-color status cues, reduced motion and no page overflow. Use semantic tokens, Space Grotesk and tabular numerals. Reserve violet for Reggie and Planner.
 - [ ] Verify the complete daily flow with zero integrations connected. Run type, lint, unit, integration and applicable Playwright checks and capture desktop and mobile results for the implementation review.

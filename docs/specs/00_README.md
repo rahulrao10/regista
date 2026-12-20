@@ -16,6 +16,7 @@ Regista is the working name, taken from the supplied workspace examples. This sp
 | 6 | [06_IMPLEMENTATION_PLAN.md](06_IMPLEMENTATION_PLAN.md) | UI-first sequence, upstream inventory, tasks and test gates | Engineering, QA |
 | 7 | [07_MERN_PORT_PLAN.md](07_MERN_PORT_PLAN.md) | Confirmed port decisions and acceptance checks | Engineering, QA |
 | 8 | [08_UI_V2_IMPLEMENTATION_SPECIFICATION.md](08_UI_V2_IMPLEMENTATION_SPECIFICATION.md) | UI v2 logo-led design tokens, Space Grotesk typography, and screen-by-screen redesign contract | Frontend, design |
+| 9 | [09_PERSONAL_WORKSPACE_UI.md](09_PERSONAL_WORKSPACE_UI.md) | Personal workspace: shell, My Work, people, profiles, and preferences | Frontend, backend, design |
 
 Read Layers 1–3 before implementing screens. Layer 2 owns business semantics; Layer 3 owns presentation. Layer 4 specializes orchestrator behavior; Layer 5 owns service contracts. Layer 6 sequences delivery, not scope. If a document conflicts with another, resolve the inconsistency in a tracked decision before implementing it. Every story should cite a functional requirement ID, UI screen (if any), and an acceptance test.
 
