@@ -4,6 +4,7 @@ import {
 } from "@shared/contracts";
 import { parseIssueFilterParams } from "./filter-params";
 import { pageInfo, type PageInfo } from "./page-info";
+import { parsePeopleFilters } from "./people-filters";
 
 const MAX_DATA = 45_000;
 const clip = (text: string | null | undefined, limit: number) => !text ? undefined : text.length > limit ? `${text.slice(0, limit)}… [shortened]` : text;
@@ -89,8 +90,26 @@ async function projectData(api: WorkspaceApi, workspace: string, info: PageInfo 
   };
 }
 
-async function workspaceData(api: WorkspaceApi, workspace: string, info: PageInfo) {
+async function workspaceData(api: WorkspaceApi, workspace: string, info: PageInfo, search: URLSearchParams) {
   const base = `/w/${workspace}`;
+  if (info.section === "preferences") return { note: "The user's own settings form. Its contents are not shared." };
+  if (info.section === "directory") {
+    const { people, total, page, pageCount } = await api.listPeople(workspace, parsePeopleFilters(search));
+    return {
+      matching_people: total, page, pages: pageCount,
+      people: people.map(({ name, jobTitle, skills, projects }) => ({ name, title: jobTitle ?? undefined, skills, projects: projects.map((project) => project.name) })),
+    };
+  }
+  if (info.section === "person" && info.personId) {
+    const [person, work] = await Promise.all([api.getPerson(workspace, info.personId), api.listPersonWork(workspace, info.personId)]);
+    return {
+      name: person.name, is_the_user: person.isSelf, title: person.jobTitle, bio: person.bio, working_with_them: person.workingWithMe, timezone: person.timezone,
+      skills: person.skills, projects: person.projects.map(({ name, role }) => ({ name, role })),
+      open_work: work.slice(0, 50).map(({ key, projectKey, title, status, dueDate }) => ({
+        key, title, status: ISSUE_STATUS_LABELS[status], due: dueDate ?? undefined, link: `${base}/p/${projectKey}/issues/${key}`,
+      })),
+    };
+  }
   if (info.section === "my-work") {
     const work = await api.getMyWork(workspace);
     const list = (items: Issue[]) => items.slice(0, 50).map((item) => {
@@ -127,7 +146,7 @@ export async function loadPageContext(api: WorkspaceApi, workspace: string, path
   const info = pageInfo(url.pathname);
   let data: Record<string, unknown>;
   try {
-    data = info.projectKey ? await projectData(api, workspace, { ...info, projectKey: info.projectKey }, url.searchParams) : await workspaceData(api, workspace, info);
+    data = info.projectKey ? await projectData(api, workspace, { ...info, projectKey: info.projectKey }, url.searchParams) : await workspaceData(api, workspace, info, url.searchParams);
   } catch (error) {
     if (!isWorkspaceApiError(error) || error.status === 401) throw error;
     data = { note: "This page could not be loaded, or the user has no access to it." };

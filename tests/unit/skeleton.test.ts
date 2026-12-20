@@ -12,6 +12,9 @@ describe("RouteSkeleton and async skeletons", () => {
   const routes: Array<{ path: string; expectedLabel: string }> = [
     { path: "/w/studio/projects", expectedLabel: "Loading projects..." },
     { path: "/w/studio/my-work", expectedLabel: "Loading my work..." },
+    { path: "/w/studio/people", expectedLabel: "Loading people..." },
+    { path: "/w/studio/people/u_ana", expectedLabel: "Loading profile..." },
+    { path: "/w/studio/preferences", expectedLabel: "Loading settings..." },
     { path: "/w/studio/settings", expectedLabel: "Loading settings..." },
     { path: "/w/studio/new-project", expectedLabel: "Loading planner..." },
     { path: "/w/studio/p/REG/overview", expectedLabel: "Loading project overview..." },
