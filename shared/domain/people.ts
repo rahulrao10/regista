@@ -1,6 +1,6 @@
 import { WorkspaceApiError } from "../contracts/errors";
 import {
-  PEOPLE_PAGE_SIZE, UpdateProfileSchema,
+  PEOPLE_PAGE_SIZE, PhotoSchema, UpdateProfileSchema,
   type DirectoryPerson, type MemberIssue, type MemberPreview, type MemberProfile, type OwnProfile, type PeopleDirectory,
   type PeopleFilters, type PersonSummary, type ProfileFields,
 } from "../contracts/people";
@@ -136,6 +136,14 @@ export function parseProfileUpdate(input: unknown) {
   for (const { path, message } of parsed.error.issues) if (path.length) fieldErrors[String(path[0])] ??= message;
   throw new WorkspaceApiError({ status: 400, code: "VALIDATION_ERROR", message: "Check the highlighted fields and try again.", fieldErrors });
 }
+
+export function parsePhoto(input: unknown): string {
+  const parsed = PhotoSchema.safeParse(input);
+  if (parsed.success) return parsed.data;
+  throw new WorkspaceApiError({ status: 400, code: "VALIDATION_ERROR", message: parsed.error.issues[0].message });
+}
+
+export const photoMissing = () => new WorkspaceApiError({ status: 404, code: "NOT_FOUND", message: "This photo isn't available." });
 
 export const profileConflict = () => new WorkspaceApiError({
   status: 409, code: "VERSION_CONFLICT", message: "Your profile was changed somewhere else since you opened this page.",

@@ -19,6 +19,7 @@ export async function seedMongoDatabase(opts?: { reset?: boolean }): Promise<voi
   if (opts?.reset) {
     const collections = [
       "users",
+      "profilePhotos",
       "sessions",
       "invites",
       "workspaces",

@@ -114,6 +114,34 @@ describe.skipIf(!hasMongoUri)(
       }
     });
 
+    it("AT-17: photos are stored once, belong to the session and are only for people in the same workspace", async () => {
+      const dev = await signInAs("dev@studio.example");
+      const samira = await signInAs("samira@studio.example");
+      const db = await getDb();
+      const link = async () => (await samira.getPerson("studio", "u_dev")).avatarUrl ?? "";
+      await expect(dev.updateMyPhoto("studio", "iVBORw0KGgo=")).rejects.toMatchObject({ status: 400 });
+      // The largest photo allowed must also fit within the server's request limit.
+      const largest = `/9j/${"A".repeat(270_000 - 4)}`;
+      await dev.updateMyPhoto("studio", largest);
+      const first = (await link()).replace("/photos/", "");
+      await dev.updateMyPhoto("studio", "/9j/4BBQ");
+      const id = (await link()).replace("/photos/", "");
+      expect(await samira.getPhoto(id)).toEqual({ image: "/9j/4BBQ" });
+      await expect(samira.getPhoto(first)).rejects.toMatchObject({ status: 404 });
+      expect(await db.collection("profilePhotos").countDocuments({ userId: "u_dev" })).toBe(1);
+      await expect(new HttpWorkspaceApi({ baseUrl }).getPhoto(id)).rejects.toMatchObject({ status: 401 });
+
+      await db.collection("workspaceMembers").updateOne({ userId: "u_samira" }, { $set: { active: false } });
+      try {
+        await expect(samira.getPhoto(id)).rejects.toMatchObject({ status: 404 });
+      } finally {
+        await db.collection("workspaceMembers").updateOne({ userId: "u_samira" }, { $set: { active: true } });
+      }
+      await dev.updateMyPhoto("studio", null);
+      expect(await link()).toBe("");
+      expect(await db.collection("profilePhotos").countDocuments({})).toBe(0);
+    });
+
     it("AT-01 & AT-17: authenticates via Mongo sessions, enforces project isolation & Viewer RBAC", async () => {
       const anon = new HttpWorkspaceApi({ baseUrl });
       expect(await anon.getSession()).toBeNull();

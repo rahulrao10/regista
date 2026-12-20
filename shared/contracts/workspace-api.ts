@@ -50,6 +50,7 @@ import type {
   OwnProfile,
   PeopleDirectory,
   PeopleFilters,
+  Photo,
   UpdateProfileInput,
 } from "./people";
 
@@ -145,6 +146,10 @@ export interface WorkspaceApi {
   listPersonActivity(workspaceKey: string, userId: string): Promise<ActivityEvent[]>;
   getMyProfile(workspaceKey: string): Promise<OwnProfile>;
   updateMyProfile(workspaceKey: string, input: UpdateProfileInput): Promise<OwnProfile>;
+  /** Replaces the signed-in person's photo with a base64 JPEG, or removes it. */
+  updateMyPhoto(workspaceKey: string, image: string | null): Promise<void>;
+  /** Only for people who share a workspace with its owner. */
+  getPhoto(photoId: string): Promise<Photo>;
   searchWorkspace(workspaceKey: string, q: string): Promise<SearchResult>;
 
   // Notifications

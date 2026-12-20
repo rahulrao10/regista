@@ -7,6 +7,7 @@ import {
   UpdateIssueInputSchema,
   UpdateProjectInputSchema,
   MEMBER_ACTIVITY_LIMIT,
+  photoPath,
   UpsertCapacityInputSchema,
   WorkspaceApiError,
 } from "@shared/contracts";
@@ -17,6 +18,7 @@ import type {
   OwnProfile,
   PeopleDirectory,
   PeopleFilters,
+  Photo,
   UpdateProfileInput,
   ActivityEvent,
   CapacityWindow,
@@ -68,7 +70,9 @@ import {
   findPerson,
   initialsOf,
   ownProfile,
+  parsePhoto,
   parseProfileUpdate,
+  photoMissing,
   profileConflict,
   visiblePeople,
   type PeopleScope,
@@ -750,6 +754,25 @@ export class FixtureWorkspaceApi implements WorkspaceApi {
     if (name !== user.name) Object.assign(user, { name, initials: initialsOf(name) });
     this.db.profiles[user.id] = { ...fields, profileVersion: expectedVersion + 1 };
     return this.getMyProfile(workspaceKey);
+  }
+
+  async updateMyPhoto(workspaceKey: string, image: string | null): Promise<void> {
+    const { user } = this.requireWorkspace(workspaceKey);
+    const photo = image === null ? null : parsePhoto(image);
+    for (const [id, { userId }] of Object.entries(this.db.photos)) if (userId === user.id) delete this.db.photos[id];
+    delete user.avatarUrl;
+    if (!photo) return;
+    const id = `${user.id}_${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    this.db.photos[id] = { userId: user.id, image: photo };
+    user.avatarUrl = photoPath(id);
+  }
+
+  async getPhoto(photoId: string): Promise<Photo> {
+    const session = await this.getSession();
+    const photo = this.db.photos[photoId];
+    const active = (userId: string) => this.db.workspaceMembers.some((member) => member.userId === userId && member.active);
+    if (!session || !photo || !active(session.user.id) || !active(photo.userId)) throw photoMissing();
+    return { image: photo.image };
   }
 
   private async loadPeople(workspaceKey: string) {

@@ -98,6 +98,23 @@ describe("People", () => {
     expect(await samira.getMyProfile("studio")).toEqual({ ...mine, email, version });
   });
 
+  it("saves, replaces and removes only my own photo", async () => {
+    const ana = as("u_ana");
+    const photoOf = async (viewer: string) => (await as(viewer).getPerson("studio", "u_ana")).avatarUrl;
+    for (const bad of ["", "iVBORw0KGgo=", "data:image/jpeg;base64,/9j/4AAQ", "/9j/<svg>", `/9j/${"A".repeat(270_000)}`]) {
+      await expect(ana.updateMyPhoto("studio", bad)).rejects.toMatchObject({ status: 400 });
+    }
+    expect(await photoOf("u_dev")).toBe("/images/people/ana.jpg");
+    await ana.updateMyPhoto("studio", "/9j/4AAQ");
+    const first = (await photoOf("u_dev"))!.replace("/photos/", "");
+    expect(await as("u_dev").getPhoto(first)).toEqual({ image: "/9j/4AAQ" });
+    await ana.updateMyPhoto("studio", "/9j/4BBQ");
+    await expect(as("u_dev").getPhoto(first)).rejects.toMatchObject({ status: 404 });
+    await ana.updateMyPhoto("studio", null);
+    expect(await photoOf("u_dev")).toBeUndefined();
+    expect((await as("u_dev").getPerson("studio", "u_dev")).avatarUrl).toBe("/images/people/dev.jpg");
+  });
+
   it("pages after filtering", async () => {
     for (let n = 0; n < 30; n++) {
       db.users.push({ ...db.users[1], id: `u_x${n}`, email: `x${n}@studio.example`, name: `Extra ${n}` });

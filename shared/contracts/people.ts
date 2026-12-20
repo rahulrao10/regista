@@ -104,4 +104,11 @@ export const UpdateProfileSchema = z.object({
 }).strict();
 export type UpdateProfileInput = z.input<typeof UpdateProfileSchema>;
 
+/** A base64 JPEG, about 200 KB at most. The app sends far smaller ones. */
+export const PhotoSchema = z.string()
+  .max(270_000, "This picture is too large.")
+  .regex(/^\/9j\/[A-Za-z0-9+/]+={0,2}$/, "Only JPEG pictures can be saved.");
+export type Photo = { image: string };
+export const photoPath = (photoId: string) => `/photos/${photoId}`;
+
 export const MEMBER_ACTIVITY_LIMIT = 20;

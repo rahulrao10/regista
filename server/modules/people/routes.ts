@@ -1,11 +1,12 @@
 import { Router } from "express";
-import { MEMBER_ACTIVITY_LIMIT, WorkspaceApiError } from "@shared/contracts";
+import { MEMBER_ACTIVITY_LIMIT, photoPath, WorkspaceApiError } from "@shared/contracts";
 import type { ActivityEvent, Issue, ProjectMember, WorkspaceMember } from "@shared/contracts";
 import {
-  buildDirectory, buildPreview, buildProfile, currentAssignments, findPerson, initialsOf, ownProfile, parseProfileUpdate,
+  buildDirectory, buildPreview, buildProfile, currentAssignments, findPerson, initialsOf, ownProfile, parsePhoto, parseProfileUpdate, photoMissing,
   profileConflict, visiblePeople, visibleUserIds, type PeopleScope, type PersonRecord,
 } from "@shared/domain";
 import { getDb } from "../../db/client";
+import { generateToken } from "../../lib/crypto";
 import { accessibleProjects } from "../../lib/accessible-projects";
 import { asyncHandler, requireWorkspaceAccess, type AuthenticatedRequest } from "../../middleware";
 
@@ -93,4 +94,38 @@ peopleRouter.patch("/workspaces/:workspaceKey/me/profile", requireWorkspaceAcces
   );
   if (!matchedCount) throw profileConflict();
   res.status(200).json({ data: { ...fields, email: req.authUser!.email, version: expectedVersion + 1 } });
+}));
+
+type StoredPhoto = { id: string; userId: string; image: string; createdAt: string };
+
+peopleRouter.put("/workspaces/:workspaceKey/me/photo", requireWorkspaceAccess, asyncHandler(async (req, res) => {
+  const image = parsePhoto(req.body?.image);
+  const db = await getDb();
+  const userId = req.authUser!.id;
+  const id = generateToken();
+  // Saved before it is linked, and old ones go last, so the link always works.
+  await db.collection<StoredPhoto>("profilePhotos").insertOne({ id, userId, image, createdAt: new Date().toISOString() });
+  await db.collection("users").updateOne({ id: userId }, { $set: { avatarUrl: photoPath(id) } });
+  await db.collection<StoredPhoto>("profilePhotos").deleteMany({ userId, id: { $ne: id } });
+  res.status(204).end();
+}));
+
+peopleRouter.delete("/workspaces/:workspaceKey/me/photo", requireWorkspaceAccess, asyncHandler(async (req, res) => {
+  const db = await getDb();
+  const userId = req.authUser!.id;
+  await db.collection("users").updateOne({ id: userId }, { $unset: { avatarUrl: "" } });
+  await db.collection<StoredPhoto>("profilePhotos").deleteMany({ userId });
+  res.status(204).end();
+}));
+
+peopleRouter.get("/photos/:photoId", asyncHandler(async (req, res) => {
+  if (!req.authUser) throw new WorkspaceApiError({ status: 401, code: "UNAUTHORIZED", message: "Sign-in is required." });
+  const db = await getDb();
+  const photo = await db.collection<StoredPhoto>("profilePhotos").findOne({ id: req.params.photoId });
+  if (!photo) throw photoMissing();
+  const members = db.collection<WorkspaceMember>("workspaceMembers");
+  const mine = await members.find({ userId: req.authUser.id, active: true }).toArray();
+  const shared = await members.findOne({ userId: photo.userId, active: true, workspaceId: { $in: mine.map(({ workspaceId }) => workspaceId) } });
+  if (!shared) throw photoMissing();
+  res.status(200).json({ data: { image: photo.image } });
 }));

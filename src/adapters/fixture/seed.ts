@@ -24,6 +24,8 @@ export interface FixtureDatabase {
   users: User[];
   /** Personal details by user ID, apart from `users` so they never travel with a name. */
   profiles: Record<string, ProfileFields>;
+  /** Uploaded photos by ID. */
+  photos: Record<string, { userId: string; image: string }>;
   workspaceMembers: WorkspaceMember[];
   invites: WorkspaceInvite[];
   projects: Project[];
@@ -1655,6 +1657,7 @@ export function createSeedFixtureDatabase(): FixtureDatabase {
     workspace,
     users,
     profiles,
+    photos: {},
     workspaceMembers,
     invites,
     projects,

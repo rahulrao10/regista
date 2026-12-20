@@ -25,6 +25,7 @@ import type {
   PaginatedIssues,
   PeopleDirectory,
   PeopleFilters,
+  Photo,
   PlanAnswerInput,
   PlanPublication,
   PlanRevision,
@@ -259,6 +260,16 @@ export class HttpWorkspaceApi implements WorkspaceApi {
       method: "PATCH",
       body: JSON.stringify(input),
     });
+  }
+
+  async updateMyPhoto(workspaceKey: string, image: string | null): Promise<void> {
+    await this.request(`/workspaces/${encodeURIComponent(workspaceKey)}/me/photo`, image === null
+      ? { method: "DELETE" }
+      : { method: "PUT", body: JSON.stringify({ image }) });
+  }
+
+  async getPhoto(photoId: string): Promise<Photo> {
+    return this.request<Photo>(`/photos/${encodeURIComponent(photoId)}`);
   }
 
   async searchWorkspace(

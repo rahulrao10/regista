@@ -1,21 +1,22 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { ActionFunction, LoaderFunction, V2_MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { unstable_usePrompt as usePrompt, useBeforeUnload, useFetcher, useLoaderData, useLocation, useOutletContext } from "@remix-run/react";
 import cx from "classix";
 import invariant from "tiny-invariant";
 import { apiErrorToResponse, requireAuthenticatedApi, throwLoaderApiError } from "@app/lib/regista-session.server";
+import { preparePhoto } from "@app/lib/photo-file";
 import { PROFILE_LIMITS } from "@shared/contracts";
 import type { OwnProfile, SessionContext, UpdateProfileInput } from "@shared/contracts";
 import { AppearanceSlider } from "@app/ui/regista/account-menu";
 import { LoadProblem } from "@app/ui/regista/load-problem";
 import { zoneName } from "@app/ui/regista/local-time";
-import { ErrorBanner } from "@app/ui/regista/primitives";
+import { ErrorBanner, MemberAvatar } from "@app/ui/regista/primitives";
 
 export const meta: V2_MetaFunction = () => [{ title: "Regista · Personal settings" }];
 
 type LoaderData = { profile: OwnProfile; timezones: string[] };
-type ActionData = { profile?: OwnProfile; error?: { code: string; message: string; fieldErrors?: Record<string, string> } };
+type ActionData = { profile?: OwnProfile; photo?: "saved" | "removed"; error?: { code: string; message: string; fieldErrors?: Record<string, string> } };
 
 /** Not in TypeScript's library yet. */
 const listTimezones = (): string[] => (Intl as unknown as { supportedValuesOf: (key: string) => string[] }).supportedValuesOf("timeZone");
@@ -36,9 +37,19 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 export const action: ActionFunction = async ({ request, params }) => {
   invariant(params.workspaceKey, "workspaceKey is required");
   const { api } = await requireAuthenticatedApi(request);
-  // Passed on whole, so the shared rules reject anything that isn't a profile field.
-  const { expectedVersion, ...fields } = Object.fromEntries(await request.formData());
+  const formData = await request.formData();
+  const intent = formData.get("_intent");
+  // Otherwise passed on whole, so the shared rules reject anything that isn't a profile field.
+  const { expectedVersion, ...fields } = Object.fromEntries(formData);
   try {
+    if (intent === "savePhoto") {
+      await api.updateMyPhoto(params.workspaceKey, String(formData.get("image") ?? ""));
+      return json<ActionData>({ photo: "saved" });
+    }
+    if (intent === "removePhoto") {
+      await api.updateMyPhoto(params.workspaceKey, null);
+      return json<ActionData>({ photo: "removed" });
+    }
     const input = { ...fields, expectedVersion: Number(expectedVersion) } as UpdateProfileInput;
     return json<ActionData>({ profile: await api.updateMyProfile(params.workspaceKey, input) });
   } catch (err) {
@@ -61,9 +72,70 @@ export default function PreferencesRoute() {
         <h1 className="text-page font-semibold text-ink">Personal settings</h1>
         <p className="mt-1 text-body text-muted">Your profile and how Regista looks for you.</p>
       </div>
+      <PhotoSection key={`photo-${session.user.id}`} user={session.user} />
       <ProfileForm key={session.user.id} />
       <Appearance />
     </div>
+  );
+}
+
+/** Saved on its own, so it never mixes with unsaved text in the form below. */
+function PhotoSection({ user }: { user: SessionContext["user"] }) {
+  const fetcher = useFetcher<ActionData>();
+  const input = useRef<HTMLInputElement>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [problem, setProblem] = useState("");
+  const busy = preparing || fetcher.state !== "idle";
+  const message = problem || fetcher.data?.error?.message;
+
+  const choose = async (file: File | undefined) => {
+    if (!file) return;
+    setProblem("");
+    setPreparing(true);
+    try {
+      fetcher.submit({ _intent: "savePhoto", image: await preparePhoto(file) }, { method: "post" });
+    } catch (error) {
+      setProblem(error instanceof Error ? error.message : "This picture couldn't be used.");
+    } finally {
+      setPreparing(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="photo-heading" className="rounded-lg border border-line bg-surface p-5">
+      <h2 id="photo-heading" className="text-section font-semibold text-ink">Photo</h2>
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <MemberAvatar initials={user.initials} name={user.name} color={user.avatarColor} src={user.avatarUrl} size="lg" />
+        <div className="min-w-0 flex-1 basis-56">
+          <div className="flex flex-wrap gap-3">
+            <input ref={input} type="file" accept="image/*" aria-label="Choose a photo" tabIndex={-1} className="hidden"
+              onChange={({ currentTarget }) => {
+                void choose(currentTarget.files?.[0]);
+                currentTarget.value = ""; // So the same file can be chosen again.
+              }} />
+            <button type="button" disabled={busy} onClick={() => input.current?.click()}
+              className="rounded border border-line-strong px-4 py-2 text-body font-semibold text-ink hover:bg-surface-subtle disabled:opacity-50">
+              {busy ? "Saving…" : user.avatarUrl ? "Change photo" : "Upload photo"}
+            </button>
+            {user.avatarUrl ? (
+              <button type="button" disabled={busy}
+                onClick={() => {
+                  setProblem("");
+                  fetcher.submit({ _intent: "removePhoto" }, { method: "post" });
+                }}
+                className="rounded px-3 py-2 text-body font-semibold text-danger hover:bg-danger-bg disabled:opacity-50">
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <p className="mt-2 text-meta text-muted">Cropped to a square and saved right away. Without a photo, your initials are shown.</p>
+          {message && !busy ? <p role="alert" className="mt-1 text-meta font-medium text-danger">{message}</p> : null}
+          <p role="status" className="mt-1 text-meta text-success empty:mt-0">
+            {busy || message ? "" : fetcher.data?.photo === "saved" ? "Your photo is saved." : fetcher.data?.photo === "removed" ? "Your photo is removed." : ""}
+          </p>
+        </div>
+      </div>
+    </section>
   );
 }
 
